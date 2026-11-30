@@ -1,10 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
+import en from "@/messages/en/landing.json";
 import { Provider, createStore } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { atom_openFiles } from "@/app/atoms/file-atoms";
 import { atom_userName } from "@/app/atoms/ui-atoms";
 import LandingPage from "./LandingPage";
-import { LANDING_FAQ, LANDING_FEATURES, LANDING_FILES, LANDING_HEADLINE, LANDING_SPECS } from "./landing-content";
+import { LANDING_FEATURES, LANDING_FILES } from "./landing-content";
+
+const LANDING_HEADLINE = en.headline;
+const LANDING_SPECS = en.specs.items;
+const LANDING_FAQ = en.faq.items;
 
 const router = vi.hoisted(() => ({
   push: vi.fn(),
@@ -75,7 +81,8 @@ describe("LandingPage", () => {
   it("gives each feature and the files their own chapter, with a demo", async () => {
     renderLandingPage();
 
-    for (const feature of [...LANDING_FEATURES, LANDING_FILES]) {
+    for (const { id } of [...LANDING_FEATURES, LANDING_FILES]) {
+      const feature = en.features[id];
       expect(screen.getByRole("heading", { level: 2, name: feature.title })).toBeInTheDocument();
       expect(screen.getByText(feature.eyebrow, { selector: "p" })).toBeInTheDocument();
     }
@@ -161,4 +168,19 @@ describe("LandingPage", () => {
     expect(router.push).toHaveBeenCalledWith("/editor");
   });
 
+  it("speaks German on the German page, down to the demos", () => {
+    const store = createStore();
+    render(
+      <Provider store={store}>
+        <LandingPage />
+      </Provider>,
+      { locale: "de" },
+    );
+
+    expect(screen.getByRole("heading", { level: 1, name: "Markdown, ohne das Markup." })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Loslegen" })).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Zu den Details" })).toHaveAttribute("href", "#specs");
+    expect(screen.getByRole("img", { name: /Eine Notiz wird getippt/ })).toBeInTheDocument();
+    expect(screen.queryByText("Start writing")).toBeNull();
+  });
 });

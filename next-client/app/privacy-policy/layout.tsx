@@ -1,25 +1,8 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { privacyMetadata } from "./privacy-metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy — HermesMarkdown",
-  description:
-    "HermesMarkdown is local-first and collects no personal data. Read our privacy policy.",
-  alternates: { canonical: "/privacy-policy" },
-  robots: { index: true, follow: false },
-  openGraph: {
-    title: "Privacy Policy — HermesMarkdown",
-    description:
-      "HermesMarkdown is local-first and collects no personal data.",
-    url: "https://hermesmarkdown.com/privacy-policy",
-    siteName: "HermesMarkdown",
-    type: "website",
-  },
-};
+export const metadata: Metadata = privacyMetadata("en");
 
-export default function PrivacyPolicyLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function PrivacyLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }

@@ -1,4 +1,8 @@
 const { version } = require("./package.json");
+// next-intl is ESM-only; Node loads it through require() and hands back its namespace.
+const nextIntlPlugin = require("next-intl/plugin");
+const createNextIntlPlugin = nextIntlPlugin.default ?? nextIntlPlugin;
+const withNextIntl = createNextIntlPlugin("./app/i18n/request.ts");
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -69,4 +73,4 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = withNextIntl(nextConfig);

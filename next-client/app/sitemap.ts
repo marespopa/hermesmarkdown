@@ -3,9 +3,35 @@ import { ALTERNATIVES, alternativePath } from "./alternatives/content";
 import { GUIDES, guidePath } from "./guides/content";
 import { allArticles, articlePath } from "./documentation/content/lookup";
 import { TOOLS, toolPath } from "./tools/content/tools";
+import { GERMAN_PUBLISHED, LOCALIZED_PATHS, localizedPath } from "./i18n/config";
+
+const baseUrl = "https://hermesmarkdown.com";
+const absolute = (path: string) => (path === "/" ? baseUrl : `${baseUrl}${path}`);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://hermesmarkdown.com";
+  return buildSitemap(GERMAN_PUBLISHED);
+}
+
+/**
+ * The sitemap, with the German pages once they're published: each page that
+ * has a German version then lists both, linked to each other (hreflang).
+ */
+export function buildSitemap(germanPublished: boolean): MetadataRoute.Sitemap {
+  const entries = englishEntries();
+  if (!germanPublished) return entries;
+  const localized = new Map<string, string>(LOCALIZED_PATHS.map((path) => [absolute(path), path]));
+  return entries.flatMap((entry) => {
+    const path = localized.get(entry.url);
+    if (!path) return [entry];
+    const languages = { en: absolute(path), de: absolute(localizedPath(path, "de")) };
+    return [
+      { ...entry, alternates: { languages } },
+      { ...entry, url: languages.de, alternates: { languages } },
+    ];
+  });
+}
+
+function englishEntries(): MetadataRoute.Sitemap {
   const currentDate = new Date().toISOString().split("T")[0];
 
   return [

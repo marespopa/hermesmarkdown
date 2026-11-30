@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import DemoFrame, { DemoCaret, MARK, MarginMarks } from "./DemoFrame";
 import { appliedSteps, typedText, useScriptLoop, type ScriptStep } from "./useScriptLoop";
 
@@ -9,13 +10,11 @@ import { appliedSteps, typedText, useScriptLoop, type ScriptStep } from "./useSc
 // editor's own styles. It shows the editor's first idea: Markdown marks show
 // only where you are typing (a heading's `#` in the margin, `**` and a link's
 // source while the caret touches them) and step aside once the caret moves
-// on. List markers stay as typed. At the end the first task is ticked.
-export const HERO_SCRIPT: readonly ScriptStep[] = [
-  { type: "# Launch checklist\n\n- [ ] Write the **release notes**\n- [ ] Update the [changelog](log.md)\n- [ ] Tag the build" },
-  { pause: 600 },
-  { key: "Check" },
-  { pause: 2800 },
-];
+// on. List markers stay as typed. At the end the first task is ticked. The
+// note itself is the page's language (landing.demo.hero.note).
+export function heroScript(note: string): readonly ScriptStep[] {
+  return [{ type: note }, { pause: 600 }, { key: "Check" }, { pause: 2800 }];
+}
 
 const INLINE = /\*\*([^*]+)\*\*|\[([^\]]+)\]\(([^)]+)\)/;
 const TASK = /^(- )\[( |x)\] /;
@@ -44,12 +43,12 @@ function inline(text: string, caret: boolean): ReactNode[] {
     const editing = caret && end === text.length;
     if (found[1] !== undefined) {
       out.push(
-        editing && <span key={`a${n}`} className={MARK}>**</span>,
+        editing && <span key={`a${n}`} className={MARK}>{"**"}</span>,
         <strong key={`b${n}`} className="font-semibold">{found[1]}</strong>,
-        editing && <span key={`c${n}`} className={MARK}>**</span>,
+        editing && <span key={`c${n}`} className={MARK}>{"**"}</span>,
       );
     } else if (editing) {
-      out.push(<span key={`b${n}`} className={MARK}>[</span>, found[2], <span key={`c${n}`} className={MARK}>{`](${found[3]})`}</span>);
+      out.push(<span key={`b${n}`} className={MARK}>{"["}</span>, found[2], <span key={`c${n}`} className={MARK}>{`](${found[3]})`}</span>);
     } else {
       out.push(<span key={`b${n}`} data-link className={LINK}>{found[2]}</span>);
     }
@@ -91,12 +90,15 @@ export function Line({ text, caret }: { text: string; caret: boolean }) {
 }
 
 export default function LandingLoop() {
-  const { ref, state } = useScriptLoop(HERO_SCRIPT);
-  const checked = appliedSteps(HERO_SCRIPT, state).some((step) => "key" in step && step.key === "Check");
-  const lines = typedText(HERO_SCRIPT, state).split("\n");
+  const t = useTranslations("landing.demo.hero");
+  const note = t.raw("note") as string;
+  const script = useMemo(() => heroScript(note), [note]);
+  const { ref, state } = useScriptLoop(script);
+  const checked = appliedSteps(script, state).some((step) => "key" in step && step.key === "Check");
+  const lines = typedText(script, state).split("\n");
   if (checked) lines[2] = lines[2].replace("[ ]", "[x]");
   return (
-    <DemoFrame frameRef={ref} label="A note being typed: Markdown marks show only on the line being edited.">
+    <DemoFrame frameRef={ref} label={t("label")}>
       {lines.map((text, index) => (
         <Line key={index} text={text} caret={index === lines.length - 1} />
       ))}

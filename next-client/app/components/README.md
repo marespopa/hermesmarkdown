@@ -15,10 +15,13 @@ Shared, app-agnostic UI primitives. Each component has a sibling `<Name>.md` (st
 | [DialogModal](DialogModal/DialogModal.md) | Modal dialog shell (built on `OverlayPanel`), plus `GlobalDialog`, the app-wide alert/confirm/prompt/select/new-file dialog driven by an atom. |
 | [ErrorBoundary](ErrorBoundary.md) | Class error boundary that catches render errors and shows a retry/home fallback instead of a blank page. |
 | [Footer](Footer/Footer.md) | Site footer for marketing pages (hidden on `/editor`) with links, app version, and the `ProductHuntBadge`/`ToolsCafeBadge` sub-components. |
-| [Header](Header/Header.md) | Marketing-page header with `Navbar`, navigation links, and a theme toggle. |
+| [Header](Header/Header.md) | Marketing-page header with `Navbar`, navigation links, the language switcher and a theme toggle. |
+| [LanguageSwitcher](LanguageSwitcher/LanguageSwitcher.md) | The EN/DE flag menu in the header and footer; saves the pick on the device and moves to the same page in that language. Also `LanguagePrompt`, the English home page's quiet "Auf Deutsch lesen?" offer. |
+| [LegalPage](LegalPage/LegalPage.md) | The shared frame of the privacy policy and terms in every language. |
 | [InlineScript](InlineScript.md) | Inline `<script>` that runs once during HTML parsing (theme init) without React's client-side script warning. |
 | [Input](Input/Input.md) | Labelled text/number/password/date input with clear button, debounce, and password reveal; also exports `BareInput` (unlabelled) and `Select`. |
 | [KeyboardShortcutsOverlay](KeyboardShortcutsOverlay/KeyboardShortcutsOverlay.md) | Overlay listing every registered command that has a shortcut, grouped by category and formatted for the user's platform. |
+| [HomePage](LandingPage/HomePage.md) | The home page in one language (`/` or `/de`): structured data, metadata and the landing page with that language's messages. |
 | [LandingPage](LandingPage/LandingPage.md) | Home route hero with an entry point into the editor, plus a "welcome back" toast when a local file is already open, and a floating Start writing button once the hero scrolls away. |
 | [FloatingStartButton](LandingPage/FloatingStartButton.md) | The home page's floating Start writing pill, shown while the hero's button is scrolled out of view. |
 | [LandingLoop](LandingPage/LandingLoop.md) | The home hero's demo: a silent, looping animation of a note being typed, drawn by the page, with marks only on the caret's line. |

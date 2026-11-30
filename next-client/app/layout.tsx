@@ -68,6 +68,9 @@ export const viewport: Viewport = {
 const THEME_INIT_SCRIPT = `
 (function () {
   try {
+    // A German page (/de, /de/…): German before first paint (localeFromPath).
+    var path = location.pathname;
+    if (path === "/de" || path.indexOf("/de/") === 0) document.documentElement.lang = "de";
     var stored = localStorage.getItem("theme");
     var theme = stored ? JSON.parse(stored) : "system";
     if (theme !== "light" && theme !== "dark" && theme !== "system") theme = "system";

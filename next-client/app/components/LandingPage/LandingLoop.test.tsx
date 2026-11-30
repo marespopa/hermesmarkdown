@@ -1,4 +1,5 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LandingLoop from "./LandingLoop";
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import type { IconType } from "react-icons";
 import { HiOutlineCheckCircle, HiOutlineDocumentText, HiOutlineEye, HiOutlineLightningBolt, HiOutlineSearch } from "react-icons/hi";
 import { fuzzyMatch } from "@/app/components/CommandPalette/command-search";
@@ -11,30 +13,29 @@ import { appliedSteps, typedText, useScriptLoop, type ScriptStep } from "./useSc
 // (CommandPalette.tsx, PaletteSearchBar.tsx, PaletteRow.tsx) and filtered by
 // its own matcher: Ctrl/Cmd+P opens it on recent notes and commands, a few
 // letters narrow the list to one command, and the row is ready to run.
-export const PALETTE_SCRIPT: readonly ScriptStep[] = [
-  { pause: 700 },
-  { key: "Mod+P" },
-  { pause: 900 },
-  { type: "pdf" },
-  { pause: 3000 },
-];
+export function paletteScript(query: string): readonly ScriptStep[] {
+  return [{ pause: 700 }, { key: "Mod+P" }, { pause: 900 }, { type: query }, { pause: 3000 }];
+}
 
-type DemoRow = { label: string; icon: IconType; folder?: string };
+type RowKey = "releasePlan" | "roadmap" | "search" | "tasks" | "focus" | "pdf" | "html";
+type DemoRow = { key: RowKey; icon: IconType; inFolder?: boolean };
 
-// Real names: notes from the sample vault, then commands as the palette lists them.
+// Real names: notes from the sample vault, then commands as the palette lists
+// them (labels in landing.demo.palette.rows).
 const ROWS: DemoRow[] = [
-  { label: "Release plan", icon: HiOutlineDocumentText, folder: "projects" },
-  { label: "Roadmap", icon: HiOutlineDocumentText, folder: "projects" },
-  { label: "Search notes", icon: HiOutlineSearch },
-  { label: "Open Tasks", icon: HiOutlineCheckCircle },
-  { label: "Focus on / off", icon: HiOutlineEye },
-  { label: "Export as PDF", icon: HiOutlineLightningBolt },
-  { label: "Export as HTML", icon: HiOutlineLightningBolt },
+  { key: "releasePlan", icon: HiOutlineDocumentText, inFolder: true },
+  { key: "roadmap", icon: HiOutlineDocumentText, inFolder: true },
+  { key: "search", icon: HiOutlineSearch },
+  { key: "tasks", icon: HiOutlineCheckCircle },
+  { key: "focus", icon: HiOutlineEye },
+  { key: "pdf", icon: HiOutlineLightningBolt },
+  { key: "html", icon: HiOutlineLightningBolt },
 ];
 const VISIBLE = 5;
 
 function Palette({ query }: { query: string }) {
-  const rows = ROWS.flatMap((row) => {
+  const t = useTranslations("landing.demo.palette");
+  const rows = ROWS.map((row) => ({ ...row, label: t(`rows.${row.key}`), folder: row.inFolder ? t("folder") : undefined })).flatMap((row) => {
     const match = fuzzyMatch(query, row.label);
     return match ? [{ row, indices: match.indices, score: match.score }] : [];
   })
@@ -50,7 +51,7 @@ function Palette({ query }: { query: string }) {
           <span className="min-w-0 flex-1 truncate text-[15px] tracking-[-0.01em] text-fg sm:text-[17px]">
             {query}
             <DemoCaret />
-            {!query && <span className="text-fg-faint">Search files or type a command...</span>}
+            {!query && <span className="text-fg-faint">{t("placeholder")}</span>}
           </span>
         </div>
         <ul className="py-1.5">
@@ -78,24 +79,27 @@ function Palette({ query }: { query: string }) {
 }
 
 export default function DemoPalette() {
-  const { ref, state } = useScriptLoop(PALETTE_SCRIPT);
-  const open = appliedSteps(PALETTE_SCRIPT, state).some((step) => "key" in step);
-  const query = typedText(PALETTE_SCRIPT, state);
+  const t = useTranslations("landing.demo.palette");
+  const typed = t("query");
+  const script = useMemo(() => paletteScript(typed), [typed]);
+  const { ref, state } = useScriptLoop(script);
+  const open = appliedSteps(script, state).some((step) => "key" in step);
+  const query = typedText(script, state);
   return (
     <DemoFrame
       frameRef={ref}
-      label="The command palette: a few letters find a command, here Export as PDF."
+      label={t("label")}
       overlay={open && <Palette query={query} />}
     >
       <div className="cm-line cm-heading cm-heading-1 font-semibold">
         <MarginMarks marks="# " shown={false} />
-        Release plan
+        {t("noteTitle")}
       </div>
       <div className="cm-line">
         <br />
       </div>
       <div className="cm-line">
-        The build is ready for review. Export and themes are done; the docs still need a pass.
+        {t("noteBody")}
         {!open && <DemoCaret />}
       </div>
     </DemoFrame>

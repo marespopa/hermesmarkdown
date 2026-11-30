@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "title": "HermesMarkdown — Markdown-Editor im Browser: lokal, offline, ohne Cloud",
+    "description": "Ein minimaler Markdown-Editor, der in deinem Browser läuft. Deine Notizen bleiben als .md-Dateien auf deinem Rechner – in einem lokalen Ordner oder im Browser-Vault. Funktioniert offline. Kein Konto, keine Cloud.",
+    "appDescription": "HermesMarkdown ist ein minimaler, lokaler Markdown-Editor (local-first), der komplett im Browser läuft und offline funktioniert. Er liest und schreibt Dateien direkt auf der Festplatte oder speichert sie in einem Browser-Vault, wo kein Ordnerzugriff möglich ist (Safari, Firefox, iOS). Kein Konto, keine Cloud-Synchronisierung. Er hat nichts mit den SOUL.md-, memory.md- oder Plan-Mode-Dateien von Hermes Agent zu tun."
+  },
+  "headline": "Markdown, ohne das Markup.",
+  "subline": "Ein minimaler Markdown-Editor in deinem Browser. Markierungen erscheinen nur dort, wo du gerade tippst.",
+  "statement": "Kein Konto. Kein Upload. Deine Texte verlassen nie dein Gerät.",
+  "statementNote": "Außer du schaltest KI mit deinem eigenen API-Schlüssel ein.",
+  "seeSpecs": "Zu den Details",
+  "privacyLabel": "Datenschutz",
+  "start": "Loslegen",
+  "readDocs": "Zur Dokumentation",
+  "opening": "Editor wird geöffnet …",
+  "welcome": {
+    "titleNamed": "Willkommen zurück, {name}",
+    "title": "Willkommen zurück",
+    "description": "In deinem lokalen Vault wartet ein Entwurf auf dich.",
+    "resume": "Weiterschreiben",
+    "namePlaceholder": "Wie sollen wir dich nennen?"
+  },
+  "theme": {
+    "heading": "Mach ihn zu deinem.",
+    "body": "Drei helle und drei dunkle Designs."
+  },
+  "features": {
+    "palette": {
+      "eyebrow": "Befehlspalette",
+      "title": "Alles nur einen Tastendruck entfernt.",
+      "body": "Strg/Cmd+P findet Dateien, Befehle, Überschriften und Aufgaben."
+    },
+    "tables": {
+      "eyebrow": "Tabellen",
+      "title": "Tabellen, ganz per Tastatur.",
+      "body": "Mit Tab zur nächsten Zelle. Die Spalten richten sich beim Tippen neu aus."
+    },
+    "render": {
+      "eyebrow": "Diagramme & Formeln",
+      "title": "Schreib es. Sieh es gezeichnet.",
+      "body": "Diagramme und Formeln erscheinen direkt im Text, sobald der Cursor weiterwandert."
+    },
+    "focus": {
+      "eyebrow": "Fokus",
+      "title": "Nur der Satz, den du gerade schreibst.",
+      "body": "Strg/Cmd+Alt+Z blendet alles andere aus und kann alles außer deinem Satz abdunkeln."
+    },
+    "files": {
+      "eyebrow": "Dateien",
+      "title": "Deine Dateien bleiben, wo sie sind.",
+      "body": "Öffne einen Ordner oder einen Obsidian-Vault direkt an seinem Ort: Notizen schreiben, Code mit Syntax-Highlighting bearbeiten, Bilder und PDFs ansehen. Pinne deine wichtigsten Notizen an und gib ihnen ein Emoji."
+    }
+  },
+  "specs": {
+    "heading": "Details",
+    "items": [
+      {
+        "label": "Dateien",
+        "value": "Notizen sind reines Markdown (.md). Code- und Konfigurationsdateien öffnen sich mit Syntax-Highlighting, andere Textdateien als reiner Text, Bilder als Bilder und PDFs in einem eingebauten Viewer. Obsidian-Vaults öffnen sich unverändert, und WikiLinks funktionieren weiter."
+      },
+      {
+        "label": "Speicherort",
+        "value": "Chrome und Edge am Computer: ein Ordner auf deiner Festplatte. Safari, Firefox und Smartphones: der Browser-Speicher auf dem Gerät – exportiere also ab und zu ein ZIP."
+      },
+      { "label": "Konto", "value": "Nicht nötig." },
+      { "label": "Offline", "value": "Funktioniert offline, sobald du ihn aus dem Browser als App installiert hast." },
+      {
+        "label": "KI",
+        "value": "Standardmäßig aus. Nutzt deinen eigenen API-Schlüssel (BYOK) oder ein lokales Ollama-Modell. Anfragen laufen über den HermesMarkdown-Server, der nichts speichert; Ollama wird direkt aus deinem Browser aufgerufen."
+      },
+      { "label": "Export", "value": "PDF, HTML oder der ganze Vault als ZIP." },
+      { "label": "Designs", "value": "Drei helle und drei dunkle." },
+      { "label": "Tastatur", "value": "Optionale Vim-Tastenbelegung." }
+    ]
+  },
+  "faq": {
+    "heading": "Fragen",
+    "items": [
+      {
+        "q": "Wo werden meine Dateien gespeichert?",
+        "a": "In einem Vault deiner Wahl: einem Ordner mit Markdown-Dateien auf deiner Festplatte oder einem Browser-Vault im Speicher deines Browsers. Dateien werden nie auf einen HermesMarkdown-Server hochgeladen."
+      },
+      {
+        "q": "Was passiert, wenn mein Browser seine Daten löscht?",
+        "a": "Ein Ordner auf deiner Festplatte ist davon nicht betroffen, denn die Dateien liegen im Ordner. Ein Browser-Vault liegt im Browser-Speicher, den der Browser leeren kann, wenn der Platz knapp wird oder du die Website-Daten löschst. Behalte also eine Kopie: Exportiere den Vault über die Befehlspalette als ZIP."
+      },
+      {
+        "q": "Was passiert mit meinem Text, wenn ich KI nutze?",
+        "a": "KI ist aus, bis du deinen eigenen API-Schlüssel hinzufügst. Der Schlüssel bleibt in deinem Browser. Wenn du etwas anfragst, gehen der gesendete Text und dein Schlüssel für genau diese eine Anfrage über den HermesMarkdown-Server an Anthropic, Google oder deinen gewählten Anbieter. HermesMarkdown speichert keins von beidem. Ein lokales Ollama-Modell wird direkt aus deinem Browser aufgerufen."
+      },
+      {
+        "q": "Kann ich meinen Obsidian-Vault öffnen?",
+        "a": "Ja. Ein Vault ist ein Ordner mit Markdown-Dateien. Öffne ihn in Chrome oder Edge am Computer und bearbeite ihn direkt dort. WikiLinks funktionieren weiter."
+      },
+      {
+        "q": "Wie bekomme ich meine Notizen wieder heraus?",
+        "a": "Sie sind bereits ganz normale .md-Dateien. Aus einem Browser-Vault exportierst du alles über die Befehlspalette als ZIP."
+      }
+    ],
+    "newToMarkdown": "Neu bei Markdown? Lies, <markdownEditor>was ein Markdown-Editor ist</markdownEditor>, probier die <tools>kostenlosen Markdown-Tools</tools> aus oder stöbere in der <docs>Dokumentation</docs> (alle auf Englisch).",
+    "comingFrom": "Kommst du von einem anderen Editor? Sieh dir den Vergleich bei den <alternatives>Alternativen</alternatives> an oder folge einer <guides>Anleitung</guides> (auf Englisch)."
+  },
+  "demo": {
+    "hero": {
+      "label": "Eine Notiz wird getippt: Markdown-Markierungen erscheinen nur in der Zeile, die gerade bearbeitet wird.",
+      "note": "# Launch-Checkliste\n\n- [ ] **Release Notes** schreiben\n- [ ] Das [Changelog](log.md) aktualisieren\n- [ ] Den Build taggen"
+    },
+    "palette": {
+      "label": "Die Befehlspalette: Ein paar Buchstaben finden einen Befehl, hier Als PDF exportieren.",
+      "placeholder": "Dateien suchen oder Befehl eingeben …",
+      "noteTitle": "Release-Plan",
+      "noteBody": "Der Build ist bereit für das Review. Export und Designs sind fertig; die Doku braucht noch einen Durchgang.",
+      "query": "pdf",
+      "folder": "projekte",
+      "rows": {
+        "releasePlan": "Release-Plan",
+        "roadmap": "Roadmap",
+        "search": "Notizen durchsuchen",
+        "tasks": "Aufgaben öffnen",
+        "focus": "Fokus an / aus",
+        "pdf": "Als PDF exportieren",
+        "html": "Als HTML exportieren"
+      }
+    },
+    "table": {
+      "label": "Eine Tabelle wird bearbeitet: Tab springt zwischen den Zellen, fügt am Ende eine Zeile hinzu, und die Spalten bleiben ausgerichtet.",
+      "task": "Aufgabe",
+      "status": "Status",
+      "firstTask": "PDF-Export",
+      "firstStatus": "Fertig",
+      "secondTask": "Dunkles Design",
+      "secondStatus": "In Arbeit",
+      "thirdTask": "Release Notes",
+      "thirdStatus": "Offen"
+    },
+    "render": {
+      "label": "Ein als Text getipptes Diagramm wird zum gezeichneten Diagramm, sobald der Cursor es verlässt.",
+      "intro": "Das Release, von Anfang bis Ende:",
+      "draft": "Entwurf",
+      "review": "Review",
+      "ship": "Release"
+    },
+    "focus": {
+      "label": "Fokusmodus: Alles außer dem Satz, der gerade geschrieben wird, tritt zurück.",
+      "first": "Das Release ist für Freitag geplant.",
+      "second": "Export und Designs sind fertig. Die Doku braucht noch einen Durchgang.",
+      "typed": "Als Nächstes taggen wir den Build. Dann kündigen wir ihn an."
+    },
+    "files": {
+      "label": "Die Seitenleiste des Editors: angepinnte Notizen mit Emoji-Icons und ein Ordner mit Notizen, Code und Bildern, daneben eine geöffnete Notiz.",
+      "vault": "Produktnotizen",
+      "pinned": "Angepinnt",
+      "files": "Dateien",
+      "folder": "Launch",
+      "releasePlan": "Release-Plan",
+      "roadmap": "Roadmap",
+      "tasks": "Aufgaben",
+      "note": "# Release-Plan\n\n- [x] PDF-Export\n- [ ] Dunkles Design\n\nAls Nächstes: die [Roadmap](Roadmap.md)."
+    }
+  }
+}

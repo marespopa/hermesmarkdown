@@ -70,5 +70,19 @@ export default tseslint.config(
   {
     files: ["app/editor/components/board/BoardView.tsx", "**/*.test.ts", "**/*.test.tsx"],
     rules: { "@typescript-eslint/no-restricted-imports": "off" },
+  },
+
+  // Translated surfaces: their words come from messages/<locale>/*.json, so
+  // no text is written straight into the JSX. More folders join as they are
+  // translated.
+  {
+    files: [
+      "app/components/LandingPage/**/*.tsx",
+      "app/components/Header/**/*.tsx",
+      "app/components/Footer/**/*.tsx",
+      "app/components/LanguageSwitcher/**/*.tsx",
+    ],
+    ignores: ["**/*.test.tsx"],
+    rules: { "react/jsx-no-literals": "error" },
   }
 );
