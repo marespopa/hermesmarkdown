@@ -2,7 +2,7 @@
 
 Description: The site's language picker, in the header (desktop and mobile menu) and the footer; never in the editor. Closed, it shows a small SVG flag and the language code (`EN`, `DE`), so it reads the same on Windows, where emoji flags show as letters. Open, it's a two-row menu: each language with its flag, named in itself ("English", "Deutsch", each row with its own `lang`), the current one checked. English uses the US flag.
 
-Picking a language saves it on this device (`atom_locale` in `localStorage["locale"]` and the first-party `locale` cookie, which holds only the language code) and moves to the same page in that language with `localizedPath` (`/terms` ↔ `/de/terms`; a page with no German version leads to `/de`), keeping the scroll position. Picking the current language only saves it.
+Picking a language saves it on this device (`atom_locale` in `localStorage["locale"]` and the first-party `locale` cookie, which holds only the language code) and, on a page with both versions, moves to the other one with `localizedPath` (`/terms` ↔ `/de/terms`), keeping the scroll position. On an English-only page (docs, tools) it stays put: the header and footer switch to the pick (`chromeLocale`) and the content stays English. Picking the current language only saves it.
 
 Keyboard: Tab to the button; Enter, Space or ↓/↑ open the menu with focus on the current language; ↑/↓, Home and End move; Enter picks; Esc closes and returns focus to the button; Tab closes. A press outside closes it. The button's accessible name is "Language: English" / "Sprache: Deutsch".
 

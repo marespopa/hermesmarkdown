@@ -80,6 +80,15 @@ describe("LanguageSwitcher", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("stays on an English-only page, saving the pick for its header and footer", () => {
+    nav.pathname = "/documentation";
+    const store = renderSwitcher();
+    fireEvent.click(screen.getByRole("button", { name: "Language: English" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Deutsch" }));
+    expect(store.get(atom_locale)).toBe("de");
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
   it("saves but stays put when the current language is picked", () => {
     const store = renderSwitcher();
     fireEvent.click(screen.getByRole("button", { name: "Language: English" }));

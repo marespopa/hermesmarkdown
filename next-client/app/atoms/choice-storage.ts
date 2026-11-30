@@ -9,8 +9,13 @@ export function normalizeChoice<T extends string>(value: unknown, choices: reado
 // A setting persisted in localStorage that takes one of a fixed set of
 // values. A stored value that isn't one of them (say, an option an older
 // version offered) reads as `fallback`, and is replaced on the next write.
-export function atomWithChoiceStorage<T extends string>(key: string, choices: readonly T[], fallback: T) {
-  const stored = atomWithStorage<string>(key, fallback);
+export function atomWithChoiceStorage<T extends string>(
+  key: string,
+  choices: readonly T[],
+  fallback: T,
+  options?: { getOnInit?: boolean },
+) {
+  const stored = atomWithStorage<string>(key, fallback, undefined, options);
   return atom(
     (get): T => normalizeChoice(get(stored), choices, fallback),
     (get, set, next: SetStateAction<T>) => {

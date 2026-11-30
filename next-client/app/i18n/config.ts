@@ -50,6 +50,19 @@ export function localizedPath(pathname: string, locale: Locale): string {
   return base === "/" ? "/de" : `/de${base}`;
 }
 
+/**
+ * The language of the site's own words (header, footer, switcher) on a page.
+ * A page with versions in both languages speaks its URL's. A page with only
+ * an English version (docs, tools, the editor) follows the reader's saved
+ * pick, so a German reader keeps a German header and footer whose links lead
+ * back to the German pages. Its content stays English.
+ */
+export function chromeLocale(pathname: string | null | undefined, saved: Locale | "auto"): Locale {
+  const pageLocale = localeFromPath(pathname);
+  if (pageLocale !== DEFAULT_LOCALE || hasGermanTwin(pathname ?? "/")) return pageLocale;
+  return saved === "auto" ? DEFAULT_LOCALE : saved;
+}
+
 /** The browser's first-visit guess: German for any de-* language, English otherwise. */
 export function browserLocale(languages: readonly string[] | undefined): Locale {
   return languages?.some((lang) => lang.toLowerCase() === "de" || lang.toLowerCase().startsWith("de-")) ? "de" : DEFAULT_LOCALE;

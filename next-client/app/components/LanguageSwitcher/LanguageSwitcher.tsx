@@ -7,7 +7,7 @@ import { useSetAtom } from "jotai";
 import { HiCheck } from "react-icons/hi";
 import Button from "@/app/components/Button/Button.component";
 import { atom_locale, setLocaleCookie } from "@/app/atoms/locale-atoms";
-import { LOCALES, LOCALE_NAMES, localizedPath, type Locale } from "@/app/i18n/config";
+import { LOCALES, LOCALE_NAMES, hasGermanTwin, localizedPath, type Locale } from "@/app/i18n/config";
 import { Flag } from "./flags";
 
 interface LanguageSwitcherProps {
@@ -58,7 +58,10 @@ export default function LanguageSwitcher({ direction = "down", className = "", t
     setChoice(next);
     setLocaleCookie(next);
     close();
-    if (next !== locale) router.push(localizedPath(pathname ?? "/", next), { scroll: false });
+    // A page with both versions moves to the other one; an English-only page
+    // (docs, tools) stays put, and its header and footer switch with the pick.
+    const path = pathname ?? "/";
+    if (next !== locale && hasGermanTwin(path)) router.push(localizedPath(path, next), { scroll: false });
   };
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

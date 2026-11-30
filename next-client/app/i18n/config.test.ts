@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basePath, browserLocale, hasGermanTwin, localeFromPath, localizedPath } from "./config";
+import { basePath, browserLocale, chromeLocale, hasGermanTwin, localeFromPath, localizedPath } from "./config";
 
 describe("i18n config", () => {
   it("reads the language from the path: German under /de only", () => {
@@ -24,6 +24,17 @@ describe("i18n config", () => {
     expect(localizedPath("/tools", "de")).toBe("/de");
     expect(localizedPath("/tools", "en")).toBe("/tools");
     expect(basePath("/de/terms")).toBe("/terms");
+  });
+
+  it("speaks the URL's language on pages with both versions, the saved pick elsewhere", () => {
+    // Both versions exist: the URL decides, whatever was saved.
+    expect(chromeLocale("/", "de")).toBe("en");
+    expect(chromeLocale("/de/terms", "en")).toBe("de");
+    // English-only pages follow the saved pick; nothing saved stays English.
+    expect(chromeLocale("/documentation", "de")).toBe("de");
+    expect(chromeLocale("/editor", "de")).toBe("de");
+    expect(chromeLocale("/tools", "auto")).toBe("en");
+    expect(chromeLocale("/tools", "en")).toBe("en");
   });
 
   it("guesses German for any de-* browser language and English otherwise", () => {
