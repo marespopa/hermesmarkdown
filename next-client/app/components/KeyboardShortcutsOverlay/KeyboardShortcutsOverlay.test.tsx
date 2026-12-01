@@ -4,6 +4,7 @@ import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Provider, createStore } from "jotai";
 import { atom_keyboardShortcutsOpen } from "@/app/atoms/ui-atoms";
+import { setAppLanguageForTest } from "@/app/i18n/app-translator";
 import KeyboardShortcutsOverlay from "./KeyboardShortcutsOverlay";
 
 vi.mock("@/app/hooks/use-mobile-chrome", () => ({ default: () => false }));
@@ -20,7 +21,10 @@ function renderOpen(locale: "en" | "de" = "en") {
 }
 
 describe("KeyboardShortcutsOverlay", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    setAppLanguageForTest("en");
+  });
 
   // Opened outside /editor (e.g. Settings → General), no editor commands are registered.
   it("lists save, Show Files, and AI shortcuts without registered commands", () => {
@@ -38,6 +42,8 @@ describe("KeyboardShortcutsOverlay", () => {
   });
 
   it("speaks German: title, tabs, labels, page names and the words in key captions", () => {
+    // In the app CustomProviders sets both; key captions read the module's language (appT).
+    setAppLanguageForTest("de");
     renderOpen("de");
     expect(screen.getByRole("heading", { name: "Tastenkürzel" })).toBeTruthy();
     expect(screen.getByText("Speichern")).toBeTruthy();

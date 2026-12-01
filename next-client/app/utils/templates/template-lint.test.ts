@@ -38,8 +38,8 @@ describe("lintTemplate", () => {
 
   it("says target_folder and file_name are no longer used", () => {
     expect(lintTemplate("---\ntarget_folder: rfcs\nfile_name: x\n---\nBody")).toEqual([
-      expect.stringContaining('"target_folder" is no longer used'),
-      expect.stringContaining('"file_name" is no longer used'),
+      expect.stringContaining("“target_folder” is no longer used"),
+      expect.stringContaining("“file_name” is no longer used"),
     ]);
   });
 });
