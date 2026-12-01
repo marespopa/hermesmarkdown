@@ -27,6 +27,7 @@ import { libraryMounts, realHandle } from "@/app/services/library-roots";
 import { buildLibraryHandle, loadLibraryMounts } from "@/app/services/library-store";
 import { showActionToast } from "@/app/components/Toastr";
 import type { useOpenVault } from "./use-open-vault";
+import { appT } from "@/app/i18n/app-translator";
 
 // Each browser-storage or permission step of the restore gets this long; past
 // it the restore ends rather than leave the editor on its skeleton for good.
@@ -104,12 +105,12 @@ export function useVaultRestore({ vaultHandle, scanVault, indexVaultTags, detect
       await scanVault(handle);
       setIsVaultPending(false);
       setIsVaultUnlocking(false);
-      toast.success("Vault restored");
+      toast.success(appT("files")("restore.restored"));
       offerLockedFolders(handle);
       await indexVaultTags(handle);
     } catch (err: any) {
       console.error("File System Error:", err?.message || err);
-      toast.error("Failed to restore vault");
+      toast.error(appT("files")("restore.failed"));
     } finally {
       setIsVaultUnlocking(false);
       isUnlockingRef.current = false;
@@ -142,7 +143,7 @@ export function useVaultRestore({ vaultHandle, scanVault, indexVaultTags, detect
       return "granted";
     } catch (err: any) {
       console.error("File System Error:", err?.message || err);
-      toast.error("Failed to restore vault");
+      toast.error(appT("files")("restore.failed"));
       return "denied";
     } finally {
       if (attemptRef.current === attempt) isRestoringRef.current = false;
@@ -216,10 +217,10 @@ export function useVaultRestore({ vaultHandle, scanVault, indexVaultTags, detect
       }
     } catch (err) {
       console.error("Failed to restore vault from browser storage:", err);
-      toast.error("Failed to restore the vault from browser storage.");
+      toast.error(appT("files")("restore.browserFailed"));
     }
     return false;
-  }, [store, setVaultHandle, setVaultDescriptor, setIsRequestingAccess, setIsVaultRestoring, setIsVaultPending, setCurrentDirectoryHandle, detectCloudVault, rebindHandles, scanVault, indexVaultTags, unlockVault, initVaultFromHandle, offerLockedFolders]);
+  }, [setVaultHandle, setVaultDescriptor, setIsRequestingAccess, setIsVaultRestoring, setIsVaultPending, setCurrentDirectoryHandle, detectCloudVault, rebindHandles, scanVault, indexVaultTags, unlockVault, initVaultFromHandle, offerLockedFolders]);
 
   return { restoreVault, restoreSavedVault, unlockVault };
 }

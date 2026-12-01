@@ -1,6 +1,7 @@
 import type { TaskView } from "@/app/atoms/ui-atoms";
+import { appLocale, appT } from "@/app/i18n/app-translator";
 import type { TaskItem } from "@/app/utils/taskExtractor";
-import { isOpenStatus, TASK_STATUS_LABEL, type TaskStatus } from "@/app/utils/task-status";
+import { isOpenStatus, type TaskStatus } from "@/app/utils/task-status";
 import { localISODate } from "@/app/utils/task-line";
 import { sortTasks } from "./task-sort";
 
@@ -16,12 +17,13 @@ import { sortTasks } from "./task-sort";
 export type SmartView = Exclude<TaskView, "all" | "board">;
 
 // Board first: it's the page's default view.
-export const TASK_VIEWS: { id: TaskView; label: string }[] = [
-  { id: "board", label: "Board" },
-  { id: "now", label: "Now" },
-  { id: "today", label: "Today" },
-  { id: "upcoming", label: "Upcoming" },
-  { id: "all", label: "All" },
+// Each named by `pages.tasks.views.<id>`.
+export const TASK_VIEWS: { id: TaskView }[] = [
+  { id: "board" },
+  { id: "now" },
+  { id: "today" },
+  { id: "upcoming" },
+  { id: "all" },
 ];
 
 // The board's columns, one per task box: [ ] [/] [!] [x]. Cancelled tasks
@@ -52,6 +54,16 @@ const parseISO = (iso: string) => {
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+// Weekday names in the app's language: English by hand, any other language
+// from Intl. Month names are only built by hand for English; other languages
+// format the whole date with Intl.
+function weekdayName(date: Date, short = false): string {
+  const locale = appLocale();
+  if (locale === "en") return short ? WEEKDAYS[date.getDay()].slice(0, 3) : WEEKDAYS[date.getDay()];
+  return new Intl.DateTimeFormat(locale, { weekday: short ? "short" : "long" }).format(date);
+}
+const monthName = (date: Date) => MONTHS[date.getMonth()];
+
 // An Upcoming section title: "Tomorrow", a weekday within the week
 // ("Friday"), then "Mon 20 Oct" (with the year when it isn't this one).
 // Built by hand rather than with toLocaleDateString, whose punctuation
@@ -60,11 +72,15 @@ export function upcomingLabel(due: string, today: string): string {
   if (!REGEX_ISO_DATE.test(due)) return due;
   const date = parseISO(due);
   const days = Math.round((date.getTime() - parseISO(today).getTime()) / 86_400_000);
-  const weekday = WEEKDAYS[date.getDay()];
-  if (days === 1) return "Tomorrow";
-  if (days < 7) return weekday;
-  const label = `${weekday.slice(0, 3)} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
-  return due.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${date.getFullYear()}`;
+  if (days === 1) return appT("pages")("tasks.tomorrow");
+  if (days < 7) return weekdayName(date);
+  const thisYear = due.slice(0, 4) === today.slice(0, 4);
+  // Other languages take Intl's own order and punctuation ("Mo., 20. Okt.").
+  if (appLocale() !== "en") {
+    return new Intl.DateTimeFormat(appLocale(), { weekday: "short", day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) }).format(date);
+  }
+  const label = `${weekdayName(date, true)} ${date.getDate()} ${monthName(date)}`;
+  return thisYear ? label : `${label} ${date.getFullYear()}`;
 }
 
 // How long ago a work stamp's day was: "today", "yesterday", "3 days ago"
@@ -74,11 +90,15 @@ export function sinceLabel(iso: string, today: string): string | null {
   if (!REGEX_ISO_DATE.test(iso) || iso > today) return null;
   const date = parseISO(iso);
   const days = Math.round((parseISO(today).getTime() - date.getTime()) / 86_400_000);
-  if (days === 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days} days ago`;
-  const label = `${date.getDate()} ${MONTHS[date.getMonth()]}`;
-  return iso.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${date.getFullYear()}`;
+  if (days === 0) return appT("pages")("tasks.sinceToday");
+  if (days === 1) return appT("pages")("tasks.sinceYesterday");
+  if (days < 7) return appT("pages")("tasks.daysAgo", { count: days });
+  const thisYear = iso.slice(0, 4) === today.slice(0, 4);
+  if (appLocale() !== "en") {
+    return new Intl.DateTimeFormat(appLocale(), { day: "numeric", month: "short", ...(thisYear ? {} : { year: "numeric" }) }).format(date);
+  }
+  const label = `${date.getDate()} ${monthName(date)}`;
+  return thisYear ? label : `${label} ${date.getFullYear()}`;
 }
 
 // The row's work-date note: "Started 2 days ago" while a task is under way
@@ -86,11 +106,11 @@ export function sinceLabel(iso: string, today: string): string | null {
 export function workDateLabel(task: TaskItem, today: string): string | null {
   if ((task.status === "prog" || task.status === "hold") && task.startedDate) {
     const since = sinceLabel(task.startedDate, today);
-    return since && `Started ${since}`;
+    return since && appT("pages")("tasks.started", { since });
   }
   if (task.status === "done" && task.doneDate) {
     const since = sinceLabel(task.doneDate, today);
-    return since && `Done ${since}`;
+    return since && appT("pages")("tasks.done", { since });
   }
   return null;
 }
@@ -111,12 +131,12 @@ export function buildViewSections<T extends TaskItem>(
   };
 
   if (view === "now") {
-    add({ id: "prog", title: "In Progress", status: "prog", tasks: byDue(open.filter((t) => t.status === "prog")) });
-    add({ id: "next", title: "Up Next", status: "todo", tasks: byDue(open.filter((t) => t.status === "todo")).slice(0, UP_NEXT_LIMIT) });
+    add({ id: "prog", title: appT("pages")("tasks.inProgress"), status: "prog", tasks: byDue(open.filter((t) => t.status === "prog")) });
+    add({ id: "next", title: appT("pages")("tasks.upNext"), status: "todo", tasks: byDue(open.filter((t) => t.status === "todo")).slice(0, UP_NEXT_LIMIT) });
   } else if (view === "today") {
     const dated = open.filter(isDated);
-    add({ id: "overdue", title: "Overdue", overdue: true, tasks: byDue(dated.filter((t) => t.dueDate! < today)) });
-    add({ id: "today", title: "Today", tasks: byDue(dated.filter((t) => t.dueDate === today)) });
+    add({ id: "overdue", title: appT("pages")("tasks.overdue"), overdue: true, tasks: byDue(dated.filter((t) => t.dueDate! < today)) });
+    add({ id: "today", title: appT("pages")("tasks.today"), tasks: byDue(dated.filter((t) => t.dueDate === today)) });
   } else {
     const byDate = new Map<string, T[]>();
     for (const task of byDue(open.filter((t) => isDated(t) && t.dueDate! > today))) {
@@ -136,7 +156,7 @@ export function buildBoardColumns<T extends TaskItem>(
 ): TaskSectionData<T>[] {
   return BOARD_STATUSES.map((status) => ({
     id: status,
-    title: TASK_STATUS_LABEL[status],
+    title: appT("editor")(`taskStatus.${status}`),
     status,
     tasks: sortTasks(tasks.filter((t) => t.status === status), "dueDate", "asc", noteTitle),
   }));

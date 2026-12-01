@@ -1,4 +1,5 @@
 import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
+import { appT } from "@/app/i18n/app-translator";
 import { StateEffect, StateField, type EditorState, type Extension, type Text } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { loadYaml, type YamlLoad } from "@/app/utils/load-yaml";
@@ -35,7 +36,7 @@ export function frontmatterProblem(doc: string, load: YamlLoad): MarkdownProblem
     const { mark, reason } = err as { mark?: { line?: number }; reason?: string };
     // mark.line counts from 0 within the block, which starts on line 2.
     const line = (mark?.line ?? 0) + 2;
-    return { line, anchorLine: 1, message: `Frontmatter isn't valid YAML on line ${line}: ${reason || "syntax error"}.` };
+    return { line, anchorLine: 1, message: appT("editor")("cm.problems.yaml", { line, reason: reason || appT("editor")("cm.problems.syntaxError") }) };
   }
 }
 
@@ -61,7 +62,7 @@ export function unclosedBlockProblems(state: EditorState): MarkdownProblem[] {
         problems.push({
           line: first,
           anchorLine: first,
-          message: `The code block on line ${first} is never closed, so the rest of the file reads as code.`,
+          message: appT("editor")("cm.problems.openCode", { line: first }),
         });
       }
       return false;
@@ -79,7 +80,7 @@ function unclosedMathProblems(doc: Text, codeLines: Set<number>): MarkdownProble
     open = open === null ? n : null;
   }
   if (open === null) return [];
-  return [{ line: open, anchorLine: open, message: `The math block on line ${open} is never closed.` }];
+  return [{ line: open, anchorLine: open, message: appT("editor")("cm.problems.openMath", { line: open }) }];
 }
 
 const setProblems = StateEffect.define<MarkdownProblem[]>();

@@ -9,7 +9,10 @@ Mod-Alt-A/R decide, and Mod-Alt-Space shows or hides rationale and impact.
 The active hunk scrolls and focuses the active editor, while other pending
 hunks remain subtly marked. The card writes only after **Apply accepted
 changes** is pressed, using the existing Companion writer and refusing to
-apply when the source file changed since proposal creation.
+apply when the source file changed since proposal creation. After Apply, one
+line says what happened in the app's language ("Applied to …" or "Not
+applied: …" with the reason); the writer's own output is written for the
+model and isn't shown.
 
 Pending hunks are also drawn inline in the editor as ghost diffs: replaced text
 is struck through and the proposed text appears faintly after it (see

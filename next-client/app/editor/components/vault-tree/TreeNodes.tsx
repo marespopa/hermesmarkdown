@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/app/components/Button";
+import { useTranslations } from "next-intl";
 import { HiFolder, HiOutlineDocumentText, HiOutlineDotsVertical } from "react-icons/hi";
 import { IoCaretForward } from "react-icons/io5";
 import { isMountRoot, mountOf } from "@/app/services/library-roots";
@@ -17,6 +18,7 @@ export interface PendingCreate {
 
 // The not-yet-created note or folder being named, first in its folder.
 function PendingRow({ pending, depth }: { pending: PendingCreate; depth: number }) {
+  const t = useTranslations("shell.tree");
   const Icon = pending.kind === "folder" ? HiFolder : HiOutlineDocumentText;
   return (
     <div
@@ -28,7 +30,7 @@ function PendingRow({ pending, depth }: { pending: PendingCreate; depth: number 
     >
       <span className="w-3 shrink-0" />
       <Icon size={16} className={`shrink-0 ${pending.kind === "folder" ? "text-sage" : "text-fg-faint"}`} />
-      <InlineNameField label={pending.kind === "folder" ? "New folder name" : "New file name"} {...pending.editing} />
+      <InlineNameField label={pending.kind === "folder" ? t("newFolderName") : t("newFileName")} {...pending.editing} />
     </div>
   );
 }
@@ -77,6 +79,7 @@ function VaultSectionRow({ name, collapsed = false, onToggle, onOpenMenu }: {
   onToggle?: () => void;
   onOpenMenu?: (x: number, y: number) => void;
 }) {
+  const t = useTranslations("shell.tree");
   return (
     <div
       role="button"
@@ -106,7 +109,7 @@ function VaultSectionRow({ name, collapsed = false, onToggle, onOpenMenu }: {
           <Button
             variant="icon"
             className="w-7 h-7"
-            aria-label={`${name} options`}
+            aria-label={t("sectionOptions", { name })}
             aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation();

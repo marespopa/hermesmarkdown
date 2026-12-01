@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineArrowsExpand } from "react-icons/hi";
 import { atom_pageOnly } from "@/app/atoms/ui-atoms";
 import { formatShortcut } from "@/app/utils/platform";
@@ -13,13 +14,14 @@ import CornerButton from "./CornerButton";
 // rests invisible: hovering it or the top edge, or a tap on the edge
 // (PageOnlyPeek), brings it back, in the mode too, where this button leaves it.
 export default function PageOnlyToggleButton({ className = "" }: { className?: string }) {
+  const t = useTranslations("shell.corner");
   const [pageOnly, setPageOnly] = useAtom(atom_pageOnly);
 
   return (
     <CornerButton
       icon={<HiOutlineArrowsExpand size={14} aria-hidden="true" />}
-      label="Focus"
-      tooltip={pageOnly ? "Exit Focus" : "Focus"}
+      label={t("focus")}
+      tooltip={pageOnly ? t("exitFocus") : t("focus")}
       shortcut={formatShortcut("Z", { alt: true })}
       onClick={() => setPageOnly(!pageOnly)}
       aria-pressed={pageOnly}

@@ -7,7 +7,7 @@ Description: Compact mobile header chip showing the active file name and its sav
 - Persistence: None itself. It reads `localStorage["workspaceLayout"]` and the open notes (`atom_openFiles`, IndexedDB with `localStorage["openNotes"]`) through the atoms.
 
 ## Dependencies
-- Core: `save-state.tsx` (`statusMeta`, `SaveStateIcon`), `CommandPaletteContext`, `react-icons`.
+- Core: `save-state.tsx` (`statusMeta`, `SaveStateIcon`; each state's name is `editor.save.<state>`), `CommandPaletteContext`, `react-icons`.
 - Zero-Cloud: No network or telemetry side effects.
 
 ## Quick Usage

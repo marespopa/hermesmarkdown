@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_globalDialog } from "@/app/atoms/atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import DialogModal from "./DialogModal";
@@ -12,6 +13,7 @@ import Typeahead from "@/app/components/Typeahead";
 import SelectOptionList from "./SelectOptionList";
 
 export default function GlobalDialog() {
+  const t = useTranslations("files.dialog");
   const [config] = useAtom(atom_globalDialog);
   const fileMetadata = useAtomValue(atom_fileMetadata);
   const [promptValue, setPromptValue] = useState("");
@@ -106,16 +108,16 @@ export default function GlobalDialog() {
         {(config.type === "prompt" || config.type === "new-file") && (
           <div className="py-2 space-y-4">
             <div className="space-y-1.5">
-              {config.type === "new-file" && <label className="text-ui-caption font-medium">File Name</label>}
+              {config.type === "new-file" && <label className="text-ui-caption font-medium">{t("fileName")}</label>}
               {config.multiline ? (
                 <div className="space-y-2">
                   <textarea
                     {...NO_AUTOFILL}
-                    aria-label={config.message ?? "Input"}
+                    aria-label={config.message ?? t("input")}
                     className="w-full min-h-[120px] resize-y rounded-xl border border-edge bg-input-bg dark:bg-paper-dark px-3 py-2.5 text-ui-subhead text-fg placeholder:text-fg-faint focus:outline-none focus:ring-2 focus:ring-sage/40"
                     value={promptValue}
                     onChange={(e) => setPromptValue(e.target.value)}
-                    placeholder="Describe what you want to write..."
+                    placeholder={t("describe")}
                     autoFocus
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleConfirm();
@@ -124,11 +126,11 @@ export default function GlobalDialog() {
                   {config.allowReferences && (
                     <Typeahead
                       name="ref-files"
-                      label="Reference files (optional)"
+                      label={t("references")}
                       value={refsValue}
                       onChange={setRefsValue}
                       options={allFilePaths}
-                      placeholder="Type to search files..."
+                      placeholder={t("searchFiles")}
                       allowMultiple
                     />
                   )}
@@ -138,7 +140,7 @@ export default function GlobalDialog() {
                   name="dialog-field"
                   value={promptValue}
                   handleChange={(e) => setPromptValue(e.target.value)}
-                  placeholder={config.type === "new-file" ? "e.g. meeting-notes" : "Enter value..."}
+                  placeholder={config.type === "new-file" ? t("fileNameExample") : t("enterValue")}
                   autoFocus
                   selectOnFocus
                 />
@@ -149,20 +151,20 @@ export default function GlobalDialog() {
               <>
                 <Typeahead
                   name="new-file-type"
-                  label="Type"
+                  label={t("type")}
                   value={newFileType}
                   onChange={setNewFileType}
                   options={allTypes as string[]}
-                  placeholder="e.g. file, project, person"
+                  placeholder={t("typeExample")}
                 />
                 
                 <Typeahead
                   name="new-file-tags"
-                  label="Tags (comma separated)"
+                  label={t("tags")}
                   value={newFileTags}
                   onChange={setNewFileTags}
                   options={allTags}
-                  placeholder="e.g. work, urgent"
+                  placeholder={t("tagsExample")}
                   allowMultiple
                 />
               </>
@@ -181,7 +183,7 @@ export default function GlobalDialog() {
               onClick={handleConfirm}
               className="w-full order-1"
             >
-              {config.confirmLabel || (isAlert ? "Okay" : "Confirm")}
+              {config.confirmLabel || (isAlert ? t("okay") : t("confirm"))}
             </Button>
             {!isAlert && (
               <Button
@@ -189,7 +191,7 @@ export default function GlobalDialog() {
                 onClick={handleCancel}
                 className="w-full order-2"
               >
-                {config.cancelLabel || "Cancel"}
+                {config.cancelLabel || t("cancel")}
               </Button>
             )}
           </div>
@@ -200,7 +202,7 @@ export default function GlobalDialog() {
             onClick={handleCancel}
             className="w-full mt-1"
           >
-            Cancel
+            {t("cancel")}
           </Button>
         )}
       </div>

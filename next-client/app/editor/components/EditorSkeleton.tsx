@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useAtomValue } from "jotai";
 import { atom_fullWidth, atom_sidebarOpen, atom_sidebarWidth } from "@/app/atoms/ui-atoms";
@@ -25,14 +26,15 @@ const PARAGRAPHS = [
 export default function EditorSkeleton() {
   // The gate wraps every /editor route: a refresh on Templates, Tasks, Files
   // or Settings outlines that page instead (RouteSkeletons).
+  const t = useTranslations("shell.skeleton");
   const subpage = routeSkeleton(usePathname());
   const sidebarOpen = useAtomValue(atom_sidebarOpen);
   const sidebarWidth = useAtomValue(atom_sidebarWidth);
   const fullWidth = useAtomValue(atom_fullWidth);
 
   return (
-    <div role="status" aria-label="Loading vault" className={`fixed inset-0 z-40 flex select-none ${subpage ? SUBPAGE_BACKDROP : "bg-surface"}`}>
-      <span className="sr-only">Loading your vault…</span>
+    <div role="status" aria-label={t("loadingVault")} className={`fixed inset-0 z-40 flex select-none ${subpage ? SUBPAGE_BACKDROP : "bg-surface"}`}>
+      <span className="sr-only">{t("loadingYourVault")}</span>
       {subpage ? <div aria-hidden="true" className="flex flex-1 min-w-0">{subpage}</div> : <WorkspaceSkeleton sidebarOpen={sidebarOpen} sidebarWidth={sidebarWidth} fullWidth={fullWidth} />}
     </div>
   );

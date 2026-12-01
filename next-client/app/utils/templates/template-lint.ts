@@ -1,4 +1,5 @@
 import { parseFmFields } from "@/app/utils/frontmatter-utils";
+import { appT } from "@/app/i18n/app-translator";
 import { TEMPLATE_TOKENS, isBlankToken, isValidToken, parseTemplateToken } from "./template-tokens";
 
 // Non-blocking checks for a template's text (the template strip and AI
@@ -46,19 +47,19 @@ export function lintTemplate(raw: string): string[] {
     }
   }
   for (const [token, intended] of typos) {
-    warnings.push(`{{${token}}} looks like {{${intended}}}; as typed, it's a blank to fill in.`);
+    warnings.push(appT("editor")("lint.typo", { token, intended }));
   }
   for (const token of misused) {
-    warnings.push(`{{${token}}}: only {{date}} takes math like +1d, and only {{date}} and {{time}} take a format.`);
+    warnings.push(appT("editor")("lint.misused", { token }));
   }
   if (invalid.size > 0) {
     const list = [...invalid].map((t) => `{{${t}}}`).join(", ");
-    warnings.push(`${list} ${invalid.size > 1 ? "aren't fields" : "isn't a field"}, so it'll be copied as typed.`);
+    warnings.push(invalid.size === 1 ? appT("editor")("lint.invalidOne", { list }) : appT("editor")("lint.invalid", { list }));
   }
-  if (emptyPrompt) warnings.push("A question field ({{prompt:}}) has no question.");
-  if (cursors > 1) warnings.push("\"Start typing here\" ({{cursor}}) appears more than once; only the first counts.");
+  if (emptyPrompt) warnings.push(appT("editor")("lint.emptyPrompt"));
+  if (cursors > 1) warnings.push(appT("editor")("lint.cursors"));
   for (const key of Object.keys(parseFmFields(raw))) {
-    if (RETIRED_KEYS.has(key)) warnings.push(`"${key}" is no longer used: a template only gives a file its text. You can delete it.`);
+    if (RETIRED_KEYS.has(key)) warnings.push(appT("editor")("lint.retired", { key }));
   }
   return warnings;
 }

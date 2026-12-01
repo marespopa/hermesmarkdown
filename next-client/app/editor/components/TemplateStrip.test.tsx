@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import "@testing-library/jest-dom";
 import TemplateStrip from "./TemplateStrip";
 

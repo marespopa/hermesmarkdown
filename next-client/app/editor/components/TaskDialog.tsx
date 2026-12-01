@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { HiChevronDown } from "react-icons/hi";
 import DialogModal from "../../components/DialogModal/DialogModal";
 import Button, { SEGMENT_TRACK_CLASS } from "../../components/Button";
@@ -13,19 +14,9 @@ interface TaskDialogProps {
   onConfirm: (value: string) => void;
 }
 
-const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
-  { value: "todo", label: "Todo" },
-  { value: "prog", label: "In Progress" },
-  { value: "hold", label: "On Hold" },
-  { value: "done", label: "Done" },
-];
-
-const PRIORITY_OPTIONS: { value: TaskPriority | ""; label: string }[] = [
-  { value: "", label: "No priority" },
-  { value: "high", label: "High" },
-  { value: "med", label: "Medium" },
-  { value: "low", label: "Low" },
-];
+// The choices offered; their names are messages (`editor.taskStatus`, `editor.priority`).
+const STATUSES: TaskStatus[] = ["todo", "prog", "hold", "done"];
+const PRIORITIES: (TaskPriority | "")[] = ["", "high", "med", "low"];
 
 const formatDateValue = (date: Date): string => date.toISOString().slice(0, 10);
 
@@ -81,6 +72,9 @@ function SelectField<T extends string>({
 }
 
 export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogProps) {
+  const t = useTranslations("editor");
+  const statusOptions = STATUSES.map((value) => ({ value, label: t(`taskStatus.${value}`) }));
+  const priorityOptions = PRIORITIES.map((value) => ({ value, label: t(value ? `priority.${value}` : "priority.none") }));
   const [title, setTitle] = useState("");
   const [status, setStatus] = useState<TaskStatus>("todo");
   const [priority, setPriority] = useState<TaskPriority | "">("");
@@ -115,15 +109,15 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
     <DialogModal isOpened={isOpen} onClose={onClose} styles="!max-w-lg" ariaLabelledBy="task-dialog-title">
       <div className="flex flex-col gap-3">
         <h2 id="task-dialog-title" className="text-ui-body font-semibold text-ink-light dark:text-ink-dark mb-1">
-          New task
+          {t("task.title")}
         </h2>
 
         <Input
           name="task-title"
-          label="Title"
+          label={t("task.taskTitle")}
           value={title}
           handleChange={(e) => setTitle(e.target.value)}
-          placeholder="Write task title..."
+          placeholder={t("task.titlePlaceholder")}
           autoFocus
           className="my-0"
         />
@@ -131,16 +125,16 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
         <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
             id="task-status"
-            label="Status"
+            label={t("task.status")}
             value={status}
-            options={STATUS_OPTIONS}
+            options={statusOptions}
             onChange={setStatus}
           />
           <SelectField
             id="task-priority"
-            label="Priority"
+            label={t("task.priority")}
             value={priority}
-            options={PRIORITY_OPTIONS}
+            options={priorityOptions}
             onChange={setPriority}
           />
         </div>
@@ -148,17 +142,17 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
         <div className="flex flex-col my-1">
           <Input
             name="task-due-date"
-            label="Due date (optional)"
+            label={t("task.due")}
             value={dueDate}
             type="date"
             handleChange={(e) => setDueDate(e.target.value)}
             className="my-0"
           />
           <div className="flex flex-wrap items-center gap-1.5 mt-2">
-            <div className={`flex gap-0.5 ${SEGMENT_TRACK_CLASS}`} role="group" aria-label="Due date presets">
+            <div className={`flex gap-0.5 ${SEGMENT_TRACK_CLASS}`} role="group" aria-label={t("task.duePresets")}>
               {[
-                { label: "Today", value: addDays(0) },
-                { label: "Tomorrow", value: addDays(1) },
+                { label: t("task.today"), value: addDays(0) },
+                { label: t("task.tomorrow"), value: addDays(1) },
                 { label: "+1 Week", value: addDays(7) },
               ].map((preset) => (
                 <Button variant="segment"
@@ -172,7 +166,7 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
             </div>
             {dueDate && (
               <Button variant="small" onClick={() => setDueDate("")}>
-                Clear
+                {t("task.clear")}
               </Button>
             )}
           </div>
@@ -180,15 +174,15 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
 
         <Input
           name="task-tags"
-          label="Tags"
+          label={t("task.tags")}
           value={tagsInput}
           handleChange={(e) => setTagsInput(e.target.value)}
-          placeholder="e.g. work urgent"
+          placeholder={t("task.tagsPlaceholder")}
           className="my-0"
         />
 
         <div className="rounded-xl bg-fill p-3 mt-1">
-          <div className="mb-1 text-ui-footnote font-medium text-ink-muted dark:text-stone">Preview</div>
+          <div className="mb-1 text-ui-footnote font-medium text-ink-muted dark:text-stone">{t("task.preview")}</div>
           <div className="font-mono text-ui-footnote break-words text-ink-light dark:text-ink-dark selection:bg-sage/20">
             {preview || "- [ ] "}
           </div>
@@ -196,10 +190,10 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {t("task.cancel")}
           </Button>
           <Button variant="primary" onClick={handleConfirm} isDisabled={!title.trim()}>
-            Insert
+            {t("task.insert")}
           </Button>
         </div>
       </div>

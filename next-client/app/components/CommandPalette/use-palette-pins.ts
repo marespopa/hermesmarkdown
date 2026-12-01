@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_pinnedNotePaths } from "@/app/atoms/pin-atoms";
 import { atom_palettePinnedItems, type PalettePinnedItem } from "@/app/atoms/ui-atoms";
 import { atom_vaultKey } from "@/app/atoms/vault-atoms";
@@ -14,6 +15,7 @@ import { MAX_PINS, pinnedKey, type Row } from "./palette-model";
 // pinned here, from a tab or from the More menu is pinned everywhere.
 // Commands are the palette's own (`atom_palettePinnedItems`, up to MAX_PINS).
 export function usePalettePins() {
+  const t = useTranslations("palette");
   const pinnedNotePaths = useAtomValue(atom_pinnedNotePaths);
   const { togglePin: togglePinAs } = usePins();
   const [paletteItems, setPaletteItems] = useAtom(atom_palettePinnedItems);
@@ -33,7 +35,7 @@ export function usePalettePins() {
     if (!row) return;
     if (row.kind === "file") {
       if (!vaultKey) {
-        showErrorToast("Open a vault to pin files");
+        showErrorToast(t("pinNeedsVault"));
         return;
       }
       void togglePinAs("note", row.id);
@@ -46,12 +48,12 @@ export function usePalettePins() {
         return previous.filter((candidate) => pinnedKey(candidate) !== pinnedKey(item));
       }
       if (previous.length >= MAX_PINS) {
-        showErrorToast(`You can pin up to ${MAX_PINS} commands`);
+        showErrorToast(t("pinLimit", { max: MAX_PINS }));
         return previous;
       }
       return [...previous, item];
     });
-  }, [vaultKey, togglePinAs, setPaletteItems]);
+  }, [vaultKey, togglePinAs, setPaletteItems, t]);
 
   return { pinnedItems, isPinned, togglePin };
 }

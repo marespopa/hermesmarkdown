@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi";
 import { IoClose } from "react-icons/io5";
 import DialogModal from "../../components/DialogModal/DialogModal";
@@ -22,6 +23,8 @@ export default function DatePickerCallout({
   onSelectDate,
   onClose,
 }: DatePickerCalloutProps) {
+  const t = useTranslations("editor.date");
+  const locale = useLocale();
   const validInitialDate = useMemo(
     () => (isNaN(initialDate.getTime()) ? new Date() : initialDate),
     [initialDate],
@@ -70,10 +73,16 @@ export default function DatePickerCallout({
     }
   };
 
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-  ];
+  // Month and weekday names in the app's language (the grid starts on Sunday;
+  // 2026-11-29 is one).
+  const monthNames = useMemo(() => {
+    const format = new Intl.DateTimeFormat(locale, { month: "long" });
+    return Array.from({ length: 12 }, (_, month) => format.format(new Date(2026, month, 1)));
+  }, [locale]);
+  const weekdayLetters = useMemo(() => {
+    const format = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    return Array.from({ length: 7 }, (_, day) => format.format(new Date(2026, 10, 29 + day)));
+  }, [locale]);
 
   const daysInMonth = useMemo(() => {
     const year = viewDate.getFullYear();
@@ -135,14 +144,14 @@ export default function DatePickerCallout({
               {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
             </span>
             {keptTime && (
-              <span className="text-ui-caption text-stone">Keeps time {keptTime}</span>
+              <span className="text-ui-caption text-stone">{t("keepsTime", { time: keptTime })}</span>
             )}
           </div>
           <div className="flex items-center gap-1">
             <Button
               variant="icon"
               onClick={() => changeMonth(-1)}
-              aria-label="Previous month"
+              aria-label={t("previousMonth")}
               className="p-1 h-8 w-8 flex items-center justify-center hover:bg-paper-softgray dark:hover:bg-paper-dark-surface rounded-full transition-colors"
             >
               <HiChevronLeft className="w-5 h-5 text-sage" />
@@ -150,7 +159,7 @@ export default function DatePickerCallout({
             <Button
               variant="icon"
               onClick={() => changeMonth(1)}
-              aria-label="Next month"
+              aria-label={t("nextMonth")}
               className="p-1 h-8 w-8 flex items-center justify-center hover:bg-paper-softgray dark:hover:bg-paper-dark-surface rounded-full transition-colors"
             >
               <HiChevronRight className="w-5 h-5 text-sage" />
@@ -158,7 +167,7 @@ export default function DatePickerCallout({
             <Button
               variant="close"
               onClick={onClose}
-              aria-label="Close calendar"
+              aria-label={t("close")}
               className="ml-1"
             >
               <IoClose size={20} aria-hidden="true" />
@@ -168,7 +177,7 @@ export default function DatePickerCallout({
 
         {/* Calendar grid */}
         <div className="grid grid-cols-7 gap-1 mb-2 text-center">
-          {["S", "M", "T", "W", "T", "F", "S"].map((d, idx) => (
+          {weekdayLetters.map((d, idx) => (
             <div key={idx} className="text-ui-caption font-medium text-stone uppercase h-6 flex items-center justify-center">
               {d}
             </div>
@@ -210,7 +219,7 @@ export default function DatePickerCallout({
                 onClick={() => handleQuickAction(action)}
                 className="text-ui-footnote py-1.5 px-3 bg-paper-softgray dark:bg-paper-dark-surface border border-edge hover:border-fg-faint hover:text-fg rounded-full transition-all font-medium text-ink-muted dark:text-stone"
               >
-                {{ today: "Today", tomorrow: "Tomorrow", nextWeek: "+1 Week", nextMonth: "+1 Month" }[action]}
+                {{ today: t("today"), tomorrow: t("tomorrow"), nextWeek: t("nextWeek"), nextMonth: t("nextMonthShort") }[action]}
               </Button>
             ))}
           </div>

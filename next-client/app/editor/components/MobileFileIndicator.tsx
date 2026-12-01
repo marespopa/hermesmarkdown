@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import {
   atom_workspaceLayout,
   atom_openNoteDirty,
@@ -28,6 +29,8 @@ export default function MobileFileIndicator({
   onSave,
   onOpenAIChat,
 }: MobileFileIndicatorProps) {
+  const t = useTranslations("shell.mobile");
+  const tSave = useTranslations("editor.save");
   const workspaceLayout = useAtomValue(atom_workspaceLayout);
   const saveStatus = useAtomValue(atom_saveStatus);
   const { open: openCommandPalette } = useCommandPalette();
@@ -49,8 +52,8 @@ export default function MobileFileIndicator({
   const label = hasOpenFiles
     ? activePath
       ? activeFileName || activePath.split("/").pop()
-      : "untitled"
-    : "Search files…";
+      : t("untitled")
+    : t("searchFiles");
 
   // This bar stays fixed at the top while the editor content scrolls, so
   // it's the one place on mobile where save status is always visible —
@@ -72,8 +75,8 @@ export default function MobileFileIndicator({
       <Button
         variant="unstyled"
         onClick={() => setDrawerOpen(true)}
-        aria-label="Open navigation"
-        title="Files and tags"
+        aria-label={t("openNavigation")}
+        title={t("filesAndTags")}
         className="flex items-center justify-center h-11 min-w-11 shrink-0 text-fg-faint hover:text-fg transition-colors"
       >
         <HiOutlineMenuAlt2 size={18} />
@@ -82,8 +85,8 @@ export default function MobileFileIndicator({
         <Button
           variant="unstyled"
           onClick={onOpenAIChat}
-          aria-label="Ask AI"
-          title="Ask AI"
+          aria-label={t("askAi")}
+          title={t("askAi")}
           className="flex items-center justify-center h-11 min-w-11 shrink-0 text-fg-faint hover:text-fg transition-colors"
         >
           <HiOutlineChatAlt2 size={18} />
@@ -94,11 +97,11 @@ export default function MobileFileIndicator({
           variant="unstyled"
           onClick={onSave}
           disabled={saveState === "saving"}
-          aria-label={`Save — ${meta.title}`}
+          aria-label={t("save", { status: tSave(saveState) })}
           title={
             saveState === "error"
-              ? saveStatus.message || meta.title
-              : meta.title
+              ? saveStatus.message || tSave(saveState)
+              : tSave(saveState)
           }
           className={`flex items-center justify-center h-11 min-w-11 shrink-0 disabled:pointer-events-none transition-colors ${
             saveState === "idle"
@@ -112,7 +115,7 @@ export default function MobileFileIndicator({
       <Button
         variant="unstyled"
         onClick={() => openCommandPalette()}
-        aria-label="Search files"
+        aria-label={t("searchLabel")}
         className="flex-1 min-w-0 flex items-center justify-end gap-1.5 h-11 text-ui-footnote text-fg-muted px-3"
       >
         <span className="truncate">{label}</span>
@@ -122,8 +125,8 @@ export default function MobileFileIndicator({
         <Button
           variant="unstyled"
           onClick={() => setOutlineOpen(true)}
-          aria-label="Open outline"
-          title="Outline and metrics"
+          aria-label={t("openOutline")}
+          title={t("outlineAndMetrics")}
           className="flex items-center justify-center h-11 min-w-11 shrink-0 text-fg-faint hover:text-fg transition-colors"
         >
           <HiOutlineViewList size={18} />

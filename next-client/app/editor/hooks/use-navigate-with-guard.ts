@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import type React from "react";
 import { useRouter } from "next/navigation";
 import { useStore } from "jotai";
@@ -24,12 +25,12 @@ export function useNavigateWithGuard(saveRef: React.RefObject<() => Promise<void
       return;
     }
     const choice = await dialog.select(
-      "You have unsaved changes.",
+      appT("editor")("hooks.unsavedBody"),
       [
-        { label: "Save & Leave", value: "save" },
-        { label: "Discard Changes", value: "discard" },
+        { label: appT("editor")("hooks.saveAndLeave"), value: "save" },
+        { label: appT("editor")("hooks.discard"), value: "discard" },
       ],
-      "Unsaved Changes"
+      appT("editor")("hooks.unsavedTitle")
     );
     if (choice === "save") {
       await saveRef.current();

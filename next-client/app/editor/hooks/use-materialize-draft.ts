@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import toast from "react-hot-toast";
 import {
@@ -63,7 +64,7 @@ export function useMaterializeDraft({ scanVault, indexVaultTags }: UseMaterializ
 
     inFlight = (async () => {
       try {
-        const folderPath = await askSaveFolder(`Save "${draftTitle(draftText(), new Date())}.md"`);
+        const folderPath = await askSaveFolder(appT("editor")("hooks.saveAs", { name: `${draftTitle(draftText(), new Date())}.md` }));
         if (folderPath === null) {
           if (auto) autoAskDeclined = true;
           return null;
@@ -86,13 +87,13 @@ export function useMaterializeDraft({ scanVault, indexVaultTags }: UseMaterializ
         const path = folderPath ? `${folderPath}/${fileName}` : fileName;
         store.set(atom_liveHandles(path), handle);
         store.set(atom_materializeDraft, { paneId: leaf.id, path, fileName, savedContent: content, lastModified });
-        toast.success(`Saved as ${fileName}`, { id: "draft-saved" });
+        toast.success(appT("editor")("hooks.savedAs", { name: fileName }), { id: "draft-saved" });
 
         void scanVault(vaultHandle).then(() => indexVaultTags());
         return path;
       } catch (err: any) {
         console.warn("Failed to save draft:", err?.message || err);
-        toast.error("Couldn't save the file to the vault. Your text is kept in this draft.");
+        toast.error(appT("editor")("hooks.draftSaveFailed"));
         return null;
       } finally {
         inFlight = null;

@@ -24,6 +24,7 @@ import { resolveFileMetaByName } from "./resolve-file-by-name";
 import { takePrefetched } from "./note-prefetch";
 import { browserOnlyEditOf, openedFromDisk } from "./open-merge";
 import { useShowOpenNoteAtOnce } from "./use-show-open-note";
+import { appT } from "@/app/i18n/app-translator";
 
 export function useOpenFile() {
   const [vaultHandle] = useAtom(atom_vaultHandle);
@@ -97,11 +98,11 @@ export function useOpenFile() {
       const content = contentStore.get(atom_content);
       if (!force && !browserOnlyEdit && (!activeFilePath || activeFilePath === "draft") && content !== lastSavedContent) {
         const confirmed = await dialog.confirm(
-          "You have unsaved changes in your draft. Open this file and discard them?",
-          "Unsaved Changes",
-          "Open File",
-          "Cancel",
-          "You can save your draft first to avoid losing work.",
+          appT("files")("open.unsavedDraft"),
+          appT("files")("open.unsavedTitle"),
+          appT("files")("open.openFile"),
+          appT("files")("templates.cancel"),
+          appT("files")("open.saveDraftFirst"),
         );
         if (!confirmed) {
           clearOpening();
@@ -182,7 +183,7 @@ export function useOpenFile() {
         }
 
         console.error("File System Error:", err?.message || err);
-        toast.error("Failed to open file");
+        toast.error(appT("files")("open.failed"));
       } finally {
         setIsFileLoading(false);
         clearOpening();
@@ -210,7 +211,7 @@ export function useOpenFile() {
       if (match) {
         await openFile(match.handle, match.path);
       } else {
-        toast.error(`File not found: ${name.split("|")[0].trim()}`);
+        toast.error(appT("files")("create.notFound", { name: name.split("|")[0].trim() }));
       }
     },
     [fileMetadata, openFile, activeFilePath],

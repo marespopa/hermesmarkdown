@@ -9,7 +9,10 @@ import { atom_theme } from "@/app/atoms/atoms";
 import { useRouter } from "next/navigation";
 import Button from "@/app/components/Button/Button.component";
 import Portal from "@/app/components/Portal";
-import { getNextTheme, getThemeLabel } from "@/app/utils/theme";
+import { useLocale, useTranslations } from "next-intl";
+import { getNextTheme } from "@/app/utils/theme";
+import LanguageSwitcher from "@/app/components/LanguageSwitcher/LanguageSwitcher";
+import { localizedPath, type Locale } from "@/app/i18n/config";
 
 type Props = {
   handleClose: () => void;
@@ -17,7 +20,9 @@ type Props = {
 
 export default function MobileNavigationLinks({ handleClose }: Props) {
   const [theme, setTheme] = useAtom(atom_theme);
-  const themeLabel = getThemeLabel(theme);
+  const t = useTranslations("common");
+  const locale = useLocale() as Locale;
+  const themeLabel = t("theme.label", { mode: t(`theme.${theme}`) });
   const router = useRouter();
 
   const navBtnStyles =
@@ -38,7 +43,7 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
             variant="close"
             onClick={handleClose}
             className="absolute top-4 right-4 z-20"
-            aria-label="Close Menu"
+            aria-label={t("nav.closeMenu")}
           >
             <IoClose size={20} aria-hidden="true" />
           </Button>
@@ -48,11 +53,11 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
               variant="bare"
               onClick={() => {
                 handleClose();
-                router.push("/");
+                router.push(localizedPath("/", locale));
               }}
               className={navBtnStyles}
             >
-              Home
+              {t("nav.home")}
             </Button>
             <Button
               variant="bare"
@@ -62,7 +67,7 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
               }}
               className={navBtnStyles}
             >
-              Documentation
+              {t("nav.documentation")}
             </Button>
             <Button
               variant="bare"
@@ -72,7 +77,7 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
               }}
               className={navBtnStyles}
             >
-              Tools
+              {t("nav.tools")}
             </Button>
             <Button
               variant="bare"
@@ -82,7 +87,7 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
               }}
               className={navBtnStyles}
             >
-              Contact
+              {t("nav.contact")}
             </Button>
             <Button
               variant="bare"
@@ -99,6 +104,7 @@ export default function MobileNavigationLinks({ handleClose }: Props) {
               )}
               {themeLabel}
             </Button>
+            <LanguageSwitcher className="self-center" />
           </div>
         </div>
       </div>

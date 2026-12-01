@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { EditorView } from "@codemirror/view";
 import { useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { IoClose } from "react-icons/io5";
 import { atom_showOutline } from "@/app/atoms/ui-atoms";
@@ -55,6 +56,7 @@ function documentTop(view: EditorView, scroller: HTMLElement): number {
 // on its top-right corner (shown on hover or focus) turns the outline off.
 // Renders nothing for a note without headings; hidden on narrow screens.
 export default function EditorOutline({ view, scrollerRef, text, isCode = false, filePath }: { view: EditorView | null; scrollerRef: React.RefObject<HTMLDivElement | null>; text: string; isCode?: boolean; filePath?: string | null }) {
+  const t = useTranslations("editor.outline");
   const headings = useOutlineHeadings(view, text, isCode, filePath);
   const setShowOutline = useSetAtom(atom_showOutline);
   // The current row's index (several symbols can share a line).
@@ -166,14 +168,14 @@ export default function EditorOutline({ view, scrollerRef, text, isCode = false,
     // after the sheet) holds the outline in its corner while the note scrolls.
     <div className="page-only-hide transition-[opacity,visibility] duration-300 motion-reduce:transition-none pointer-events-none sticky bottom-0 z-10 h-0 max-md:hidden">
       <nav
-        aria-label="Outline"
+        aria-label={t("label")}
         className="group/outline pointer-events-auto absolute bottom-4 right-4 w-52 rounded-lg border border-edge-subtle bg-surface"
       >
         {/* On the corner, clear of the rows. */}
         <Button
           variant="close"
-          aria-label="Close outline"
-          title="Close outline"
+          aria-label={t("close")}
+          title={t("close")}
           onMouseDown={(event: React.MouseEvent) => event.preventDefault()}
           onClick={() => setShowOutline(false)}
           className="absolute -top-2 -right-2 z-10 !h-5 !w-5 shadow-sm opacity-0 group-hover/outline:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"

@@ -1,4 +1,5 @@
 import { EditorState, Extension, Range, StateEffect, StateField, type Transaction } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { noteToHtml } from "@/app/utils/print/note-html";
 import { currentRenderTheme, renderBlock } from "../utils/rendered-block-cache";
@@ -51,11 +52,12 @@ function sameContent(a: EmbedContent | undefined, b: EmbedContent | undefined): 
   return true;
 }
 
-const MISSING: Record<EmbedRef["kind"], string> = {
-  note: "File not found",
-  csv: "File not found",
-  image: "Image not found",
-  code: "File not found",
+// What a missing embed says, by kind (`editor.cm.embed.*`).
+const MISSING: Record<EmbedRef["kind"], "fileMissing" | "imageMissing"> = {
+  note: "fileMissing",
+  csv: "fileMissing",
+  image: "imageMissing",
+  code: "fileMissing",
 };
 
 const heights = new Map<string, number>();
@@ -112,7 +114,7 @@ class NoteEmbedWidget extends WidgetType {
     title.textContent = ref.heading ? `${ref.target} › ${ref.heading}` : ref.target;
     if (title instanceof HTMLButtonElement) {
       title.type = "button";
-      title.title = "Open the file";
+      title.title = appT("editor")("cm.embed.open");
       title.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -128,10 +130,10 @@ class NoteEmbedWidget extends WidgetType {
       },
     });
 
-    if (!content) frame.appendChild(message("Loading…"));
-    else if (content.kind === "missing") frame.appendChild(message(MISSING[ref.kind]));
-    else if (content.kind === "self") frame.appendChild(message("A file can't embed itself"));
-    else if (content.kind === "private") frame.appendChild(message("Private note: open it to read"));
+    if (!content) frame.appendChild(message(appT("editor")("cm.embed.loading")));
+    else if (content.kind === "missing") frame.appendChild(message(appT("editor")(`cm.embed.${MISSING[ref.kind]}`)));
+    else if (content.kind === "self") frame.appendChild(message(appT("editor")("cm.embed.self")));
+    else if (content.kind === "private") frame.appendChild(message(appT("editor")("cm.embed.private")));
     else if (content.kind === "image") {
       const image = document.createElement("img");
       image.className = "cm-note-embed-image";
@@ -146,12 +148,12 @@ class NoteEmbedWidget extends WidgetType {
       code.textContent = content.code;
       pre.appendChild(code);
       frame.appendChild(pre);
-      if (content.more) frame.appendChild(message(`… ${content.more} more lines`));
+      if (content.more) frame.appendChild(message(appT("editor")("cm.embed.more", { count: content.more })));
       void highlightInto(code, content.code, content.path).then(measure);
     } else {
       const section = embedSection(content.markdown, ref.heading);
-      if (section === null) frame.appendChild(message(`No heading "${ref.heading}" in this file`));
-      else if (!section) frame.appendChild(message("Empty file"));
+      if (section === null) frame.appendChild(message(appT("editor")("cm.embed.noHeading", { heading: ref.heading ?? "" })));
+      else if (!section) frame.appendChild(message(appT("editor")("cm.embed.empty")));
       else {
         const body = document.createElement("div");
         body.className = "cm-note-embed-body";

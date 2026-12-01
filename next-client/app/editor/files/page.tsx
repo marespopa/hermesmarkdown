@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAtom, useAtomValue } from "jotai";
@@ -13,11 +14,12 @@ import VaultFileTree from "../components/VaultFileTree";
 import UnifiedSearchInput from "../components/UnifiedSearchInput";
 import { fileCreateActions } from "../components/vault-tree/file-create-actions";
 import type { VaultFileTreeController } from "../components/vault-tree/tree-model";
-import { formatCount } from "@/app/components/CountBadge";
 import ShellPage from "../components/ShellPage";
 import { editorFileHref } from "../utils/editor-url";
 
 export default function FilesPage() {
+  const t = useTranslations("pages.files");
+  const tShell = useTranslations("shell");
   const router = useRouter();
   const [activeFilePath, setActiveFilePath] = useAtom(atom_activeFilePath);
   const [selectedTags, setSelectedTags] = useAtom(atom_selectedFileTags);
@@ -86,7 +88,7 @@ export default function FilesPage() {
   const createActions = fileCreateActions({
     newNote: () => startCreate("file"),
     newFolder: () => startCreate("folder"),
-  });
+  }, tShell);
 
   const openSelectedFile = useCallback((handle: FileSystemFileHandle, path?: string) => {
     void openFile(handle, path);
@@ -97,12 +99,12 @@ export default function FilesPage() {
   if (!isMounted) return null;
 
   return (
-    <ShellPage title="All Files" help={{ href: "/documentation/organizing-files", label: "How to organize your files" }}>
+    <ShellPage title={t("title")} help={{ href: "/documentation/organizing-files", label: t("help") }}>
       <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-8">
         <div className="mb-5 flex shrink-0 items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="truncate text-ui-title-3 font-semibold">All Files</h1>
-            <p className="truncate text-ui-caption text-stone">{vaultName ?? "No vault open"}</p>
+            <h1 className="truncate text-ui-title-3 font-semibold">{t("title")}</h1>
+            <p className="truncate text-ui-caption text-stone">{vaultName ?? t("noVaultOpen")}</p>
           </div>
         {vaultHandle && (
           <div className="flex shrink-0 items-center gap-1">
@@ -138,8 +140,8 @@ export default function FilesPage() {
             <div className="mb-3 flex items-center justify-between gap-3 text-ui-footnote text-fg-muted">
               <p>
                 {isFiltered
-                  ? formatCount(totalResultsCount, ["matching file", "matching files"])
-                  : `${formatCount(allFiles.length, ["file", "files"])}, ${formatCount(folderPaths.length, ["folder", "folders"])}`}
+                  ? t("matching", { count: totalResultsCount })
+                  : t("counts", { files: allFiles.length, folders: folderPaths.length })}
               </p>
             </div>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-edge-subtle bg-surface">
@@ -168,14 +170,14 @@ export default function FilesPage() {
               />
               {isFiltered && hasMoreResults && (
                 <Button variant="bare" onClick={() => setShowAllResults(true)} className="w-full py-2 text-ui-footnote text-fg-muted hover:text-fg">
-                  Show all {totalResultsCount} notes
+                  {t("showAll", { count: totalResultsCount })}
                 </Button>
               )}
             </div>
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center text-ui-footnote text-fg-muted">
-            Open a vault from the editor to manage its files.
+            {t("noVault")}
           </div>
         )}
       </main>

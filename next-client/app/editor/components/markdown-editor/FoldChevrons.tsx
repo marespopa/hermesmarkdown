@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiChevronDown, HiChevronRight } from "react-icons/hi";
 import Button from "@/app/components/Button";
 
@@ -19,10 +20,11 @@ interface FoldChevronsProps {
 // Collapse/expand chevrons drawn at the right edge of foldable callouts and
 // `<details>` sections. Headings and the frontmatter don't fold.
 export default function FoldChevrons({ chevrons, onToggle }: FoldChevronsProps) {
+  const t = useTranslations("editor.fold");
   return (
     <>
       {chevrons.map((chevron) => {
-        const label = `${chevron.collapsed ? "Expand" : "Collapse"} ${chevron.kind === "details" ? "section" : "callout"}`;
+        const label = t(chevron.kind === "details" ? (chevron.collapsed ? "expandSection" : "collapseSection") : (chevron.collapsed ? "expandCallout" : "collapseCallout"));
         return (
           <Button
             variant="unstyled"

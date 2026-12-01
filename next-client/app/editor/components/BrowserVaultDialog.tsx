@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAtom } from "jotai";
+import { useLocale, useTranslations } from "next-intl";
 import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import DialogModal from "@/app/components/DialogModal/DialogModal";
@@ -16,14 +17,16 @@ import {
   type StorageStatus,
 } from "@/app/services/opfs";
 
-function formatDate(timestamp: number | undefined): string | null {
+function formatDate(timestamp: number | undefined, locale: string): string | null {
   if (!timestamp) return null;
-  return new Date(timestamp).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return new Date(timestamp).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 // Create, reopen, rename or delete vaults kept in the browser's private storage, and
 // see how much storage they use.
 export default function BrowserVaultDialog() {
+  const t = useTranslations("shell");
+  const locale = useLocale();
   const [isOpen, setIsOpen] = useAtom(atom_browserVaultDialogOpen);
   const { listBrowserVaults, createBrowserVault, openBrowserVault, renameBrowserVault, deleteBrowserVault } = useFileSystem();
   const [vaults, setVaults] = useState<BrowserVaultDescriptor[]>([]);
@@ -40,9 +43,9 @@ export default function BrowserVaultDialog() {
       setVaults(nextVaults);
       setStorage(nextStorage);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Browser storage is unavailable.");
+      setError(caught instanceof Error ? caught.message : t("browserVaults.unavailable"));
     }
-  }, [listBrowserVaults]);
+  }, [listBrowserVaults, t]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -74,7 +77,7 @@ export default function BrowserVaultDialog() {
 
   const create = () => {
     if (!vaultName.trim()) {
-      setError("Give the vault a name.");
+      setError(t("browserVaults.needName"));
       return;
     }
     void run(async () => {
@@ -96,7 +99,7 @@ export default function BrowserVaultDialog() {
 
   const keepData = async () => {
     const persisted = await requestPersistentStorage();
-    if (!persisted) setError("The browser declined. Installing the app usually allows it.");
+    if (!persisted) setError(t("browserVaults.declined"));
     await refresh();
   };
 
@@ -104,21 +107,18 @@ export default function BrowserVaultDialog() {
     <DialogModal isOpened={isOpen} onClose={close} styles="!max-w-lg" ariaLabelledBy="browser-vault-title" mobileSheet>
       <div className="space-y-5">
         <div>
-          <h2 id="browser-vault-title" className="text-ui-title-3 font-bold">Browser Vaults</h2>
-          <p className="mt-1 text-ui-footnote text-fg-muted">
-            Files are stored privately in this browser and work offline. They are not visible
-            as files on disk, so export the vault regularly as a backup.
-          </p>
+          <h2 id="browser-vault-title" className="text-ui-title-3 font-bold">{t("browserVaults.title")}</h2>
+          <p className="mt-1 text-ui-footnote text-fg-muted">{t("browserVaults.intro")}</p>
         </div>
 
         <div className="flex gap-2 items-end">
           <Input
             name="browser-vault-name"
-            label="New vault name"
+            label={t("browserVaults.newName")}
             value={vaultName}
             handleChange={(event) => setVaultName(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Enter") create(); }}
-            placeholder="My files"
+            placeholder={t("browserVaults.namePlaceholder")}
             disabled={isBusy}
           />
           <Button
@@ -127,7 +127,7 @@ export default function BrowserVaultDialog() {
             onClick={create}
             disabled={!vaultName.trim() || isBusy}
           >
-            Create
+            {t("common.create")}
           </Button>
         </div>
 
@@ -135,18 +135,18 @@ export default function BrowserVaultDialog() {
 
         <div className="max-h-64 overflow-y-auto rounded-xl border border-edge">
           {vaults.length === 0 ? (
-            <p className="p-4 text-ui-footnote text-fg-muted">No browser vaults yet. Create one above.</p>
+            <p className="p-4 text-ui-footnote text-fg-muted">{t("browserVaults.none")}</p>
           ) : (
             vaults.map((vault) => {
-              const created = formatDate(vault.createdAt);
-              const exported = formatDate(vault.lastExportedAt);
+              const created = formatDate(vault.createdAt, locale);
+              const exported = formatDate(vault.lastExportedAt, locale);
               return (
                 <div key={vault.id} className="flex items-center gap-1 pr-2 border-b border-edge last:border-b-0">
                   {renaming?.id === vault.id ? (
                     <div className="flex flex-1 items-end gap-2 px-4 py-2">
                       <Input
                         name="browser-vault-rename"
-                        label="Vault name"
+                        label={t("browserVaults.vaultName")}
                         value={renaming.name}
                         handleChange={(event) => setRenaming({ id: vault.id, name: event.target.value })}
                         onKeyDown={(event) => {
@@ -157,19 +157,19 @@ export default function BrowserVaultDialog() {
                         autoFocus
                       />
                       <span className="mb-2 flex shrink-0 gap-2">
-                        <Button variant="tertiary" onClick={() => setRenaming(null)} disabled={isBusy}>Cancel</Button>
+                        <Button variant="tertiary" onClick={() => setRenaming(null)} disabled={isBusy}>{t("common.cancel")}</Button>
                         <Button variant="primary" onClick={() => rename(vault)} disabled={!renaming.name.trim() || isBusy}>
-                          Save
+                          {t("common.save")}
                         </Button>
                       </span>
                     </div>
                   ) : confirmDeleteId === vault.id ? (
                     <div className="flex flex-1 items-center justify-between gap-2 px-4 py-2">
-                      <span className="text-ui-footnote">Delete “{vault.displayName}” and all its files?</span>
+                      <span className="text-ui-footnote">{t("browserVaults.confirmDelete", { name: vault.displayName })}</span>
                       <span className="flex shrink-0 gap-2">
-                        <Button variant="tertiary" onClick={() => setConfirmDeleteId(null)} disabled={isBusy}>Cancel</Button>
+                        <Button variant="tertiary" onClick={() => setConfirmDeleteId(null)} disabled={isBusy}>{t("common.cancel")}</Button>
                         <Button variant="warning" onClick={() => void run(() => deleteBrowserVault(vault), false)} disabled={isBusy}>
-                          Delete
+                          {t("common.delete")}
                         </Button>
                       </span>
                     </div>
@@ -184,14 +184,14 @@ export default function BrowserVaultDialog() {
                         <span className="min-w-0">
                           <span className="block truncate">{vault.displayName}</span>
                           <span className="block text-ui-caption text-fg-faint">
-                            {created ? `Created ${created}` : "Recovered from storage"}
-                            {` · ${exported ? `Backed up ${exported}` : "Never backed up"}`}
+                            {created ? t("browserVaults.created", { date: created }) : t("browserVaults.recovered")}
+                            {` · ${exported ? t("browserVaults.backedUp", { date: exported }) : t("browserVaults.neverBackedUp")}`}
                           </span>
                         </span>
                       </Button>
                       <Button
                         variant="icon"
-                        aria-label={`Rename ${vault.displayName}`}
+                        aria-label={t("browserVaults.rename", { name: vault.displayName })}
                         onClick={() => { setConfirmDeleteId(null); setRenaming({ id: vault.id, name: vault.displayName }); }}
                         disabled={isBusy}
                       >
@@ -199,7 +199,7 @@ export default function BrowserVaultDialog() {
                       </Button>
                       <Button
                         variant="icon"
-                        aria-label={`Delete ${vault.displayName}`}
+                        aria-label={t("browserVaults.delete", { name: vault.displayName })}
                         onClick={() => setConfirmDeleteId(vault.id)}
                         disabled={isBusy}
                       >
@@ -216,14 +216,15 @@ export default function BrowserVaultDialog() {
         {storage && (
           <div className="flex items-center justify-between gap-3 text-ui-caption text-fg-muted">
             <span>
-              Using {formatBytes(storage.usage)}
-              {storage.quota !== null ? ` of ${formatBytes(storage.quota)}` : ""}
+              {storage.quota !== null
+                ? t("browserVaults.usingOf", { used: formatBytes(storage.usage), quota: formatBytes(storage.quota) })
+                : t("browserVaults.using", { used: formatBytes(storage.usage) })}
               {" · "}
-              {storage.persisted ? "Kept by the browser" : "May be cleared by the browser"}
+              {storage.persisted ? t("browserVaults.kept") : t("browserVaults.mayClear")}
             </span>
             {!storage.persisted && (
               <Button variant="tertiary" className="shrink-0" onClick={() => void keepData()} disabled={isBusy}>
-                Keep data
+                {t("browserVaults.keepData")}
               </Button>
             )}
           </div>

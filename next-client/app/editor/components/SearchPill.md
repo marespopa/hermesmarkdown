@@ -7,7 +7,7 @@ Description: The command palette's way in, as a search button: the app's main wa
 - Persistence: None.
 
 ## Dependencies
-- Core: `useOptionalCommandPalette`, `SEARCH_OR_CREATE_PLACEHOLDER` (`palette-model`), `Button`, `Tooltip`.
+- Core: `useOptionalCommandPalette`, `next-intl` (`palette.searchOrCreate`, the palette's own placeholder), `Button`, `Tooltip`.
 - Zero-Cloud: No network or telemetry side effects.
 
 ## Quick Usage

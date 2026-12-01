@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import "@testing-library/jest-dom";
 import TaskDialog from "./TaskDialog";
 
@@ -45,5 +46,12 @@ describe("TaskDialog due-date presets", () => {
       expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
     }
     expect(screen.queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+  });
+
+  it("names its fields and choices in the app's language", () => {
+    render(<TaskDialog isOpen onClose={vi.fn()} onConfirm={vi.fn()} />, { locale: "de" });
+    expect(screen.getByText("Neue Aufgabe")).toBeInTheDocument();
+    expect(screen.getByLabelText("Titel")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Morgen" })).toBeInTheDocument();
   });
 });

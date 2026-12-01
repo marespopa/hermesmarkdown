@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { IconType } from "react-icons";
 import {
   HiChevronRight,
@@ -23,23 +24,24 @@ const ROW = "flex h-6 items-center gap-1.5 rounded-md px-1.5 sm:h-7 sm:gap-2 sm:
 const CURRENT = "bg-accent/15 text-fg";
 const ICON = "shrink-0 text-fg-faint";
 
-export const PINS = [
-  { icon: "🚀", label: "Release plan", current: true },
-  { icon: "🗺️", label: "Roadmap" },
-  { icon: "✅", label: "Tasks" },
+// Note names are in the page's language (landing.demo.files); code, config
+// and media files keep their names.
+type NoteKey = "releasePlan" | "roadmap" | "tasks";
+export const PINS: { icon: string; key: NoteKey; current?: boolean }[] = [
+  { icon: "🚀", key: "releasePlan", current: true },
+  { icon: "🗺️", key: "roadmap" },
+  { icon: "✅", key: "tasks" },
 ];
 
-type TreeFile = { name: string; Icon: IconType; current?: boolean };
+type TreeFile = { note?: NoteKey; name?: string; Icon: IconType; current?: boolean };
 export const TREE: TreeFile[] = [
-  { name: "Release plan.md", Icon: HiOutlineDocumentText, current: true },
-  { name: "Roadmap.md", Icon: HiOutlineDocumentText },
+  { note: "releasePlan", Icon: HiOutlineDocumentText, current: true },
+  { note: "roadmap", Icon: HiOutlineDocumentText },
   { name: "build.ts", Icon: HiOutlineCode },
   { name: "config.yaml", Icon: HiOutlineCode },
   { name: "cover.png", Icon: HiOutlinePhotograph },
   { name: "spec.pdf", Icon: HiOutlineDocument },
 ];
-
-const NOTE = ["# Release plan", "", "- [x] Export to PDF", "- [ ] Dark theme", "", "Next, the [roadmap](Roadmap.md)."];
 
 // SidebarSection's header: a faint caption led by its chevron, open.
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -55,45 +57,48 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Sidebar() {
+  const t = useTranslations("landing.demo.files");
   return (
     <div className="flex w-[44%] shrink-0 flex-col overflow-hidden border-r border-edge-subtle bg-surface px-1.5 pt-2 font-sans text-[11px] text-fg sm:w-[34%] sm:px-2 sm:pt-3 sm:text-ui-footnote">
       {/* SidebarHeader: the vault's icon and name. */}
       <p className="flex h-7 items-center gap-1.5 px-1.5 font-semibold">
         <HiOutlineDatabase size={14} className={ICON} />
-        <span className="truncate">Product notes</span>
+        <span className="truncate">{t("vault")}</span>
       </p>
-      <Section title="Pinned">
+      <Section title={t("pinned")}>
         {PINS.map((pin) => (
-          <p key={pin.label} data-pin className={`${ROW} ${pin.current ? CURRENT : ""}`}>
+          <p key={pin.key} data-pin className={`${ROW} ${pin.current ? CURRENT : ""}`}>
             <span className="w-[15px] text-center text-[12px] leading-none sm:text-[13px]">{pin.icon}</span>
-            <span className="truncate">{pin.label}</span>
+            <span className="truncate">{t(pin.key)}</span>
           </p>
         ))}
       </Section>
-      <Section title="Files">
+      <Section title={t("files")}>
         <p className={ROW}>
           <HiChevronRight size={11} className={`${ICON} rotate-90`} />
           <HiFolder size={15} className="shrink-0 text-sage" />
-          <span className="truncate">Launch</span>
+          <span className="truncate">{t("folder")}</span>
         </p>
-        {TREE.map(({ name, Icon, current }) => (
-          <p key={name} data-file className={`${ROW} pl-5 sm:pl-6 ${current ? CURRENT : ""}`}>
-            <Icon size={15} className={ICON} />
-            <span className="truncate">{name}</span>
-          </p>
-        ))}
+        {TREE.map(({ note, name, Icon, current }) => {
+          const fileName = note ? `${t(note)}.md` : name;
+          return (
+            <p key={fileName} data-file className={`${ROW} pl-5 sm:pl-6 ${current ? CURRENT : ""}`}>
+              <Icon size={15} className={ICON} />
+              <span className="truncate">{fileName}</span>
+            </p>
+          );
+        })}
       </Section>
     </div>
   );
 }
 
 export default function DemoFiles() {
+  const t = useTranslations("landing.demo.files");
+  const note = (t.raw("note") as string).split("\n");
   return (
-    <DemoFrame
-      label="The editor's sidebar: pinned notes with emoji icons, and a folder of notes, code and images, with a note open beside it."
-      sidebar={<Sidebar />}
-    >
-      {NOTE.map((text, index) => (
+    <DemoFrame label={t("label")} sidebar={<Sidebar />}>
+      {note.map((text, index) => (
         <Line key={index} text={text} caret={false} />
       ))}
     </DemoFrame>

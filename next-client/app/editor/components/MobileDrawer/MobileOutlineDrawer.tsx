@@ -2,6 +2,7 @@
 
 import React, { useCallback, useMemo } from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useLocale, useTranslations } from "next-intl";
 import { EditorView } from "@codemirror/view";
 import { IoClose } from "react-icons/io5";
 import { atom_workspaceLayout } from "@/app/atoms/atoms";
@@ -35,6 +36,8 @@ function Metric({ label, value }: { label: string; value: string }) {
 // The body, mounted only while open: the note's text is read once when it
 // opens (the drawer covers the page, so it can't change under it).
 function OutlineBody({ view, filePath, onJump }: { view: EditorView | null; filePath: string | null; onJump: () => void }) {
+  const t = useTranslations("shell.drawer");
+  const locale = useLocale();
   const text = useMemo(() => view?.state.doc.toString() ?? "", [view]);
   const headings = useOutlineHeadings(view, text, !!filePath && isPlainTextPath(filePath), filePath);
   const words = useMemo(() => countWords(text), [text]);
@@ -47,20 +50,20 @@ function OutlineBody({ view, filePath, onJump }: { view: EditorView | null; file
     flashLine(view, from);
   };
 
-  if (!view) return <p className="px-4 py-3 text-ui-footnote text-fg-muted">Open a file to see its outline.</p>;
+  if (!view) return <p className="px-4 py-3 text-ui-footnote text-fg-muted">{t("openFile")}</p>;
   return (
     <>
-      <section aria-label="Metrics" className="shrink-0 border-b border-edge-subtle p-3">
+      <section aria-label={t("metrics")} className="shrink-0 border-b border-edge-subtle p-3">
         <dl className="grid grid-cols-2 gap-2">
-          <Metric label="Words" value={words.toLocaleString()} />
-          <Metric label="Characters" value={text.length.toLocaleString()} />
-          <Metric label="Lines" value={view.state.doc.lines.toLocaleString()} />
-          <Metric label="Reading time" value={`${readingMinutes(words)} min`} />
+          <Metric label={t("words")} value={words.toLocaleString(locale)} />
+          <Metric label={t("characters")} value={text.length.toLocaleString(locale)} />
+          <Metric label={t("lines")} value={view.state.doc.lines.toLocaleString(locale)} />
+          <Metric label={t("readingTime")} value={t("minutes", { count: readingMinutes(words) })} />
         </dl>
       </section>
-      <nav aria-label="Outline" className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+      <nav aria-label={t("outline")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
         {headings.length === 0 ? (
-          <p className="px-2 py-1 text-ui-footnote text-fg-muted">No headings in this file.</p>
+          <p className="px-2 py-1 text-ui-footnote text-fg-muted">{t("noHeadings")}</p>
         ) : (
           headings.map((heading, index) => (
             <Button
@@ -84,6 +87,7 @@ function OutlineBody({ view, filePath, onJump }: { view: EditorView | null; file
 // headings (a code file's symbols), each jumping there and putting the drawer
 // away first, and its word, character and line counts with a reading time.
 export default function MobileOutlineDrawer() {
+  const t = useTranslations("shell.drawer");
   const [open, setOpen] = useAtom(atom_mobileOutlineOpen);
   const view = useAtomValue(atom_activeEditorView);
   const filePath = useAtomValue(atom_workspaceLayout).rootContainer.activeFilePath ?? null;
@@ -104,8 +108,8 @@ export default function MobileOutlineDrawer() {
     >
       <div className="flex h-full min-h-0 flex-col" {...swipe}>
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-edge-subtle px-4 py-2.5">
-          <h2 id="mobile-outline-title" className="text-ui-subhead font-semibold">Outline</h2>
-          <Button variant="close" onClick={close} aria-label="Close outline" title="Close">
+          <h2 id="mobile-outline-title" className="text-ui-subhead font-semibold">{t("outline")}</h2>
+          <Button variant="close" onClick={close} aria-label={t("closeOutline")} title={t("close")}>
             <IoClose size={20} aria-hidden="true" />
           </Button>
         </div>

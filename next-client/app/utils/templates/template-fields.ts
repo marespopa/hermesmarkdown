@@ -1,4 +1,4 @@
-import { TOKEN_DESCRIPTIONS } from "./template-lint";
+import { appT } from "@/app/i18n/app-translator";
 import {
   TEMPLATE_TOKENS,
   expandTemplate,
@@ -16,31 +16,13 @@ import {
 
 const PROMPT_PREFIX = "prompt:";
 
-const TOKEN_LABELS: Record<TemplateToken | LegacyTemplateToken, string> = {
-  date: "Today's date",
-  time: "Current time",
-  title: "File title",
-  clipboard: "Clipboard",
-  selection: "Selected text",
-  cursor: "Start typing here",
-  weekday: "Day name",
-  weekdayShort: "Short day name",
-  year: "Year",
-  month: "Month number",
-  day: "Day of the month",
-  monthName: "Month name",
-  monthNameShort: "Short month name",
-  week: "Week number",
-  quarter: "Quarter",
-  slug: "Title as file name",
-  // Legacy tokens: named in existing templates, never offered.
-  weekSheet: "This week's name",
-  monthSheet: "This month's name",
-  quarterSheet: "This quarter's name",
-  yearSheet: "This year's name",
-};
+// Date-math units, named by `editor.fields.units` / `unitsPlural`.
+type DateUnit = "d" | "w" | "m" | "y";
 
-const UNIT_NAMES = { d: "day", w: "week", m: "month", y: "year" } as const;
+// A token's plain name in the app's language (`editor.fields.tokens`).
+function tokenLabel(token: TemplateToken | LegacyTemplateToken): string {
+  return appT("editor")(`fields.tokens.${token}`);
+}
 
 // `task_1` → "Task 1".
 export function humanizeBlank(name: string): string {
@@ -59,22 +41,24 @@ export function fieldLabel(token: string): string | null {
   const trimmed = token.trim();
   if (trimmed.startsWith(PROMPT_PREFIX)) {
     const question = trimmed.slice(PROMPT_PREFIX.length).trim();
-    return question ? `Ask: ${question}` : null;
+    return question ? appT("editor")("fields.ask", { question }) : null;
   }
-  if (isBlankToken(trimmed)) return `Fill in: ${humanizeBlank(parseTemplateToken(trimmed)!.name)}`;
+  if (isBlankToken(trimmed)) return appT("editor")("fields.fillIn", { name: humanizeBlank(parseTemplateToken(trimmed)!.name) });
   if (!isValidToken(trimmed)) return null;
   const { name, offset, format } = parseTemplateToken(trimmed)!;
-  let label = TOKEN_LABELS[name as TemplateToken | LegacyTemplateToken];
+  const t = appT("editor");
+  let label = tokenLabel(name as TemplateToken | LegacyTemplateToken);
+  const shift = (base: string, amount: number, unit: DateUnit) =>
+    t("fields.offset", { label: base, sign: amount > 0 ? "+" : "−", count: Math.abs(amount), unit: t(`fields.units.${unit}`), units: t(`fields.unitsPlural.${unit}`) });
   if (offset && name !== "date") {
-    const { amount, unit } = offset;
-    label = `${label} ${amount > 0 ? "+" : "−"}${Math.abs(amount)} ${UNIT_NAMES[unit]}${Math.abs(amount) === 1 ? "" : "s"}`;
+    label = shift(label, offset.amount, offset.unit);
   } else if (offset) {
     const { amount, unit } = offset;
-    label = amount === 1 && unit === "d" ? "Tomorrow's date"
-      : amount === -1 && unit === "d" ? "Yesterday's date"
-      : `Date ${amount > 0 ? "+" : "−"}${Math.abs(amount)} ${UNIT_NAMES[unit]}${Math.abs(amount) === 1 ? "" : "s"}`;
+    label = amount === 1 && unit === "d" ? t("fields.tomorrow")
+      : amount === -1 && unit === "d" ? t("fields.yesterday")
+      : shift(t("fields.date"), amount, unit);
   }
-  return format ? `${label} (${format})` : label;
+  return format ? t("fields.withFormat", { label, format }) : label;
 }
 
 export interface TemplateFieldOption {
@@ -97,32 +81,32 @@ export interface TemplateFieldOption {
 export function templateFieldOptions(doc: string, now: Date): TemplateFieldOption[] {
   const ctx = { now, title: "", clipboard: "", prompts: {} };
   const reused = extractPromptLabels(doc).map((question) => ({
-    label: `Ask: ${question}`,
+    label: appT("editor")("fields.ask", { question }),
     token: `${PROMPT_PREFIX}${question}`,
     insert: `{{${PROMPT_PREFIX}${question}}}`,
-    detail: "same answer",
-    info: `Uses the answer to "${question}" again.`,
+    detail: appT("editor")("fields.sameAnswer"),
+    info: appT("editor")("fields.reuse", { question }),
   }));
   const tokens = TEMPLATE_TOKENS.map((token) => {
     const insert = `{{${token}}}`;
     const example = expandTemplate(insert, ctx).text;
     const hasExample = example !== "" && example !== insert;
     return {
-      label: TOKEN_LABELS[token],
+      label: tokenLabel(token),
       token,
       insert,
-      detail: hasExample ? example : TOKEN_DESCRIPTIONS[token],
-      info: TOKEN_DESCRIPTIONS[token],
+      detail: hasExample ? example : appT("editor")(`fields.descriptions.${token}`),
+      info: appT("editor")(`fields.descriptions.${token}`),
     };
   });
   return [
     ...reused,
     {
-      label: "Ask a question…",
+      label: appT("editor")("fields.askNew"),
       token: PROMPT_PREFIX,
       insert: "",
-      detail: "asked when used",
-      info: "Asks for a value each time the template is used, e.g. Owner.",
+      detail: appT("editor")("fields.askDetail"),
+      info: appT("editor")("fields.askInfo"),
       ask: "question" as const,
     },
     {
@@ -134,7 +118,7 @@ export function templateFieldOptions(doc: string, now: Date): TemplateFieldOptio
       ask: "blank" as const,
     },
     ...tokens,
-    ...DATE_PRESETS.map(({ label, token, info }) => ({
+    ...datePresets().map(({ label, token, info }) => ({
       label,
       token,
       insert: `{{${token}}}`,
@@ -144,16 +128,17 @@ export function templateFieldOptions(doc: string, now: Date): TemplateFieldOptio
   ];
 }
 
-const DATE_MATH_INFO =
-  "Date math: {{date+1d}}, {{date-1w}}, {{date+1m}}. Add a format with :, e.g. {{date:dddd D MMMM}} or {{date-1w:GGGG-[W]ww}} (last week's name).";
-
-// Common date math and formats, offered after the tokens.
-const DATE_PRESETS = [
-  { label: "Tomorrow's date", token: "date+1d", info: DATE_MATH_INFO },
-  { label: "Yesterday's date", token: "date-1d", info: DATE_MATH_INFO },
-  { label: "Long date", token: "date:dddd, D MMMM YYYY", info: "Today written out. Formats: YYYY MM M DD D dddd ddd MMMM MMM ww GGGG Q HH mm, [text] as is." },
-  { label: "This week's name", token: "date:GGGG-[W]ww", info: "The ISO week, e.g. 2026-W42. Add date math for another week: {{date-1w:GGGG-[W]ww}}." },
-];
+// Common date math and formats, offered after the tokens, in the app's language.
+function datePresets() {
+  const t = appT("editor");
+  const dateMath = t("fields.dateMathInfo");
+  return [
+    { label: t("fields.tomorrow"), token: "date+1d", info: dateMath },
+    { label: t("fields.yesterday"), token: "date-1d", info: dateMath },
+    { label: t("fields.longDate"), token: "date:dddd, D MMMM YYYY", info: t("fields.longDateInfo") },
+    { label: t("fields.weekName"), token: "date:GGGG-[W]ww", info: t("fields.weekNameInfo") },
+  ];
+}
 
 // Options matching what's typed after `{{`: a token-name prefix, a word in
 // the plain name, or the start of the plain name ("day name").

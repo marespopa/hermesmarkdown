@@ -12,6 +12,7 @@ import {
 import { TEMPLATES_FOLDER } from "@/app/utils/templates/template-registry";
 import { TbPinned } from "react-icons/tb";
 import { isMountRoot } from "@/app/services/library-roots";
+import type { Translator } from "@/app/i18n/translator";
 import { fileCreateActions } from "./file-create-actions";
 import { renameShortcut, trashShortcut, type TreeMenuItem } from "./TreeContextMenu";
 import type { VaultFileTreeProps } from "./tree-model";
@@ -20,22 +21,23 @@ import type { MenuTarget, useTreeActions } from "./use-tree-actions";
 const ICON = { size: 14, className: "opacity-80 shrink-0" };
 
 // The menu for a right-clicked (or ⋯) row, several selected rows, or the
-// empty space below the rows.
+// empty space below the rows, in the app's language (`t`, the `shell` messages).
 export function treeMenuItems(
   target: MenuTarget,
   props: VaultFileTreeProps,
   actions: ReturnType<typeof useTreeActions>,
+  t: Translator<"shell">,
 ): TreeMenuItem[] {
   const newItems = (parentPath: string): TreeMenuItem[] => {
     const items: TreeMenuItem[] = fileCreateActions({
       newNote: props.createNewFile ? () => actions.startCreate("file", parentPath) : undefined,
       newFolder: props.createFolder ? () => actions.startCreate("folder", parentPath) : undefined,
-    }).map(({ label, icon, onSelect }) => ({ label, icon, onSelect }));
+    }, t).map(({ label, icon, onSelect }) => ({ label, icon, onSelect }));
     // Never into the templates folder itself.
     const inTemplates = parentPath === TEMPLATES_FOLDER || parentPath.startsWith(`${TEMPLATES_FOLDER}/`);
     if (props.newFromFolderTemplate && !inTemplates) {
       items.push({
-        label: "New from Folder Template…",
+        label: t("tree.newFromTemplate"),
         icon: <HiOutlineTemplate {...ICON} />,
         onSelect: () => void props.newFromFolderTemplate!(parentPath).then((path) => {
           if (path) actions.reveal([path]);
@@ -49,7 +51,7 @@ export function treeMenuItems(
     // Another disk folder, listed and searched with the vault.
     const add: TreeMenuItem[] = props.addLibraryFolder
       ? [{
-          label: "Add Folder to Library…",
+          label: t("tree.addLibraryFolder"),
           icon: <HiOutlineFolderAdd {...ICON} />,
           separated: true,
           onSelect: () => void props.addLibraryFolder!(),
@@ -63,9 +65,9 @@ export function treeMenuItems(
   const paths = actions.targetPaths(target.path).filter((path) => !isMountRoot(path));
   if (paths.length === 0) paths.push(target.path);
   const trash: TreeMenuItem = {
-    label: paths.length > 1 ? `Move ${paths.length} Items to Trash` : "Move to Trash",
+    label: paths.length > 1 ? t("tree.moveItemsToTrash", { count: paths.length }) : t("tree.moveToTrash"),
     icon: <HiOutlineTrash {...ICON} />,
-    shortcut: trashShortcut(),
+    shortcut: trashShortcut(t("tree.trashShortcutDel")),
     destructive: true,
     separated: true,
     onSelect: () => void actions.trashPaths(paths),
@@ -75,7 +77,7 @@ export function treeMenuItems(
     return [
       ...(notes.length > 0
         ? [{
-            label: notes.length > 1 ? `Open ${notes.length} Files` : "Open",
+            label: notes.length > 1 ? t("tree.openFiles", { count: notes.length }) : t("tree.open"),
             icon: <HiOutlineDocumentText {...ICON} />,
             onSelect: () => notes.forEach(actions.openPath),
           }]
@@ -85,7 +87,7 @@ export function treeMenuItems(
   }
 
   const rename: TreeMenuItem = {
-    label: "Rename",
+    label: t("tree.rename"),
     icon: <HiOutlinePencil {...ICON} />,
     shortcut: renameShortcut(),
     // The flat search list has no field to rename in: the name prompt.
@@ -103,7 +105,7 @@ export function treeMenuItems(
   const pinItems = (kind: "file" | "folder", separated: boolean): TreeMenuItem[] =>
     props.isPinned && props.togglePin
       ? [{
-          label: props.isPinned(targetPath, kind) ? "Unpin" : "Pin",
+          label: props.isPinned(targetPath, kind) ? t("tree.unpin") : t("tree.pin"),
           icon: <TbPinned {...ICON} />,
           separated,
           onSelect: () => props.togglePin!(targetPath, kind),
@@ -117,7 +119,7 @@ export function treeMenuItems(
     const pin = pinItems("folder", create.length > 0);
     const remove: TreeMenuItem[] = props.removeLibraryFolder
       ? [{
-          label: "Remove from Library",
+          label: t("tree.removeFromLibrary"),
           icon: <HiOutlineMinusCircle {...ICON} />,
           separated: create.length + pin.length > 0,
           onSelect: () => void props.removeLibraryFolder!(targetPath),
@@ -134,11 +136,11 @@ export function treeMenuItems(
 
   const entry = actions.entryByPath.get(target.path);
   return [
-    { label: "Open", icon: <HiOutlineDocumentText {...ICON} />, onSelect: () => actions.openPath(target.path) },
+    { label: t("tree.open"), icon: <HiOutlineDocumentText {...ICON} />, onSelect: () => actions.openPath(target.path) },
     ...pinItems("file", false),
     { ...rename, separated: true },
     ...(props.duplicateFile && entry
-      ? [{ label: "Duplicate", icon: <HiOutlineDuplicate {...ICON} />, onSelect: () => props.duplicateFile!(entry.handle) }]
+      ? [{ label: t("tree.duplicate"), icon: <HiOutlineDuplicate {...ICON} />, onSelect: () => props.duplicateFile!(entry.handle) }]
       : []),
     trash,
   ];

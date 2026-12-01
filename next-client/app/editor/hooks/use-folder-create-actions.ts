@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import toast from "react-hot-toast";
 import { useFileSystem } from "@/app/hooks/use-file-system";
 import { resolveDirectory } from "@/app/hooks/file-system/vault-scan";
@@ -14,7 +15,7 @@ export function useFolderCreateActions() {
 
   const folderAt = useCallback(async (folder: string) => {
     const dir = vaultHandle ? await resolveDirectory(vaultHandle, folder) : null;
-    if (!dir) toast.error("That folder is no longer in the vault.");
+    if (!dir) toast.error(appT("editor")("hooks.folderGone"));
     return dir;
   }, [vaultHandle]);
 

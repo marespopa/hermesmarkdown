@@ -21,13 +21,14 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     setTaskView,
     showHiddenFiles,
     vaultHandle,
+    t,
   } = context;
 
-  // "Show Files" is registered once, by the palette itself (every route).
+  // t("commands.showFiles") is registered once, by the palette itself (every route).
   const panels: Command[] = [
     {
       id: "open-tasks-panel",
-      label: "Open Tasks",
+      label: t("commands.openTasks"),
       opens: "page",
       keywords: "tasks todos checklist",
       shortcut: pageShortcutFor("open-tasks-panel"),
@@ -35,7 +36,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "open-templates",
-      label: "Open Templates",
+      label: t("commands.openTemplates"),
       opens: "page",
       keywords: "templates new template wizard examples meeting project manage",
       shortcut: pageShortcutFor("open-templates"),
@@ -43,7 +44,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "token-cost",
-      label: "Show Token Cost",
+      label: t("commands.tokenCost"),
       keywords: "tokens count price cost ai gpt claude gemini llm calculator note",
       action: openTokenCostDialog,
     },
@@ -53,7 +54,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     ...(activeLeaf && activeLeaf.openFilePaths.length > 1
       ? [{
           id: "close-other-tabs",
-          label: "Close Other Tabs",
+          label: t("commands.closeOtherTabs"),
           keywords: "close tabs files",
           action: () => {
             for (const path of activeLeaf.openFilePaths) {
@@ -69,7 +70,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
   const preferencesAndNavigation: Command[] = [
     {
       id: "toggle-hidden-files",
-      label: `${showHiddenFiles ? "Disable" : "Enable"} Hidden Files`,
+      label: showHiddenFiles ? t("commands.hiddenFilesOff") : t("commands.hiddenFilesOn"),
       keywords: "toggle hidden dotfiles skills files tree reveal show hide",
       action: () => {
         const next = !showHiddenFiles;
@@ -85,7 +86,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     ...(activeLeaf?.activeFilePath
       ? [{
           id: "close-current-tab",
-          label: "Close Current Tab",
+          label: t("commands.closeCurrentTab"),
           keywords: "close note file",
           action: () => closeTab({ paneId: activeLeaf.id, filePath: activeLeaf.activeFilePath! }),
         }]
@@ -93,7 +94,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     ...(activeLeaf && activeLeaf.openFilePaths.length > 0
       ? [{
           id: "close-all-tabs",
-          label: "Close All Tabs",
+          label: t("commands.closeAllTabs"),
           keywords: "close all notes files",
           action: () => {
             activeLeaf.openFilePaths.forEach((filePath) =>
@@ -110,10 +111,10 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
   const workspaceTasksAndViews: Command[] = [
     {
       id: "next-tab",
-      label: "Activate Next Tab",
+      label: t("commands.nextTab"),
       category: "Workspace",
       keywords: "switch file",
-      disabledReason: activeLeaf && activeLeaf.openFilePaths.length > 1 ? undefined : "No other open tab",
+      disabledReason: activeLeaf && activeLeaf.openFilePaths.length > 1 ? undefined : t("commands.noOtherTab"),
       action: () => {
         if (!activeLeaf || activeTabIndex < 0) return;
         setActiveFilePath(activeLeaf.openFilePaths[(activeTabIndex + 1) % activeLeaf.openFilePaths.length]);
@@ -121,10 +122,10 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "previous-tab",
-      label: "Activate Previous Tab",
+      label: t("commands.previousTab"),
       category: "Workspace",
       keywords: "switch file",
-      disabledReason: activeLeaf && activeLeaf.openFilePaths.length > 1 ? undefined : "No other open tab",
+      disabledReason: activeLeaf && activeLeaf.openFilePaths.length > 1 ? undefined : t("commands.noOtherTab"),
       action: () => {
         if (!activeLeaf || activeTabIndex < 0) return;
         setActiveFilePath(activeLeaf.openFilePaths[(activeTabIndex - 1 + activeLeaf.openFilePaths.length) % activeLeaf.openFilePaths.length]);
@@ -132,7 +133,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "tasks-group-status",
-      label: "Tasks: Group by status",
+      label: t("commands.tasksGroupStatus"),
       category: "Tasks",
       keywords: "todo organize",
       action: () => {
@@ -143,7 +144,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "tasks-group-file",
-      label: "Tasks: Group by file",
+      label: t("commands.tasksGroupFile"),
       category: "Tasks",
       keywords: "todo organize note",
       action: () => {
@@ -154,7 +155,7 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
     },
     {
       id: "tasks-clear-filters",
-      label: "Tasks: Clear filters",
+      label: t("commands.tasksClearFilters"),
       category: "Tasks",
       keywords: "reset search tag",
       action: () => {
@@ -164,14 +165,14 @@ export function buildWorkspaceTaskViewCommandGroups(context: EditorCommandContex
       },
     },
     ...([
-      ["board", "Board", "kanban columns status"],
-      ["now", "Now", "in progress up next focus"],
-      ["today", "Today", "due today overdue"],
-      ["upcoming", "Upcoming", "due later scheduled"],
-      ["all", "All", "every task status note"],
-    ] as const).map(([view, label, keywords]) => ({
+      ["board", "kanban columns status"],
+      ["now", "in progress up next focus"],
+      ["today", "due today overdue"],
+      ["upcoming", "due later scheduled"],
+      ["all", "every task status note"],
+    ] as const).map(([view, keywords]) => ({
       id: `tasks-view-${view}`,
-      label: `Tasks: Show ${label}`,
+      label: t("commands.tasksShow", { view: t(`commands.views.${view}`) }),
       category: "Tasks" as const,
       keywords: `todo list ${keywords}`,
       action: () => {

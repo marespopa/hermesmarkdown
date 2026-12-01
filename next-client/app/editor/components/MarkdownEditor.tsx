@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_wordWrap, atom_isEditorFocused } from "@/app/atoms/atoms";
 import { atom_aiBuilderRequest, atom_focusMode, atom_fullWidth, atom_isAiConfigured, atom_lineNumbers, atom_pageOnly, atom_showInvisibles, atom_showOutline, atom_showWordCount, atom_vimMode } from "@/app/atoms/ui-atoms";
 import type { TemplateEntry } from "@/app/utils/templates/template-registry";
@@ -69,6 +70,7 @@ interface MarkdownEditorProps {
 // (link/date pills, language picker, dialogs). Mermaid and math
 // blocks render inline via codemirror/rendered-block.ts.
 export default function MarkdownEditor(props: MarkdownEditorProps) {
+  const t = useTranslations("editor");
   const { onChange } = props;
   const wordWrap = useAtomValue(atom_wordWrap);
   const lineNumbers = useAtomValue(atom_lineNumbers);
@@ -240,7 +242,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
     vimMode,
     flowMode,
     onOpenActiveHelperRef: openActiveHelperRef,
-    placeholder: props.placeholder || "Type / for commands...",
+    placeholder: props.placeholder || t("pane.placeholder"),
     onFocusChange: setIsEditorFocused,
     onCursorActivity: onCombinedCursorActivity,
     onViewportChange,
@@ -302,7 +304,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
       >
         {isTemplateNote && <TemplateStrip name={filePath.split("/").pop()!.replace(/\.md$/i, "")} doc={editorValue} onAddField={insertTemplateField} />}
         <div className="editor-measure relative h-full">
-          <label htmlFor="md-editor" className="sr-only">Markdown editor</label>
+          <label htmlFor="md-editor" className="sr-only">{t("markdown.label")}</label>
           <div
             id="md-editor"
             ref={containerRef}
@@ -341,7 +343,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
             onConfirm={insertWikiLink}
             onCreateAndConfirm={createWikiLinkFile}
             onCreateFromTemplate={vaultHandle ? createLinkedNoteFromTemplate : undefined}
-            title="Insert WikiLink"
+            title={t("markdown.insertWikiLink")}
           />
 
           <DatePickerCallout

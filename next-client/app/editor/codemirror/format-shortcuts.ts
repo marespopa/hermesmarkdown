@@ -1,4 +1,5 @@
 import { EditorSelection, type Text } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import type { EditorView } from "@codemirror/view";
 import { createEmptyTable } from "../utils/table-manipulation";
 
@@ -111,10 +112,11 @@ export function insertTable(view: EditorView): boolean {
   const before = blank ? "" : "\n\n";
   const after = line.number < doc.lines && doc.line(line.number + 1).text.trim() !== "" ? "\n" : "";
   const from = blank ? line.from : line.to;
-  const header = from + before.length + table.indexOf("Header 1");
+  const firstHeader = appT("editor")("cm.tableHeader", { n: 1 });
+  const header = from + before.length + table.indexOf(firstHeader);
   view.dispatch({
     changes: { from, to: line.to, insert: `${before}${table}${after}` },
-    selection: EditorSelection.range(header, header + "Header 1".length),
+    selection: EditorSelection.range(header, header + firstHeader.length),
     userEvent: "input.format.table",
     scrollIntoView: true,
   });

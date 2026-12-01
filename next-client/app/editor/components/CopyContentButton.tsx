@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineDocumentDuplicate } from "react-icons/hi";
 import { atom_activePaneId, atom_fileContent, atom_workspaceLayout, findLeaf } from "@/app/atoms/atoms";
 import { copyContentToClipboard } from "../hooks/use-pane-file-actions";
@@ -12,6 +13,7 @@ import CornerButton from "./CornerButton";
 // "Copy Contents", one click away. It sits just left of the SearchPill in the
 // editor's top-right corner (EditorShell), in the pill's look and height.
 export default function CopyContentButton({ className = "" }: { className?: string }) {
+  const t = useTranslations("shell.corner");
   const layout = useAtomValue(atom_workspaceLayout);
   const activePaneId = useAtomValue(atom_activePaneId);
   const leaf = activePaneId ? findLeaf(layout.rootContainer, activePaneId) : null;
@@ -21,7 +23,7 @@ export default function CopyContentButton({ className = "" }: { className?: stri
   return (
     <CornerButton
       icon={<HiOutlineDocumentDuplicate size={14} aria-hidden="true" />}
-      label="Copy Contents"
+      label={t("copyContents")}
       onClick={() => { void copyContentToClipboard(content); }}
       isDisabled={!hasNote || !content.trim()}
       className={className}

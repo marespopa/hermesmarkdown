@@ -92,7 +92,7 @@ describe("useRenameItem link updates", () => {
     await act(async () => { path = await result.current.renameFile(handle, "New.md", "Old.md"); });
 
     expect(path).toBeUndefined();
-    expect(toast.error).toHaveBeenCalledWith(`Couldn't rename "Old.md": it's no longer in this folder.`);
+    expect(toast.error).toHaveBeenCalledWith(`Couldn't rename “Old.md”: it's no longer in this folder.`);
     expect(scanVault).toHaveBeenCalled();
   });
 

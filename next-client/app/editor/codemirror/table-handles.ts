@@ -7,6 +7,7 @@
 //     menu for that column/row (the visible affordance for touch).
 
 import { colIndexToLetter } from "../utils/formula-engine";
+import { appT } from "@/app/i18n/app-translator";
 
 export type TableMenuEntry =
   | {
@@ -222,8 +223,8 @@ export function createTableRulers(
         const letter = colIndexToLetter(i);
         button.textContent = letter;
         button.dataset.index = String(i);
-        button.title = `Column ${letter} options`;
-        button.setAttribute("aria-label", `Column ${letter} options`);
+        button.title = appT("editor")("cm.table.columnOptions", { letter });
+        button.setAttribute("aria-label", button.title);
         button.classList.toggle("is-active", i === activeCol);
         button.style.left = `${Math.round(x(rect))}px`;
         button.style.width = `${Math.round(rect.width)}px`;
@@ -237,8 +238,8 @@ export function createTableRulers(
         const number = String(i + 1);
         button.textContent = number;
         button.dataset.index = String(i);
-        button.title = `Row ${number} options`;
-        button.setAttribute("aria-label", `Row ${number} options`);
+        button.title = appT("editor")("cm.table.rowOptions", { number });
+        button.setAttribute("aria-label", button.title);
         button.classList.toggle("is-active", i === activeRow);
         button.style.top = `${Math.round(y(rect))}px`;
         button.style.height = `${Math.round(rect.height)}px`;

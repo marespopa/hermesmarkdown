@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useAtom, useAtomValue } from "jotai";
 import toast from "react-hot-toast";
 import { HiOutlineCheckCircle } from "react-icons/hi";
@@ -13,12 +14,12 @@ import {
   type DisplayTask,
 } from "@/app/atoms/task-atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
-import { atom_tasksGroupBy, atom_taskView, type TaskView } from "@/app/atoms/ui-atoms";
+import { atom_tasksGroupBy, atom_taskView } from "@/app/atoms/ui-atoms";
 import { atom_vaultHandle, resolveFileHandleAtPath } from "@/app/atoms/vault-atoms";
 import { TaskItem } from "@/app/utils/taskExtractor";
 import { useTaskWriteback } from "@/app/hooks/use-task-writeback";
 import { showUndoToast } from "@/app/hooks/file-system/undo-toast";
-import { cycledStatus, TASK_STATUS_LABEL, type TaskStatus } from "@/app/utils/task-status";
+import { cycledStatus, type TaskStatus } from "@/app/utils/task-status";
 import { sortTasks, type TaskSortDirection, type TaskSortField } from "../task-sort";
 import { buildBoardColumns, buildViewSections, localISODate, viewCounts, type TaskSectionData } from "../task-views";
 import TaskBoard from "./TaskBoard";
@@ -34,14 +35,7 @@ interface TasksListProps {
 // All's status groups, in the order they're shown: what's under way first.
 const GROUP_ORDER: TaskStatus[] = ["prog", "todo", "hold", "done", "cancelled"];
 
-// What the Undo toast says was done.
-const STATUS_VERB: Record<TaskStatus, string> = {
-  todo: "Reopened",
-  prog: "Started",
-  hold: "Put on hold",
-  done: "Completed",
-  cancelled: "Cancelled",
-};
+// What the Undo toast says was done: `pages.tasks.verb.<status>`.
 
 const quoted = (text: string) => `“${text.length > 40 ? `${text.slice(0, 39).trimEnd()}…` : text}”`;
 
@@ -54,15 +48,11 @@ interface ListGroup extends TaskSectionData<DisplayTask> {
   subtitles: boolean;
 }
 
-const EMPTY_VIEW: Record<TaskView, string> = {
-  now: "Nothing in progress or up next",
-  today: "Nothing due today",
-  upcoming: "Nothing scheduled",
-  all: "No tasks match the current filters",
-  board: "No tasks match the current filters",
-};
+// Each empty list's words: `pages.tasks.empty.<view>`.
 
 export default function TasksList({ onFileSelect }: TasksListProps) {
+  const t = useTranslations("pages.tasks");
+  const tEditor = useTranslations("editor");
   // Tasks from private notes arrive masked, or are left out (and not
   // counted) in "hidden" Privacy Mode.
   const allTasks = useAtomValue(atom_visibleTasks);
@@ -113,7 +103,7 @@ export default function TasksList({ onFileSelect }: TasksListProps) {
       for (const t of tasks) byStatus[t.status].push(t);
       return GROUP_ORDER.filter((g) => byStatus[g].length > 0).map((g) => ({
         id: g,
-        title: TASK_STATUS_LABEL[g],
+        title: tEditor(`taskStatus.${g}`),
         status: g,
         collapse: "status" as const,
         subtitles: true,
@@ -136,7 +126,7 @@ export default function TasksList({ onFileSelect }: TasksListProps) {
         subtitles: false,
         tasks: sortTasks(list, field, direction, noteTitle),
       }));
-  }, [view, tasks, today, noteTitle, sort, groupBy]);
+  }, [view, tasks, today, noteTitle, sort, groupBy, tEditor]);
 
   // A status change holds the list still for a beat (use-task-linger.ts),
   // writes the line back, then offers Undo, which puts the line back
@@ -151,7 +141,7 @@ export default function TasksList({ onFileSelect }: TasksListProps) {
     const change = await setTaskStatus(task, status);
     if (!change) return;
     showUndoToast(
-      `${STATUS_VERB[status]} ${task.isMasked ? "a task" : quoted(task.text || "(empty task)")}`,
+      t(`verb.${status}`, { task: task.isMasked ? t("aTask") : quoted(task.text || t("emptyTask")) }),
       () => void restoreTaskLine(change),
       { id: "task-status" },
     );
@@ -169,7 +159,7 @@ export default function TasksList({ onFileSelect }: TasksListProps) {
       }
     }
     if (!handle) {
-      toast.error("Couldn't find this task's file");
+      toast.error(t("fileMissing"));
       return;
     }
     onFileSelect(handle, task.path, task.line);
@@ -220,10 +210,10 @@ export default function TasksList({ onFileSelect }: TasksListProps) {
           {isEmpty ? (
             <div className="px-3 py-6 text-ui-footnote italic opacity-40 text-center">
               <HiOutlineCheckCircle size={20} className="mx-auto mb-1 opacity-60" />
-              No outstanding tasks
+              {t("noOutstanding")}
             </div>
           ) : shown.length === 0 ? (
-            <div className="px-3 py-6 text-ui-footnote italic opacity-40 text-center">{EMPTY_VIEW[view]}</div>
+            <div className="px-3 py-6 text-ui-footnote italic opacity-40 text-center">{t(`empty.${view}`)}</div>
           ) : (
             shown.map((group) => {
               const collapsed =

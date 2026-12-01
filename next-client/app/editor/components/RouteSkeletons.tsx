@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 import { TASK_VIEWS } from "@/app/editor/tasks/task-views";
 import TemplateExamples from "../templates/components/TemplateExamples";
@@ -34,11 +35,12 @@ export function SearchPillSkeleton({ className = "" }: { className?: string }) {
 // ShellPage's title bar: ← Editor, the page's name, then the SearchPill.
 // Static, so it's the real title.
 function TitleHeader({ title }: { title: string }) {
+  const t = useTranslations("shell");
   return (
     <header className="flex h-11 shrink-0 items-center gap-3 border-b border-edge-subtle pl-5 pr-5 sm:pr-8">
       <span className="inline-flex shrink-0 items-center gap-1.5 text-ui-footnote font-medium text-fg-faint">
         <HiOutlineArrowLeft size={13} />
-        Editor
+        {t("page.editor")}
       </span>
       <span className="h-4 w-px shrink-0 bg-edge-subtle" />
       <span className="min-w-0 flex-1 truncate text-ui-subhead font-semibold">{title}</span>
@@ -55,13 +57,14 @@ function SearchField() {
 // Templates page: title and actions, two of your packs, then the built-in
 // examples (static data, so the real list, its buttons disabled).
 export function TemplatesSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Templates" />
+      <TitleHeader title={t("pages.templates")} />
       <div className="mx-auto w-full max-w-3xl space-y-10 overflow-hidden px-4 py-8 sm:px-8">
         <div className="space-y-4">
           <div>
-            <h1 className="text-ui-title-2 font-semibold tracking-tight">Templates</h1>
+            <h1 className="text-ui-title-2 font-semibold tracking-tight">{t("pages.templates")}</h1>
             <Text textClass="mt-1 text-ui-footnote" barClass="h-2.5 w-4/5" />
           </div>
           <div className="flex items-center gap-2">
@@ -70,7 +73,7 @@ export function TemplatesSkeleton() {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-ui-headline font-semibold">Your templates</h2>
+          <h2 className="text-ui-headline font-semibold">{t("skeleton.yourTemplates")}</h2>
           {[2, 3].map((rows, index) => (
             <div key={index} className="rounded-xl border border-edge-subtle bg-surface">
               <div className="flex items-center gap-3 border-b border-edge-subtle px-4 py-2.5">
@@ -97,7 +100,7 @@ export function TemplatesSkeleton() {
 
         <section className="space-y-3">
           <div>
-            <h2 className="text-ui-headline font-semibold">Examples</h2>
+            <h2 className="text-ui-headline font-semibold">{t("skeleton.examples")}</h2>
             <Text textClass="mt-1 text-ui-footnote" barClass="h-2.5 w-3/4" />
           </div>
           <TemplateExamples onStart={() => {}} disabled />
@@ -125,19 +128,21 @@ function TaskRowSkeleton({ width }: { width: string }) {
 // Tasks page: the toolbar (title, the view tabs by their real names, the
 // filter field), then two groups of task rows.
 export function TasksSkeleton() {
+  const t = useTranslations("shell");
+  const tTasks = useTranslations("pages.tasks");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Tasks" />
+      <TitleHeader title={t("pages.tasks")} />
       <div className="mx-auto min-h-0 w-full max-w-5xl flex-1 px-4 py-5 sm:px-8">
         <div className="flex h-full min-h-0 flex-col overflow-hidden bg-paper-pale/40 dark:bg-paper-dark/30">
           <div className="shrink-0 space-y-2.5 px-3 pb-3 pt-3">
             <div className="flex h-7 items-center gap-2">
-              <h2 className="text-ui-subhead font-semibold">Tasks</h2>
+              <h2 className="text-ui-subhead font-semibold">{t("pages.tasks")}</h2>
             </div>
             <div className="grid grid-cols-5 rounded-lg bg-paper-softgray/70 p-0.5 dark:bg-paper-dark-surface/60">
-              {TASK_VIEWS.map(({ id, label }) => (
+              {TASK_VIEWS.map(({ id }) => (
                 <span key={id} className="flex h-7 min-w-0 items-center justify-center truncate px-1 text-ui-footnote font-medium text-ink-muted dark:text-stone [@media(pointer:coarse)]:h-8">
-                  {label}
+                  {tTasks(`views.${id}`)}
                 </span>
               ))}
             </div>
@@ -164,13 +169,14 @@ export function TasksSkeleton() {
 // Files page: title, vault name and create buttons, search, the count line,
 // then the tree in its panel.
 export function FilesSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="All Files" />
+      <TitleHeader title={t("pages.files")} />
       <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-4 py-5 sm:px-8">
         <div className="mb-5 flex shrink-0 items-center justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-ui-title-3 font-semibold">All Files</h1>
+            <h1 className="text-ui-title-3 font-semibold">{t("pages.files")}</h1>
             <Text textClass="text-ui-caption" barClass="h-2 w-24" />
           </div>
           <div className="flex items-center gap-1">
@@ -200,9 +206,10 @@ export function FilesSkeleton() {
 // Settings: the section list in its side panel (a top strip below lg), and
 // the open section's title over a few setting rows.
 export function SettingsSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Settings" />
+      <TitleHeader title={t("pages.settings")} />
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
       <div className="flex shrink-0 flex-col border-b border-edge-subtle lg:w-60 lg:border-b-0 lg:border-r">
         <div className="flex gap-0.5 overflow-hidden px-3 py-3 lg:flex-col">
@@ -231,12 +238,13 @@ export function SettingsSkeleton() {
 
 // Trash: its title and a few item rows.
 export function TrashSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Trash" />
+      <TitleHeader title={t("pages.trash")} />
       <div className="mx-auto w-full max-w-3xl space-y-6 overflow-hidden px-4 py-8 sm:px-8">
         <div>
-          <h1 className="text-ui-title-2 font-semibold tracking-tight">Trash</h1>
+          <h1 className="text-ui-title-2 font-semibold tracking-tight">{t("pages.trash")}</h1>
           <Text textClass="mt-1 text-ui-footnote" barClass="h-2.5 w-3/5" />
         </div>
         <div className={`h-40 rounded-xl ${SKELETON_BAR}`} />
@@ -247,9 +255,10 @@ export function TrashSkeleton() {
 
 // Replace in Files: its title, two fields and a few match rows.
 export function ReplaceSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Replace in Files" />
+      <TitleHeader title={t("skeleton.replace")} />
       <div className="mx-auto w-full max-w-5xl space-y-4 overflow-hidden px-4 py-8 sm:px-8">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className={`h-11 rounded-[10px] ${SKELETON_BAR}`} />
@@ -265,9 +274,10 @@ export function ReplaceSkeleton() {
 
 // Tags: the tag list beside the notes column.
 export function TagsSkeleton() {
+  const t = useTranslations("shell");
   return (
     <div className="flex h-full w-full flex-col">
-      <TitleHeader title="Tags" />
+      <TitleHeader title={t("pages.tags")} />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className="flex shrink-0 flex-col gap-1 border-b border-edge-subtle p-3 md:w-60 md:border-b-0 md:border-r">
           {["w-20", "w-28", "w-16", "w-24"].map((width, index) => (

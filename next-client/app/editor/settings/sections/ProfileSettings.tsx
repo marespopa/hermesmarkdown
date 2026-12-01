@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtom, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import {
   atom_commandUseCounts,
   atom_palettePinnedItems,
@@ -19,6 +20,7 @@ import { SettingGroup, SettingItem, SettingNote } from "../components/SettingCon
 // wizard (trimmed on blur like the wizard does), a note on where data lives,
 // and clearing the command palette's history.
 export default function ProfileSettings() {
+  const t = useTranslations("settings.general");
   const [userName, setUserName] = useAtom(atom_userName);
   const setRecentCommandIds = useSetAtom(atom_recentCommandIds);
   const setRecentFilePaths = useSetAtom(atom_recentFilePaths);
@@ -27,48 +29,42 @@ export default function ProfileSettings() {
   const dialog = useDialog();
 
   const clearCommandHistory = async () => {
-    const confirmed = await dialog.confirm(
-      "Clear recent commands, recent files, usage counts, and pinned items from the command palette?",
-      "Clear Command History",
-      "Clear",
-    );
+    const confirmed = await dialog.confirm(t("clearConfirm"), t("clearConfirmTitle"), t("clear"));
     if (!confirmed) return;
     setRecentCommandIds([]);
     setRecentFilePaths([]);
     setCommandUseCounts({});
     setPalettePinnedItems([]);
-    showSuccessToast("Command history cleared");
+    showSuccessToast(t("cleared"));
   };
 
   return (
     <>
-      <SettingGroup title="Profile">
+      <SettingGroup title={t("profileGroup")}>
         <SettingItem
-          label="Your Name"
-          description="Used to greet you on the start page. Leave empty for a generic greeting."
+          label={t("yourName")}
+          description={t("yourNameDescription")}
           control={
             <BareInput
               value={userName}
               onChange={(e) => setUserName(e.target.value)}
               onBlur={() => setUserName(userName.trim())}
-              placeholder="Your name"
-              aria-label="Your name"
+              placeholder={t("yourNamePlaceholder")}
+              aria-label={t("yourNamePlaceholder")}
               maxLength={60}
               className={`${FIELD_COMPACT_CLASS} w-44`}
             />
           }
         />
       </SettingGroup>
-      <SettingGroup title="Your Data">
-        <SettingNote>
-          There&apos;s no account. Your name, settings, and AI keys are saved in this browser only, and your notes stay in your vault.
-        </SettingNote>
+      <SettingGroup title={t("dataGroup")}>
+        <SettingNote>{t("dataNote")}</SettingNote>
         <SettingItem
-          label="Command History"
-          description="Recent commands, recent files, and pinned items in the command palette."
+          label={t("commandHistory")}
+          description={t("commandHistoryDescription")}
           control={
             <Button variant="warning" onClick={clearCommandHistory} className="h-8 px-4 text-ui-footnote font-medium">
-              Clear
+              {t("clear")}
             </Button>
           }
         />

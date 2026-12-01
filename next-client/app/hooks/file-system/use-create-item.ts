@@ -14,6 +14,7 @@ import { withRetry } from "./shared";
 import { createUniqueFile } from "./unique-file";
 import { uniqueFolderName } from "./directory-ops";
 import { writeFileContent } from "@/app/services/file-writer";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseCreateItemProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -52,7 +53,7 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
       await visit(vaultHandle, "");
     } catch (err: any) {
       console.error("Failed to list vault folders:", err?.message || err);
-      toast.error("Failed to load folders.");
+      toast.error(appT("files")("items.loadFoldersFailed"));
       return null;
     }
     return directories.sort((a, b) => a.path.localeCompare(b.path));
@@ -67,9 +68,9 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
     const directories = await listVaultDirectories();
     if (!directories) return null;
     const options = [
-      { label: `/ ${vaultName ?? vaultHandle.name} (root)`, value: ROOT_VALUE },
+      { label: appT("files")("duplicate.root", { name: vaultName ?? vaultHandle.name }), value: ROOT_VALUE },
       ...directories.map(({ path }) => ({ label: path, value: `path:${path}` })),
-      ...(includeNewFolder ? [{ label: "+ New Folder", value: NEW_FOLDER_VALUE }] : []),
+      ...(includeNewFolder ? [{ label: appT("files")("duplicate.newFolderOption"), value: NEW_FOLDER_VALUE }] : []),
     ];
     const chosen = await dialog.select(message, options, title);
     if (!chosen) return null;
@@ -82,10 +83,10 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
   // and no toast; a taken name gets " 2", " 3"… as in Finder.
   const promptAndCreateFolder = useCallback(async (targetDirectory: FileSystemDirectoryHandle, name?: string) => {
     if (!vaultHandle) return null;
-    const folderName = String(name ?? await dialog.prompt("Enter folder name:", "", "New Folder") ?? "").trim();
+    const folderName = String(name ?? await dialog.prompt(appT("files")("items.folderNamePrompt"), "", appT("files")("items.newFolder")) ?? "").trim();
     if (!folderName) return null;
     if (/[\\/]/.test(folderName)) {
-      toast.error("Folder names cannot contain slashes.");
+      toast.error(appT("files")("items.folderSlashes"));
       return null;
     }
 
@@ -111,22 +112,22 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
       return folder;
     } catch (error) {
       console.error("Failed to create folder:", error);
-      toast.error("Failed to create folder.");
+      toast.error(appT("files")("items.createFolderFailed"));
       return null;
     }
   }, [dialog, scanVault, indexVaultTags, setVaultFolderPaths, vaultHandle]);
 
   const chooseTargetDirectory = useCallback(async () => {
     const target = await selectTargetDirectory(
-      "Choose a folder for the new file:",
-      "New File",
+      appT("files")("items.chooseFileFolder"),
+      appT("files")("items.newFile"),
       true,
     );
     if (target !== NEW_FOLDER_VALUE) return target;
 
     const parent = await selectTargetDirectory(
-      "Choose a destination for the new folder:",
-      "New Folder",
+      appT("files")("items.chooseFolderDestination"),
+      appT("files")("items.newFolder"),
     );
     if (!parent || parent === NEW_FOLDER_VALUE) return null;
     return promptAndCreateFolder(parent);
@@ -140,7 +141,7 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
       const trimmedName = name.trim();
       if (!trimmedName) return null;
       if (/[\\/]/.test(trimmedName)) {
-        toast.error("File names cannot contain slashes.");
+        toast.error(appT("files")("items.fileSlashes"));
         return null;
       }
 
@@ -189,9 +190,9 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
         console.warn("File System Error:", err?.message || err);
         const isInvalidState = err.name === "InvalidStateError" || (err.message && err.message.includes("state cached"));
         if (isInvalidState) {
-          toast.error("Google Drive is syncing. Please wait a moment and try again.");
+          toast.error(appT("files")("create.driveSyncing"));
         } else {
-          toast.error("Failed to create file");
+          toast.error(appT("files")("create.failed"));
         }
         return null;
       }
@@ -213,7 +214,7 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
 
     const name = typeof fileName === "string"
       ? fileName
-      : await dialog.prompt("Enter file name:", "Untitled", "New File");
+      : await dialog.prompt(appT("files")("items.fileNamePrompt"), appT("files")("items.untitled"), appT("files")("items.newFile"));
     if (!name?.trim()) return;
 
     return createFile(name.trim(), "", targetDir);
@@ -222,8 +223,8 @@ export function useCreateItem({ scanVault, indexVaultTags, openFile }: UseCreate
   const createFolder = useCallback(async (parentDirectory?: FileSystemDirectoryHandle, folderName?: string) => {
     if (parentDirectory?.kind === "directory") return promptAndCreateFolder(parentDirectory, folderName);
     const targetDirectory = await selectTargetDirectory(
-      "Choose a destination for the new folder:",
-      "New Folder",
+      appT("files")("items.chooseFolderDestination"),
+      appT("files")("items.newFolder"),
     );
     if (!targetDirectory || targetDirectory === NEW_FOLDER_VALUE) return null;
     return promptAndCreateFolder(targetDirectory);

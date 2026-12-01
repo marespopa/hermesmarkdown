@@ -1,0 +1,54 @@
+{
+  "brand": "HermesMarkdown",
+  "nav": {
+    "home": "Home",
+    "documentation": "Documentation",
+    "tools": "Tools",
+    "contact": "Contact",
+    "closeMenu": "Close Menu",
+    "toggle": "Toggle navigation"
+  },
+  "theme": {
+    "label": "Theme: {mode}",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "palette": "{name} theme",
+    "palettes": {
+      "quartz": "Neutral page, blue caret",
+      "paper": "Grey-white paper, blue ink",
+      "sepia": "Warm cream, for reading",
+      "onyx": "Neutral dark, blue caret",
+      "ink": "Dark paper, ink blue",
+      "nord": "Arctic blue"
+    }
+  },
+  "language": {
+    "label": "Language: {name}",
+    "menu": "Language"
+  },
+  "footer": {
+    "tagline": "A minimal Markdown editor in your browser.",
+    "madeWith": "Made with <heart>🧡</heart> by <author>Mares Popa</author>",
+    "product": "Product",
+    "editor": "Editor",
+    "documentation": "Documentation",
+    "whatIsMarkdownEditor": "What Is a Markdown Editor?",
+    "hermesVsAgent": "HermesMarkdown vs Hermes Agent",
+    "freeTools": "Free Tools",
+    "issues": "Issues",
+    "alternatives": "Alternatives",
+    "allAlternatives": "All alternatives",
+    "versus": "vs {name}",
+    "guides": "Guides",
+    "allGuides": "All guides",
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "social": "Social",
+    "contact": "Contact Us",
+    "source": "Source Code",
+    "rights": "© {year} HermesMarkdown. All rights reserved.",
+    "version": "v{version}"
+  }
+}

@@ -1,0 +1,888 @@
+{
+  "save": {
+    "idle": "Saved",
+    "dirty": "Unsaved changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Save error",
+    "couldNotSave": "Couldn't save",
+    "save": "Save",
+    "clickToRetry": "{label} — click to try again",
+    "title": "{action} ({shortcut})",
+    "retry": "Try saving again",
+    "labelAction": "{label}. {action}"
+  },
+  "title": {
+    "noFile": "No file open",
+    "openVault": "Open a vault",
+    "noVaultLabel": "No vault. Open a vault",
+    "noVault": "No vault",
+    "folder": "Folder",
+    "folders": "Folders {path}",
+    "folderNamed": "Folder {name}",
+    "fileName": "File name",
+    "fileActions": "File actions",
+    "fileActionsOf": "{name}. File actions"
+  },
+  "wiki": {
+    "title": "Edit WikiLink",
+    "targetType": "WikiLink target type",
+    "existing": "Existing file",
+    "new": "New file",
+    "fromTemplate": "From template",
+    "searchExisting": "Search existing files",
+    "searchPlaceholder": "Search files...",
+    "noMatch": "No matching file",
+    "newName": "New file name",
+    "namePlaceholder": "e.g. Meeting notes 2026-10-05",
+    "template": "Template",
+    "suggested": "Suggested",
+    "creating": "Creating...",
+    "createFromTemplate": "Create from template and link",
+    "newFilename": "New file filename",
+    "filename": "Filename",
+    "createAndLink": "Create and link",
+    "link": "Link file",
+    "folderHint": "The note goes in the folder from its name, else in the folder you choose. If it already exists there, it's linked as it is.",
+    "cancel": "Cancel"
+  },
+  "taskStatus": {
+    "todo": "To Do",
+    "prog": "In Progress",
+    "hold": "On Hold",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "priority": {
+    "none": "No priority",
+    "high": "High",
+    "med": "Medium",
+    "low": "Low"
+  },
+  "task": {
+    "title": "New task",
+    "taskTitle": "Title",
+    "titlePlaceholder": "Write task title...",
+    "status": "Status",
+    "priority": "Priority",
+    "due": "Due date (optional)",
+    "duePresets": "Due date presets",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "tags": "Tags",
+    "tagsPlaceholder": "e.g. work urgent",
+    "preview": "Preview",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "insert": "Insert"
+  },
+  "conflict": {
+    "reloadFailed": "Failed to reload file",
+    "accessFailed": "Failed to access file",
+    "resolveAll": "Resolve every conflict before saving",
+    "merged": "Merged changes saved",
+    "title": "File changed on disk",
+    "intro": "Your current edits and incoming changes diverged. Choose a version or resolve both in the merge editor.",
+    "acceptIncoming": "Accept Incoming",
+    "acceptIncomingHint": "Discard current edits and reload the file on disk.",
+    "keepCurrent": "Keep Current",
+    "keepCurrentHint": "Keep edits and overwrite the disk version on the next save.",
+    "merge": "Resolve in Merge Editor",
+    "mergeHint": "Review current, incoming, and merged result side by side.",
+    "current": "Current change",
+    "incoming": "Incoming change",
+    "base": "Common base",
+    "allResolved": "All conflicts resolved",
+    "unresolved": "{count, plural, one {# unresolved conflict} other {# unresolved conflicts}}",
+    "acceptAllCurrent": "Accept All Current",
+    "acceptAllIncoming": "Accept All Incoming",
+    "result": "Result",
+    "complete": "Complete Merge",
+    "back": "Back"
+  },
+  "pdf": {
+    "title": "Export as PDF",
+    "paper": "Paper",
+    "margins": "Margins",
+    "marginNarrow": "Narrow",
+    "marginNormal": "Normal",
+    "marginWide": "Wide",
+    "header": "Header",
+    "headerPlaceholder": "e.g. '{title}' | '{date}'",
+    "footer": "Footer",
+    "footerPlaceholder": "e.g. '{page}' / '{pages}'",
+    "tokensHint": "Use '{title}', '{date}', '{page}' and '{pages}'. A <code>|</code> splits it into left | right, or left | centre | right.",
+    "breakAtRules": "New page at each rule",
+    "breakHint": "Every <code>---</code> starts a page. <code>{marker}</code> always does.",
+    "preview": "Preview",
+    "previewOf": "Preview of {title}",
+    "overflowHint": "Long sections run onto more pages when printed; faint lines show roughly where.",
+    "cancel": "Cancel",
+    "save": "Save as PDF…"
+  },
+  "block": {
+    "turnInto": "Turn into",
+    "options": {
+      "text": "Text",
+      "h1": "Heading 1",
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "bullet": "Bulleted list",
+      "numbered": "Numbered list",
+      "todo": "To-do list",
+      "quote": "Quote"
+    },
+    "short": {
+      "text": "Text",
+      "bullet": "List",
+      "numbered": "Numbered",
+      "todo": "To-do",
+      "quote": "Quote"
+    }
+  },
+  "search": {
+    "placeholder": "Search or #tag…",
+    "label": "Search files",
+    "clear": "Clear search",
+    "removeTag": "Remove {tag}",
+    "workflow": "workflow",
+    "clearFilters": "clear filters"
+  },
+  "pane": {
+    "vault": "Vault",
+    "untitled": "Untitled",
+    "placeholder": "Type / for commands...",
+    "closeVaultBody": "You can reopen it later — this just disconnects the current vault.",
+    "closeVaultTitle": "Close this vault?",
+    "closeVault": "Close Vault",
+    "cancel": "Cancel",
+    "openVault": "Open a vault",
+    "save": "Save",
+    "fileActions": "File actions",
+    "opening": "Opening {title}…"
+  },
+  "date": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "close": "Close calendar",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "nextWeek": "+1 Week",
+    "nextMonthShort": "+1 Month",
+    "keepsTime": "Keeps time {time}"
+  },
+  "external": {
+    "label": "Changes made outside the editor",
+    "title": "Changed outside the editor",
+    "count": "{count, plural, one {# change} other {# changes}}",
+    "hide": "Hide changes",
+    "undoAll": "Undo all",
+    "keepAll": "Keep all",
+    "under": "Under {heading}",
+    "top": "Top of note",
+    "removed": "Removed",
+    "added": "Added",
+    "keep": "Keep",
+    "undo": "Undo"
+  },
+  "link": {
+    "title": "Add Link",
+    "text": "Text",
+    "textPlaceholder": "Link text",
+    "url": "URL",
+    "cancel": "Cancel",
+    "insert": "Insert"
+  },
+  "vim": {
+    "normal": "Normal",
+    "insert": "Insert",
+    "visual": "Visual",
+    "visualLine": "Visual line",
+    "visualBlock": "Visual block",
+    "replace": "Replace"
+  },
+  "pills": {
+    "calendar": "Toggle calendar (Ctrl/Cmd+Shift+Enter)",
+    "language": "Language...",
+    "viewImage": "View actual image (Ctrl/Cmd+Shift+Enter)"
+  },
+  "outline": {
+    "label": "Outline",
+    "close": "Close outline"
+  },
+  "fold": {
+    "expandSection": "Expand section",
+    "collapseSection": "Collapse section",
+    "expandCallout": "Expand callout",
+    "collapseCallout": "Collapse callout"
+  },
+  "source": {
+    "mermaidTitle": "Edit Mermaid diagram",
+    "latexTitle": "Edit LaTeX formula",
+    "mermaidSource": "Mermaid source",
+    "latexSource": "LaTeX source",
+    "preview": "Preview",
+    "rendering": "Rendering…",
+    "openViewer": "Open viewer",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saveTitle": "Save (Ctrl/Cmd+Enter)"
+  },
+  "viewer": {
+    "rendering": "Rendering…",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "actualSize": "Actual size",
+    "actualSizeTitle": "Actual size (1)",
+    "fitLabel": "Fit entire diagram",
+    "fit": "Fit diagram",
+    "fullScreen": "Full screen",
+    "fullScreenTitle": "Full screen (F)",
+    "exitFullScreen": "Exit full screen",
+    "exitFullScreenTitle": "Exit full screen (Esc)",
+    "download": "Download diagram",
+    "downloadTitle": "Download SVG"
+  },
+  "linkPill": {
+    "edit": "Edit link",
+    "openLink": "Open link (Ctrl/Cmd+Shift+Enter)",
+    "openFile": "Open file (Ctrl/Cmd+Shift+Enter)",
+    "title": "Edit Link",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "pdfViewer": {
+    "password": "This PDF is protected by a password and can't be shown.",
+    "failed": "This PDF can't be shown.",
+    "opening": "Opening {path}…",
+    "fit": "Fit to width",
+    "pageOf": "{page} / {total}"
+  },
+  "selection": {
+    "label": "Format selection",
+    "bold": "Bold",
+    "italic": "Italic",
+    "link": "Link",
+    "withShortcut": "{name} ({shortcut})",
+    "askAi": "Ask AI",
+    "rewrite": "Rewrite"
+  },
+  "private": {
+    "label": "Private file",
+    "show": "Show file",
+    "showAll": "Show all private files this session"
+  },
+  "check": {
+    "noNote": "Open a note first.",
+    "checking": "Checking…",
+    "none": "No problems found.",
+    "found": "{count, plural, one {# problem found.} other {# problems found.}}",
+    "title": "Check document",
+    "problems": "Problems",
+    "goToLine": "Go to line {line}",
+    "fixAll": "Fix all {count}"
+  },
+  "templateStrip": {
+    "label": "Template",
+    "editing": "Editing template: <b>{name}</b>",
+    "page": "Templates page",
+    "addField": "+ Add field",
+    "warnings": "Template warnings"
+  },
+  "emptyNote": {
+    "label": "Start from a template",
+    "openVault": "Open Vault",
+    "newTemplate": "New template",
+    "board": "Board",
+    "more": "More…"
+  },
+  "image": {
+    "needVault": "Open a vault folder to view local images",
+    "loadFailed": "Failed to load image",
+    "loading": "Loading…",
+    "defaultName": "image",
+    "cannotShow": "This image can't be shown.",
+    "opening": "Opening {path}…"
+  },
+  "tokens": {
+    "title": "Token cost",
+    "untitled": "Untitled",
+    "counting": "counting…",
+    "count": "{count, plural, one {# token} other {# tokens}}",
+    "error": "Couldn't load the tokenizer: {error}",
+    "table": {
+      "model": "Model",
+      "input": "Input",
+      "reply": "Reply",
+      "total": "Total",
+      "cost": "Cost",
+      "estimated": "Estimated: this model uses its own tokenizer",
+      "perMillion": "{prices} per 1M",
+      "noteInput": "Input prices per million tokens as of {date}, standard tier, without batch or cache discounts. Counts use the o200k tokenizer: exact for OpenAI models, an estimate (≈) for the others. Check the provider's pricing page before you budget.",
+      "noteBoth": "Input / output prices per million tokens as of {date}, standard tier, without batch or cache discounts. Counts use the o200k tokenizer: exact for OpenAI models, an estimate (≈) for the others. Check the provider's pricing page before you budget."
+    }
+  },
+  "mermaid": {
+    "renderFailed": "Failed to render diagram",
+    "title": "Mermaid Diagram"
+  },
+  "draft": {
+    "overwrite": "Overwrite draft with <br></br><b>“{name}”</b>?",
+    "confirm": "Overwrite",
+    "cancel": "Cancel"
+  },
+  "callout": {
+    "type": "Callout type"
+  },
+  "pdfPage": {
+    "page": "Page {number}"
+  },
+  "markdown": {
+    "label": "Markdown editor",
+    "insertWikiLink": "Insert WikiLink",
+    "wordCount": "{count, plural, one {# word} other {# words}}"
+  },
+  "commands": {
+    "nextTab": "Activate Next Tab",
+    "previousTab": "Activate Previous Tab",
+    "addLibraryFolder": "Add Folder to Library",
+    "importFolderDescription": "Add a folder of files to this vault without overwriting",
+    "needApiKey": "Add an API key in Settings → AI Features",
+    "importFilesDescription": "Add files or a zip to this vault without overwriting",
+    "askAi": "Ask AI",
+    "browserVaults": "Browser vaults…",
+    "cancel": "Cancel",
+    "renameVaultDescription": "Change this browser vault's name; its files stay as they are",
+    "checkDocument": "Check document",
+    "chooseDestination": "Choose a destination folder:",
+    "newChatDescription": "Clear the AI conversation and start over",
+    "closeAllTabs": "Close All Tabs",
+    "closeCurrentTab": "Close Current Tab",
+    "closeOtherTabs": "Close Other Tabs",
+    "closeVault": "Close Vault",
+    "closeVaultTitle": "Close this vault?",
+    "convertBoard": "Convert Board to Note",
+    "copyContents": "Copy Contents",
+    "exportFolderDescription": "Copy every file in the vault into a folder on disk",
+    "createVault": "Create New Vault",
+    "browserVaultsDescription": "Create, open, or delete vaults stored in this browser",
+    "rewriteDescription": "Creates a reviewable proposal; it does not edit the note immediately",
+    "currentMode": "Current mode",
+    "cycleTask": "Cycle task status",
+    "deleteFile": "Delete File",
+    "deleteVault": "Delete Vault",
+    "deleteBrowserVault": "Delete browser vault",
+    "deleteBrowserVaultTitle": "Delete this browser vault?",
+    "exportZipDescription": "Download every file in the vault as a backup",
+    "duplicateFile": "Duplicate File",
+    "boardAsMarkdown": "Edit Board as Markdown",
+    "exportMarkdown": "Export as Markdown",
+    "exportZip": "Export vault as zip",
+    "exportFolder": "Export vault to folder…",
+    "findReplace": "Find and replace in file",
+    "focusEditor": "Focus editor",
+    "formatCode": "Format Code",
+    "formatBold": "Format: Bold",
+    "formatCodeBlock": "Format: Code block",
+    "formatInlineCode": "Format: Inline code",
+    "formatItalic": "Format: Italic",
+    "formatLink": "Format: Link",
+    "formatStrikethrough": "Format: Strikethrough",
+    "goToLine": "Go to Line…",
+    "hidePrivate": "Hide private files again",
+    "importFiles": "Import files into vault…",
+    "importFolder": "Import folder into vault…",
+    "indent": "Indent current item",
+    "insertTemplate": "Insert template…",
+    "privacyHideDescription": "Leave private files out of pinned files, quick open and tasks",
+    "privacyMaskDescription": "List private files by title with a lock; mask their previews and tasks",
+    "markdownOnly": "Markdown notes only",
+    "moveFileTitle": "Move File",
+    "moveFile": "Move File…",
+    "newChat": "New AI chat",
+    "newFile": "New File",
+    "newFolder": "New Folder",
+    "newBoard": "New board",
+    "newFromFolderTemplate": "New from folder template…",
+    "newTemplate": "New template…",
+    "noOtherTab": "No other open tab",
+    "nothingToTidy": "Nothing to tidy",
+    "openFromDisk": "Open File from Disk…",
+    "openTasks": "Open Tasks",
+    "openTemplates": "Open Templates",
+    "openVault": "Open Vault",
+    "openFileFirst": "Open a file first",
+    "focusFileFirst": "Open and focus a file first",
+    "openAsBoard": "Open as Board",
+    "showPrivateDescription": "Open private files without the veil until reload",
+    "askAiDescription": "Open the AI panel",
+    "outdent": "Outdent current item",
+    "deleteBrowserVaultDescription": "Permanently remove this vault from browser storage",
+    "pinFile": "Pin File",
+    "privacyHide": "Privacy mode: Hide from lists",
+    "privacyMask": "Privacy mode: Mask in lists",
+    "redo": "Redo",
+    "refreshVault": "Refresh Vault",
+    "renameFile": "Rename File",
+    "renameVaultTitle": "Rename vault",
+    "renameVault": "Rename vault…",
+    "summarizeDescription": "Replace the AI conversation with a summary of it",
+    "rewrite": "Rewrite selected text with AI",
+    "saveAsTemplate": "Save as template…",
+    "save": "Save",
+    "selectFirst": "Select text in the editor first",
+    "showFiles": "Show Files",
+    "tokenCost": "Show Token Cost",
+    "showPrivate": "Show all private files this session",
+    "summarize": "Summarize AI chat",
+    "taskCancel": "Task: Cancel",
+    "taskHold": "Task: Put on hold",
+    "taskTodo": "Task: Reset to To Do",
+    "taskStart": "Task: Start",
+    "tasksClearFilters": "Tasks: Clear filters",
+    "tasksGroupFile": "Tasks: Group by file",
+    "tasksGroupStatus": "Tasks: Group by status",
+    "fileBusy": "The file is being changed",
+    "tidyNote": "Tidy note",
+    "toggleCheckbox": "Toggle checkbox",
+    "undo": "Undo",
+    "unpinFile": "Unpin File",
+    "vaultName": "Vault name",
+    "hidePrivateDescription": "Veil private files in the editor again",
+    "closeVaultBody": "You can reopen it later — this just disconnects the current vault.",
+    "hiddenFilesOn": "Enable Hidden Files",
+    "hiddenFilesOff": "Disable Hidden Files",
+    "tasksShow": "Tasks: Show {view}",
+    "views": {
+      "board": "Board",
+      "now": "Now",
+      "today": "Today",
+      "upcoming": "Upcoming",
+      "all": "All"
+    },
+    "formatHeading": "Format: Heading {level}",
+    "insert": "Insert: {name}",
+    "removeLibraryFolder": "Remove “{name}” from Library",
+    "vaultRoot": "/ {name} (root)",
+    "deleteBrowserVaultBody": "All files in “{name}” will be removed from this browser. Export the vault first if you want a copy."
+  },
+  "hooks": {
+    "boardName": "Board name:",
+    "untitled": "Untitled",
+    "newBoard": "New board",
+    "boardFailed": "Couldn't create the board.",
+    "noEmbeds": "The file has no embeds",
+    "compileFailed": "Couldn't compile the file",
+    "exportCompiled": "Export as Compiled Markdown",
+    "convertBoardTitle": "Convert this board to a note?",
+    "convertBoard": "Convert Board to Note",
+    "convert": "Convert",
+    "convertBoardBody": "The drawing is removed. The text around it stays.",
+    "boardRenameFailed": "Couldn't rename the board, so it was left as it is.",
+    "files": "Files",
+    "tableTitle": "Convert to table?",
+    "tableConfirm": "Convert to table",
+    "pasteText": "Paste as text",
+    "pasteNeedsVault": "Open a vault folder before pasting images",
+    "pasteImageFailed": "Failed to save pasted image",
+    "folderGone": "That folder is no longer in the vault.",
+    "draftSaveFailed": "Couldn't save the file to the vault. Your text is kept in this draft.",
+    "hintMobile": "Tap the menu button anytime to open the command palette.",
+    "draftKept": "Kept your current draft.",
+    "htmlFailed": "Couldn't export the file as HTML",
+    "exportHtml": "Export as HTML",
+    "noFolders": "This browser can't open folders on disk.",
+    "fileEmpty": "This file is empty.",
+    "cacheStillFull": "Cache cleared, but storage is still nearly full. Export files you need.",
+    "cacheCleared": "Cache cleared",
+    "veiled": "Show the file first: it's marked private",
+    "emptyFile": "The file is empty",
+    "pdfFailed": "Couldn't export the file as PDF",
+    "exportPdf": "Export as PDF",
+    "fieldQuestion": "What should it ask? For example: Owner",
+    "fieldTitle": "Ask a question",
+    "blankQuestion": "Name the blank. For example: Task 1",
+    "blankTitle": "Blank to fill in",
+    "unsavedBody": "You have unsaved changes.",
+    "saveAndLeave": "Save & Leave",
+    "discard": "Discard Changes",
+    "unsavedTitle": "Unsaved Changes",
+    "insertTemplate": "Insert template",
+    "insert": "Insert",
+    "copyContents": "Copy Contents",
+    "copied": "Copied to clipboard!",
+    "copyFailed": "Failed to copy",
+    "openAsBoard": "Open as Board",
+    "editAsMarkdown": "Edit as Markdown",
+    "convertToNote": "Convert to Note",
+    "unpinFile": "Unpin File",
+    "pinFile": "Pin File",
+    "rename": "Rename",
+    "renameDots": "Rename…",
+    "moveToTrash": "Move to Trash",
+    "stillOpening": "Still opening your notes…",
+    "reload": "Reload",
+    "close": "Close",
+    "closeOthers": "Close Others",
+    "closeAll": "Close All",
+    "saveAs": "Save \"{name}\"",
+    "downloaded": "Downloaded {name}",
+    "pasteTable": "Pasted content looks like tabular data ({count, plural, one {# row} other {# rows}}). Convert it into a Markdown table?",
+    "savedAs": "Saved as {name}",
+    "hintDesktop": "Press {shortcut} (or Shift twice) anytime to open the command palette.",
+    "accessDenied": "Access to “{name}” wasn't granted.",
+    "openFailed": "Failed to open “{name}”.",
+    "focusTouch": "Focus · tap the top edge to leave",
+    "focusKeys": "Focus · {shortcut} or the top edge to leave",
+    "exported": "Exported {name}",
+    "inserting": "Inserting {name}…"
+  },
+  "cm": {
+    "find": {
+      "find": "Find",
+      "replace": "Replace",
+      "next": "Next",
+      "previous": "Previous",
+      "all": "All",
+      "matchCase": "Match case",
+      "regexp": "Regex",
+      "byWord": "Whole word",
+      "replaceAll": "Replace all",
+      "close": "Close"
+    },
+    "stamp": {
+      "due": "Due {date}",
+      "started": "Started {date}",
+      "done": "Done {date}"
+    },
+    "uploading": "![Uploading {name}...]()",
+    "imageName": "image",
+    "tableHeader": "Header {n}",
+    "embedIn": "Embed · {folder}",
+    "embedFile": "Embed file",
+    "format": {
+      "noFence": "Put the caret in a code block to format it",
+      "emptyFence": "The code block is empty",
+      "noFormatter": "No formatter for {language}",
+      "noLanguage": "This code has no language to format by",
+      "formatting": "Formatting…",
+      "formattedNote": "Formatted. {note}",
+      "alreadyNote": "Already formatted. {note}",
+      "already": "Already formatted"
+    },
+    "paste": {
+      "converted": "Pasted as Markdown",
+      "plain": "Paste as plain text"
+    },
+    "link": {
+      "wiki": "WikiLink {label}",
+      "link": "Link {label}",
+      "open": "{target} - Ctrl/Cmd+click to open",
+      "chip": "{target} - click to edit"
+    },
+    "embed": {
+      "fileMissing": "File not found",
+      "imageMissing": "Image not found",
+      "open": "Open the file",
+      "loading": "Loading…",
+      "self": "A file can't embed itself",
+      "private": "Private note: open it to read",
+      "more": "… {count, plural, one {# more line} other {# more lines}}",
+      "noHeading": "No heading “{heading}” in this file",
+      "empty": "Empty file"
+    },
+    "proposal": {
+      "label": "Proposed change",
+      "accept": "Accept",
+      "reject": "Reject",
+      "decide": "{action} this change ({keys})",
+      "text": "Proposed text: {text}"
+    },
+    "rendered": {
+      "diagramError": "Diagram error: {error}",
+      "formulaError": "Formula error: {error}",
+      "empty": "(empty)",
+      "doubleClick": "Double-click to edit the source",
+      "mermaid": "Mermaid diagram",
+      "math": "Math formula",
+      "edit": "Edit",
+      "editMermaid": "Edit Mermaid source",
+      "editLatex": "Edit LaTeX source",
+      "view": "View",
+      "viewFull": "View diagram full size",
+      "renderingDiagram": "Rendering diagram…",
+      "renderingFormula": "Rendering formula…"
+    },
+    "tag": {
+      "tag": "Tag {text}",
+      "mention": "Mention {text}",
+      "none": "No tags",
+      "list": "Tags: {tags}"
+    },
+    "field": {
+      "blank": "Blank to fill in. Tab jumps between blanks.",
+      "template": "Template field: filled in when the template is used. Click to edit."
+    },
+    "problems": {
+      "yaml": "Frontmatter isn't valid YAML on line {line}: {reason}.",
+      "syntaxError": "syntax error",
+      "openCode": "The code block on line {line} is never closed, so the rest of the file reads as code.",
+      "openMath": "The math block on line {line} is never closed."
+    },
+    "priority": {
+      "high": "High",
+      "med": "Medium",
+      "low": "Low"
+    },
+    "table": {
+      "row": "Row",
+      "column": "Column",
+      "table": "Table",
+      "rowAbove": "Insert row above",
+      "rowBelow": "Insert row below",
+      "rowUp": "Move row up",
+      "rowDown": "Move row down",
+      "deleteRow": "Delete row",
+      "colLeft": "Insert column left",
+      "colRight": "Insert column right",
+      "colMoveLeft": "Move column left",
+      "colMoveRight": "Move column right",
+      "sum": "Sum column",
+      "sortAsc": "Sort A → Z",
+      "sortDesc": "Sort Z → A",
+      "alignLeft": "Align left",
+      "alignCenter": "Align center",
+      "alignRight": "Align right",
+      "deleteColumn": "Delete column",
+      "editMarkdown": "Edit as Markdown",
+      "copyCsv": "Copy as CSV",
+      "copyJson": "Copy as JSON",
+      "deleteTable": "Delete table",
+      "confirmDelete": "Click again to delete",
+      "options": "Table options",
+      "columnOptions": "Column {letter} options",
+      "rowOptions": "Row {number} options"
+    },
+    "slash": {
+      "items": {
+        "text": {
+          "label": "Text",
+          "description": "Plain paragraph text"
+        },
+        "h1": {
+          "label": "Heading 1",
+          "description": "Big section heading"
+        },
+        "h2": {
+          "label": "Heading 2",
+          "description": "Medium section heading"
+        },
+        "h3": {
+          "label": "Heading 3",
+          "description": "Small section heading"
+        },
+        "bullet": {
+          "label": "Bulleted list",
+          "description": "A simple bulleted list"
+        },
+        "numbered": {
+          "label": "Numbered list",
+          "description": "A list numbered 1, 2, 3"
+        },
+        "todo": {
+          "label": "To-do list",
+          "description": "Track tasks with a checkbox"
+        },
+        "quote": {
+          "label": "Quote",
+          "description": "Set text apart as a quotation"
+        },
+        "divider": {
+          "label": "Divider",
+          "description": "A line between sections"
+        },
+        "link": {
+          "label": "Link",
+          "description": "Insert a hyperlink"
+        },
+        "wikiLink": {
+          "label": "WikiLink",
+          "description": "Link to another file"
+        },
+        "date": {
+          "label": "Date",
+          "description": "Pick a date from the calendar"
+        },
+        "task": {
+          "label": "Task",
+          "description": "Create a checklist task with status, due date, and tags"
+        },
+        "calculator": {
+          "label": "Calculator",
+          "description": "Type a sum ending in = to see the result; Tab keeps it"
+        },
+        "table": {
+          "label": "Table",
+          "description": "Insert a Markdown table"
+        },
+        "code": {
+          "label": "Code",
+          "description": "Insert a code block"
+        },
+        "board": {
+          "label": "Board",
+          "description": "Create a drawing board and link it here"
+        },
+        "embed": {
+          "label": "Embed file",
+          "description": "Show a file, table, image or code file here, read-only"
+        },
+        "mermaid": {
+          "label": "Mermaid",
+          "description": "Insert a Mermaid diagram block"
+        },
+        "emoji": {
+          "label": "Emoji",
+          "description": "Pick an emoji from the '{name}' shortcodes"
+        },
+        "callout": {
+          "label": "Callout",
+          "description": "Note, info, tip, warning, or danger block"
+        },
+        "collapse": {
+          "label": "Collapse",
+          "description": "Collapsible section for long content"
+        },
+        "template": {
+          "label": "Template",
+          "description": "Insert a template from your vault"
+        },
+        "templateField": {
+          "label": "Template field",
+          "description": "Add a field like '{{date}}' or '{{prompt:Owner}}' to this template"
+        },
+        "saveAsTemplate": {
+          "label": "Save as template",
+          "description": "Save this file as a template you can start other files from"
+        },
+        "askAi": {
+          "label": "Ask AI",
+          "description": "Open the AI panel with the current file and selection"
+        },
+        "frontmatter": {
+          "label": "Frontmatter",
+          "description": "Insert or reveal document metadata"
+        },
+        "markPrivate": {
+          "label": "Privacy: mark as private",
+          "description": "Add private: true to the frontmatter"
+        },
+        "markPublic": {
+          "label": "Privacy: mark as public",
+          "description": "Remove private: true and the private tag from the frontmatter"
+        }
+      },
+      "sections": {
+        "blocks": "Basic blocks",
+        "insert": "Insert",
+        "templates": "Templates",
+        "note": "File",
+        "ai": "AI"
+      }
+    }
+  },
+  "fields": {
+    "tokens": {
+      "date": "Today's date",
+      "time": "Current time",
+      "title": "File title",
+      "clipboard": "Clipboard",
+      "selection": "Selected text",
+      "cursor": "Start typing here",
+      "weekday": "Day name",
+      "weekdayShort": "Short day name",
+      "year": "Year",
+      "month": "Month number",
+      "day": "Day of the month",
+      "monthName": "Month name",
+      "monthNameShort": "Short month name",
+      "week": "Week number",
+      "quarter": "Quarter",
+      "slug": "Title as file name",
+      "weekSheet": "This week's name",
+      "monthSheet": "This month's name",
+      "quarterSheet": "This quarter's name",
+      "yearSheet": "This year's name"
+    },
+    "descriptions": {
+      "date": "today, YYYY-MM-DD",
+      "time": "now, HH:mm (24 h)",
+      "title": "the new file's title",
+      "clipboard": "the clipboard text",
+      "selection": "the text selected when the template is inserted (empty for new files)",
+      "cursor": "where the caret goes after the file opens (removed from the text)",
+      "weekday": "today's day name, e.g. Monday",
+      "weekdayShort": "today's short day name, e.g. Mon",
+      "year": "this year, YYYY",
+      "month": "this month's number, MM",
+      "day": "today's day of the month, DD",
+      "monthName": "this month's name, e.g. October",
+      "monthNameShort": "this month's short name, e.g. Oct",
+      "week": "the ISO week number, 01-53",
+      "quarter": "this quarter, Q1-Q4",
+      "slug": "the title in kebab-case, for file names and links"
+    },
+    "ask": "Ask: {question}",
+    "fillIn": "Fill in: {name}",
+    "offset": "{label} {sign}{count, plural, one {# {unit}} other {# {units}}}",
+    "units": {
+      "d": "day",
+      "w": "week",
+      "m": "month",
+      "y": "year"
+    },
+    "unitsPlural": {
+      "d": "days",
+      "w": "weeks",
+      "m": "months",
+      "y": "years"
+    },
+    "date": "Date",
+    "tomorrow": "Tomorrow's date",
+    "yesterday": "Yesterday's date",
+    "withFormat": "{label} ({format})",
+    "sameAnswer": "same answer",
+    "reuse": "Uses the answer to “{question}” again.",
+    "askNew": "Ask a question…",
+    "askDetail": "asked when used",
+    "askInfo": "Asks for a value each time the template is used, e.g. Owner.",
+    "blankNew": "Blank to fill in…",
+    "blankDetail": "Tab jumps to it",
+    "blankInfo": "Stays in the new file as a highlighted blank; Tab jumps between blanks.",
+    "dateMathInfo": "Date math: '{{date+1d}}', '{{date-1w}}', '{{date+1m}}'. Add a format with :, e.g. '{{date:dddd D MMMM}}' or '{{date-1w:GGGG-[W]ww}}' (last week's name).",
+    "longDate": "Long date",
+    "longDateInfo": "Today written out. Formats: YYYY MM M DD D dddd ddd MMMM MMM ww GGGG Q HH mm, [text] as is.",
+    "weekName": "This week's name",
+    "weekNameInfo": "The ISO week, e.g. 2026-W42. Add date math for another week: '{{date-1w:GGGG-[W]ww}}'."
+  },
+  "lint": {
+    "typo": "'{{'{token}'}}' looks like '{{'{intended}'}}'; as typed, it's a blank to fill in.",
+    "misused": "'{{'{token}'}}': only '{{date}}' takes math like +1d, and only '{{date}}' and '{{time}}' take a format.",
+    "invalid": "{list} aren't fields, so they'll be copied as typed.",
+    "emptyPrompt": "A question field ('{{prompt:}}') has no question.",
+    "cursors": "“Start typing here” ('{{cursor}}') appears more than once; only the first counts.",
+    "retired": "“{key}” is no longer used: a template only gives a file its text. You can delete it.",
+    "invalidOne": "{list} isn't a field, so it'll be copied as typed."
+  },
+  "problems": {
+    "noNote": "[[{target}]] doesn't match any note.",
+    "didYouMean": "[[{target}]] doesn't match any note. Did you mean “{suggestion}”?",
+    "linkTo": "Link to {name}",
+    "unlink": "Unlink",
+    "imageMissing": "The image “{path}” can't be found.",
+    "removeImage": "Remove image",
+    "linkMissing": "The link to “{path}” doesn't lead to a file in the vault.",
+    "skippedHeading": "This H{level} follows an H{previous}, skipping a level.",
+    "makeHeading": "Make it H{level}"
+  }
+}

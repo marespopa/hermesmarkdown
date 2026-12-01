@@ -16,3 +16,6 @@ The parts of `WorkspaceSidebar` (one level up), top to bottom, and what they sha
 | `use-tag-navigation.ts` | `useTagNavigation()`: the current tag or filter on the Tags page, and `openTag` / `openFilter` (a push, or the URL rewritten in place when already there). |
 | `use-previous-note.ts` | `usePreviousNote(activePath)`: Ctrl/Cmd+0, back to the note opened before this one, pinned or not (again to return). |
 | `use-sidebar-navigation.ts` | Opening a tree row or an open note, and New note, from any /editor route: in place on the editor, else back to it at the note's URL. |
+
+## Language
+Words come from the `shell` messages (`shell.sidebar`, `shell.pinned`, `shell.files`, `shell.pages`), and the folder lints with `react/jsx-no-literals`. `PINNED_PAGES` holds only each page's href and icon; its name is `shell.pages.<page>`.

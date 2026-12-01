@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import toast from "react-hot-toast";
 import { atom_vaultHandle } from "@/app/atoms/vault-atoms";
@@ -27,16 +28,16 @@ export function useCreateBoard(createFile: CreateFile) {
   return useCallback(async () => {
     const vaultHandle = store.get(atom_vaultHandle);
     if (!vaultHandle) return;
-    const baseName = boardBaseName(String((await dialog.prompt("Board name:", "Untitled", "New board")) ?? ""));
+    const baseName = boardBaseName(String((await dialog.prompt(appT("editor")("hooks.boardName"), appT("editor")("hooks.untitled"), appT("editor")("hooks.newBoard"))) ?? ""));
     if (!baseName) return;
-    const folderPath = await askSaveFolder(`Save "${baseName}.md"`);
+    const folderPath = await askSaveFolder(appT("editor")("hooks.saveAs", { name: `${baseName}.md` }));
     if (folderPath === null) return;
     try {
       const folder = await ensureVaultFolder(vaultHandle, folderPath);
       await createFile(baseName, NEW_BOARD_MARKDOWN, folder);
     } catch (err) {
       console.error("Failed to create board:", err);
-      toast.error("Couldn't create the board.");
+      toast.error(appT("editor")("hooks.boardFailed"));
     }
   }, [askSaveFolder, createFile, dialog, store]);
 }

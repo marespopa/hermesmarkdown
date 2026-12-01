@@ -1,4 +1,5 @@
 import { EditorSelection, Range, type Text } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from "@codemirror/view";
 import { syntaxTree } from "@codemirror/language";
 import { REGEX_CODE_INLINE, REGEX_HASHTAG, REGEX_MENTION } from "../components/regex";
@@ -205,7 +206,7 @@ class TagPillWidget extends WidgetType {
     const node = document.createElement("span");
     node.textContent = this.match.text;
     node.className = tagPillClassName(this.match.kind);
-    node.setAttribute("aria-label", `${this.match.mention ? "Mention" : "Tag"} ${this.match.text}`);
+    node.setAttribute("aria-label", appT("editor")(this.match.mention ? "cm.tag.mention" : "cm.tag.tag", { text: this.match.text }));
     node.title = this.match.text;
 
     node.addEventListener("mousedown", (event) => {
@@ -243,9 +244,9 @@ class FrontmatterTagListWidget extends WidgetType {
     if (!this.list.tags.length) {
       const empty = document.createElement("span");
       empty.className = "cm-frontmatter-tag-list-empty";
-      empty.textContent = "No tags";
+      empty.textContent = appT("editor")("cm.tag.none");
       node.appendChild(empty);
-      node.setAttribute("aria-label", "No tags");
+      node.setAttribute("aria-label", appT("editor")("cm.tag.none"));
       return node;
     }
 
@@ -255,7 +256,7 @@ class FrontmatterTagListWidget extends WidgetType {
       pill.className = tagPillClassName(tag.kind);
       node.appendChild(pill);
     }
-    node.setAttribute("aria-label", `Tags: ${this.list.tags.map((tag) => tag.text).join(", ")}`);
+    node.setAttribute("aria-label", appT("editor")("cm.tag.list", { tags: this.list.tags.map((tag) => tag.text).join(", ") }));
     return node;
   }
 

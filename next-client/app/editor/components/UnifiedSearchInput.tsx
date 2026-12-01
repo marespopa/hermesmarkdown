@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineSearch, HiX } from "react-icons/hi";
 import { WORKFLOW_TAGS } from "./constants";
 import Button from "@/app/components/Button";
@@ -27,9 +28,12 @@ export default function UnifiedSearchInput({
   onTokenRemove,
   onTextChange,
   autoFocus = false,
-  placeholder = "Search or #tag…",
-  ariaLabel = "Search files",
+  placeholder: placeholderProp,
+  ariaLabel: ariaLabelProp,
 }: UnifiedSearchInputProps) {
+  const t = useTranslations("editor.search");
+  const placeholder = placeholderProp ?? t("placeholder");
+  const ariaLabel = ariaLabelProp ?? t("label");
   const [inputValue, setInputValue]               = useState(text);
   const [tagInputActive, setTagInputActive]       = useState(false);
   const [tagQuery, setTagQuery]                   = useState("");
@@ -187,7 +191,7 @@ export default function UnifiedSearchInput({
         <Button variant="unstyled"
           tabIndex={-1}
           onMouseDown={(e) => { e.preventDefault(); handleClearAll(); }}
-          aria-label="Clear search"
+          aria-label={t("clear")}
           className={[
             "shrink-0 w-4 h-4 flex items-center justify-center",
             "rounded-full",
@@ -216,7 +220,7 @@ export default function UnifiedSearchInput({
                   tabIndex={-1}
                   onMouseDown={(e) => { e.preventDefault(); onTokenRemove(token); }}
                   className="w-3.5 h-3.5 flex items-center justify-center rounded-full text-fg-faint hover:text-fg transition-colors"
-                  aria-label={`Remove ${token}`}
+                  aria-label={t("removeTag", { tag: token })}
                 >
                   <HiX size={8} />
                 </Button>
@@ -228,7 +232,7 @@ export default function UnifiedSearchInput({
             onMouseDown={(e) => { e.preventDefault(); tokens.forEach(t => onTokenRemove(t)); }}
             className="ml-auto text-ui-caption text-stone hover:text-ink-muted dark:hover:text-ink-dark transition-colors"
           >
-            clear filters
+            {t("clearFilters")}
           </Button>
         </div>
       )}
@@ -251,7 +255,7 @@ export default function UnifiedSearchInput({
             >
               <TagPill tag={tag} />
               {WORKFLOW_TAGS.includes(tag) && (
-                <span className="ml-auto text-ui-caption opacity-50">workflow</span>
+                <span className="ml-auto text-ui-caption opacity-50">{t("workflow")}</span>
               )}
             </Button>
           ))}

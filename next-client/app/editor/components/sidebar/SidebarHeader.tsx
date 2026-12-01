@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiChevronDown, HiOutlineDatabase, HiOutlineEmojiHappy } from "react-icons/hi";
 import { VscLayoutSidebarLeft } from "react-icons/vsc";
 import { atom_vaultName } from "@/app/atoms/vault-atoms";
@@ -22,6 +23,7 @@ import { useVaultMenuItems } from "../../hooks/use-vault-menu-items";
 // sidebar (the toolbar shows it again). Settings is in the window's top-right
 // corner (SettingsButton).
 export default function SidebarHeader({ onHide }: { onHide: () => void }) {
+  const t = useTranslations("shell.sidebar");
   const vaultName = useAtomValue(atom_vaultName);
   const vaultItems = useVaultMenuItems();
   const { openVaultEntry, setRecentVaultIcon } = useRecentVaults();
@@ -29,7 +31,7 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
   const iconRef = useRef<HTMLButtonElement>(null);
   const [vaultMenu, setVaultMenu] = useState<{ x: number; y: number } | null>(null);
   const switcherRef = useRef<HTMLButtonElement>(null);
-  const name = vaultName ?? "No vault";
+  const name = vaultName ?? t("noVault");
   // The open vault is checked among the recent ones.
   const items = vaultItems.map((item) => (item.label === vaultName && !item.icon ? { ...item, checked: true } : item));
 
@@ -44,8 +46,8 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
               const rect = event.currentTarget.getBoundingClientRect();
               setPicker((open) => (open ? null : rect));
             }}
-            title={openVaultEntry.icon ? "Change vault icon" : "Add vault icon"}
-            aria-label={openVaultEntry.icon ? "Change vault icon" : "Add vault icon"}
+            title={openVaultEntry.icon ? t("changeVaultIcon") : t("addVaultIcon")}
+            aria-label={openVaultEntry.icon ? t("changeVaultIcon") : t("addVaultIcon")}
             aria-haspopup="dialog"
             aria-expanded={!!picker}
             className={`group flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-fill hover:text-fg-muted ${picker ? "bg-fill" : ""}`}
@@ -68,8 +70,8 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
             setVaultMenu((open) => (open || !anchor ? null : { x: anchor.left, y: anchor.bottom + 4 }));
           }}
           disabled={items.length === 0}
-          title="Switch vault"
-          aria-label={`Switch vault: ${name}`}
+          title={t("switchVault")}
+          aria-label={t("switchVaultNamed", { name })}
           aria-haspopup="menu"
           aria-expanded={!!vaultMenu}
           className={`flex h-7 max-w-full items-center gap-1 rounded-md px-2 text-ui-footnote font-semibold text-fg select-none hover:bg-fill disabled:hover:bg-transparent ${vaultMenu ? "bg-fill" : ""}`}
@@ -81,7 +83,7 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
       {/* A plain icon button: alone, it needs no section capsule. */}
       <PaneToolbarButton
         icon={<VscLayoutSidebarLeft size={PANE_ICON_SIZE} />}
-        label="Hide sidebar"
+        label={t("hide")}
         shortcut={formatShortcut("\\")}
         tooltipPosition="bottom-end"
         onClick={onHide}
@@ -97,7 +99,7 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
           }}
           onClose={() => setPicker(null)}
           anchorRef={iconRef}
-          label="Vault icon"
+          label={t("vaultIcon")}
         />
       )}
       {vaultMenu && (
@@ -105,7 +107,7 @@ export default function SidebarHeader({ onHide }: { onHide: () => void }) {
           x={vaultMenu.x}
           y={vaultMenu.y}
           items={items}
-          label="Switch vault"
+          label={t("switchVault")}
           anchorRef={switcherRef}
           onClose={() => setVaultMenu(null)}
         />

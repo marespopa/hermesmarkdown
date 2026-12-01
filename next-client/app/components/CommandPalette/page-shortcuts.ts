@@ -8,6 +8,8 @@ import type { Command } from "./CommandPaletteContext";
 // commands; of a pair only the one for the route you're on is registered.
 export type PageShortcut = {
   label: string;
+  /** The page, for its name in the app's language (`shell.pages.<page>`). */
+  page: "tasks" | "templates" | "settings";
   ids: string[];
   /** The key as typed (Windows/Linux), and its `code` (macOS, where ⌥ changes `key`). */
   key: string;
@@ -16,9 +18,9 @@ export type PageShortcut = {
 };
 
 export const PAGE_SHORTCUTS: PageShortcut[] = [
-  { label: "Tasks", ids: ["open-tasks-panel", "go-tasks"], key: "t", code: "KeyT", alt: true },
-  { label: "Templates", ids: ["open-templates", "go-templates"], key: "p", code: "KeyP", alt: true },
-  { label: "Settings", ids: ["open-settings"], key: ",", code: "Comma", alt: false },
+  { label: "Tasks", page: "tasks", ids: ["open-tasks-panel", "go-tasks"], key: "t", code: "KeyT", alt: true },
+  { label: "Templates", page: "templates", ids: ["open-templates", "go-templates"], key: "p", code: "KeyP", alt: true },
+  { label: "Settings", page: "settings", ids: ["open-settings"], key: ",", code: "Comma", alt: false },
 ];
 
 export function formatPageShortcut(shortcut: PageShortcut): string {
@@ -45,9 +47,11 @@ export function pageCommand(shortcut: PageShortcut, commands: Command[]): Comman
   return commands.find((command) => shortcut.ids.includes(command.id));
 }
 
-// Runs a page command from a key or a chip, with the palette's error toast.
-export function runPageCommand(command: Command) {
+// Runs a page command from a key or a chip, with the palette's error toast;
+// `failed` is that toast's words, in the app's language, for an error with
+// no message of its own.
+export function runPageCommand(command: Command, failed: string) {
   Promise.resolve(command.action()).catch((error: unknown) => {
-    showErrorToast(error instanceof Error ? error.message : `Failed to run ${command.label}`);
+    showErrorToast(error instanceof Error ? error.message : failed);
   });
 }

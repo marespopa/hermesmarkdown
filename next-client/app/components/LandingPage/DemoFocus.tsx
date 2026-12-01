@@ -1,23 +1,17 @@
 "use client";
 
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import DemoFrame, { DemoCaret } from "./DemoFrame";
 import { appliedSteps, typedText, useScriptLoop, type ScriptStep } from "./useScriptLoop";
 
 // Focus with Focus Dimming, as flow-mode.ts draws it: the other paragraphs
 // and the other sentences of the one being written fade to a quarter, over
-// 200ms, and the fade follows the caret as typing moves on.
-export const FOCUS_SCRIPT: readonly ScriptStep[] = [
-  { pause: 800 },
-  { key: "Focus" },
-  { pause: 700 },
-  { key: "Enter" },
-  { type: "Next we tag the build. Then we announce it." },
-  { pause: 2800 },
-];
-
-const FIRST = "The release is planned for Friday.";
-const SECOND = "Export and themes are done. The docs still need a pass.";
+// 200ms, and the fade follows the caret as typing moves on. The paragraphs
+// are in the page's language (landing.demo.focus).
+export function focusScript(typed: string): readonly ScriptStep[] {
+  return [{ pause: 800 }, { key: "Focus" }, { pause: 700 }, { key: "Enter" }, { type: typed }, { pause: 2800 }];
+}
 
 // Sentences of a paragraph; a trailing space after a full stop starts the next, empty one.
 function sentences(text: string): string[] {
@@ -27,14 +21,17 @@ function sentences(text: string): string[] {
 }
 
 export default function DemoFocus() {
-  const { ref, state } = useScriptLoop(FOCUS_SCRIPT);
-  const applied = appliedSteps(FOCUS_SCRIPT, state);
+  const t = useTranslations("landing.demo.focus");
+  const typed = t("typed");
+  const script = useMemo(() => focusScript(typed), [typed]);
+  const { ref, state } = useScriptLoop(script);
+  const applied = appliedSteps(script, state);
   const focus = applied.some((step) => "key" in step && step.key === "Focus");
   const newParagraph = applied.some((step) => "key" in step && step.key === "Enter");
-  const paragraphs = [FIRST, newParagraph ? typedText(FOCUS_SCRIPT, state) : SECOND];
+  const paragraphs = [t("first"), newParagraph ? typedText(script, state) : t("second")];
   const dim = (on: boolean) => (focus && on ? "opacity-25" : "") + " transition-opacity duration-200 motion-reduce:transition-none";
   return (
-    <DemoFrame frameRef={ref} label="Focus mode: everything but the sentence being written fades out.">
+    <DemoFrame frameRef={ref} label={t("label")}>
       {paragraphs.map((text, index) => {
         const current = index === paragraphs.length - 1;
         const parts = sentences(text);

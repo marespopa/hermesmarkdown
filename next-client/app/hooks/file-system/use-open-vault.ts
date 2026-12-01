@@ -31,6 +31,7 @@ import { purgeExpiredTrash } from "./trash-ops";
 import { writeVaultHint } from "@/app/services/vault-hint";
 import { realHandle } from "@/app/services/library-roots";
 import { buildLibraryHandle } from "@/app/services/library-store";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseOpenVaultArgs {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -128,7 +129,7 @@ export function useOpenVault({ scanVault, indexVaultTags, detectCloudVault }: Us
     void purgeExpiredTrash(root);
 
     if (announce) {
-      toast.success(isNewVault ? `Vault created: ${vaultName}` : `Vault opened: ${vaultName}`);
+      toast.success(isNewVault ? appT("files")("vault.created", { name: vaultName }) : appT("files")("vault.opened", { name: vaultName }));
     }
   }, [setOpeningVaultName, setVaultHandle, setVaultDescriptor, setCurrentDirectoryHandle, setIsVaultPending, setFileMetadata, setVaultFiles, setVaultFolderPaths, setVaultTextFiles, setOpenFiles, setWorkspaceLayout, setIsCloudVault, scanVault, indexVaultTags, rebindHandles, detectCloudVault, store]);
 
@@ -156,7 +157,7 @@ export function useOpenVault({ scanVault, indexVaultTags, detectCloudVault }: Us
       return true;
     } catch (err: any) {
       console.error("File System Error:", err?.message || err);
-      toast.error("Failed to open vault");
+      toast.error(appT("files")("vault.openFailed"));
       return false;
     }
   }, [initVaultFromHandle, setBrowserVaultDialogOpen]);

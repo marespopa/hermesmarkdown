@@ -2,16 +2,20 @@
 
 import React from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_autosaveMode, atom_showHiddenFiles } from "@/app/atoms/atoms";
 import { atom_searchMarkdownOnly } from "@/app/atoms/ui-atoms";
 import Toggle from "@/app/components/Toggle";
 import { useFileSystem } from "@/app/hooks/use-file-system";
+import { formatShortcut } from "@/app/utils/platform";
 import { SelectControl, SettingGroup, SettingItem } from "../components/SettingControls";
 import PrivacyModeSetting from "./PrivacyModeSetting";
 
 // Settings → Files: Vault (hidden files, code file search) and Autosave
 // groups, then Privacy (PrivacyModeSetting).
 export default function FilesSettings() {
+  const t = useTranslations("settings.files");
+  const tOptions = useTranslations("settings.options");
   const [autosaveMode, setAutosaveMode] = useAtom(atom_autosaveMode);
   const [showHiddenFiles, setShowHiddenFiles] = useAtom(atom_showHiddenFiles);
   const [searchMarkdownOnly, setSearchMarkdownOnly] = useAtom(atom_searchMarkdownOnly);
@@ -28,26 +32,26 @@ export default function FilesSettings() {
 
   return (
     <>
-      <SettingGroup title="Vault">
+      <SettingGroup title={t("vaultGroup")}>
         <SettingItem
-          label="Show Hidden Files"
-          description="Show files and folders starting with . or _ in Files and search."
+          label={t("showHiddenFiles")}
+          description={t("showHiddenFilesDescription")}
           control={<Toggle variant="soft" active={showHiddenFiles} onChange={handleShowHiddenFilesChange} />}
         />
         <SettingItem
-          label="Search Markdown Files Only"
-          description="Limit the command palette's / text search to Markdown notes. Turn this off to include other readable text files."
+          label={t("markdownOnly")}
+          description={t("markdownOnlyDescription")}
           control={<Toggle variant="soft" active={searchMarkdownOnly} onChange={setSearchMarkdownOnly} />}
         />
       </SettingGroup>
-      <SettingGroup title="Autosave">
+      <SettingGroup title={t("autosaveGroup")}>
         <SettingItem
-          label="Autosave Mode"
-          description="When unsaved changes are written to disk. After Delay saves two seconds after you stop typing."
+          label={t("autosaveMode")}
+          description={t("autosaveModeDescription")}
           control={
-            <SelectControl value={autosaveMode} onChange={(v) => setAutosaveMode(v as any)}>
-              <option value="afterDelay">After Delay</option>
-              <option value="manual">Manual Only (⌘S)</option>
+            <SelectControl value={autosaveMode} onChange={(v) => setAutosaveMode(v as any)} ariaLabel={t("autosaveMode")}>
+              <option value="afterDelay">{tOptions("autosave.afterDelay")}</option>
+              <option value="manual">{t("manualOption", { shortcut: formatShortcut("S") })}</option>
             </SelectControl>
           }
         />

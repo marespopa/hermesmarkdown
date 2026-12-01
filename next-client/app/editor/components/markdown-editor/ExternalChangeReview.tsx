@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { EditorView } from "@codemirror/view";
 import { IoClose } from "react-icons/io5";
@@ -18,7 +19,6 @@ interface Located {
   at: number;
 }
 
-const plural = (count: number) => `${count} change${count === 1 ? "" : "s"}`;
 
 // What changed in a note from outside the editor (an AI tool, a Git pull, a
 // synced folder), as a quiet pill at the pane's bottom edge that opens into
@@ -34,6 +34,8 @@ export default function ExternalChangeReview({
   filePath: string;
   text: string;
 }) {
+  const t = useTranslations("editor.external");
+  const plural = (count: number) => t("count", { count });
   const review = useAtomValue(atom_externalReviews)[filePath];
   const setReview = useSetAtom(atom_setExternalReview);
   const [open, setOpen] = useState(false);
@@ -87,12 +89,12 @@ export default function ExternalChangeReview({
     <div className="pointer-events-none sticky bottom-0 z-20 h-0">
       <div className="absolute bottom-4 left-1/2 flex w-[min(34rem,calc(100%-2rem))] -translate-x-1/2 justify-center">
         {open ? (
-          <section aria-label="Changes made outside the editor" className="glass-panel pointer-events-auto w-full rounded-xl p-3">
+          <section aria-label={t("label")} className="glass-panel pointer-events-auto w-full rounded-xl p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-ui-footnote font-semibold text-fg">
-                Changed outside the editor <span className="font-normal text-fg-faint">· {plural(located.length)}</span>
+                {t("title")} <span className="font-normal text-fg-faint">{`· ${plural(located.length)}`}</span>
               </p>
-              <Button variant="close" aria-label="Hide changes" onClick={() => setOpen(false)}>
+              <Button variant="close" aria-label={t("hide")} onClick={() => setOpen(false)}>
                 <IoClose size={18} aria-hidden="true" />
               </Button>
             </div>
@@ -103,8 +105,8 @@ export default function ExternalChangeReview({
             </ul>
             {located.length > 1 && (
               <div className="mt-3 flex justify-end gap-2">
-                <Button variant="secondary" className="!h-9 !px-3" onClick={() => undo(located)}>Undo all</Button>
-                <Button variant="primary" className="!h-9 !px-3" onClick={() => keep(located)}>Keep all</Button>
+                <Button variant="secondary" className="!h-9 !px-3" onClick={() => undo(located)}>{t("undoAll")}</Button>
+                <Button variant="primary" className="!h-9 !px-3" onClick={() => keep(located)}>{t("keepAll")}</Button>
               </div>
             )}
           </section>
@@ -114,7 +116,7 @@ export default function ExternalChangeReview({
             className="glass-panel pointer-events-auto h-9 rounded-full px-4 text-ui-footnote text-fg"
             onClick={() => setOpen(true)}
           >
-            Changed outside the editor · {plural(located.length)}
+            {`${t("title")} · ${plural(located.length)}`}
           </Button>
         )}
       </div>
@@ -125,25 +127,26 @@ export default function ExternalChangeReview({
 const lines = (text: string) => text.replace(/\n$/, "").split("\n");
 
 function ChangeCard({ item, onShow, onKeep, onUndo }: { item: Located; onShow: () => void; onKeep: () => void; onUndo: () => void }) {
+  const t = useTranslations("editor.external");
   const { change } = item;
   return (
     <li className="rounded-lg bg-fill px-3 py-2">
       <Button variant="bare" className="mb-1 max-w-full truncate text-fg-muted" onClick={onShow}>
-        {change.heading ? `Under ${change.heading}` : "Top of note"}
+        {change.heading ? t("under", { heading: change.heading }) : t("top")}
       </Button>
       {change.removed && (
-        <pre aria-label="Removed" className="max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-ui-caption text-fg-faint line-through">
+        <pre aria-label={t("removed")} className="max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-ui-caption text-fg-faint line-through">
           {lines(change.removed).join("\n")}
         </pre>
       )}
       {change.added && (
-        <pre aria-label="Added" className="max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-ui-caption text-fg">
+        <pre aria-label={t("added")} className="max-h-24 overflow-auto whitespace-pre-wrap break-words font-mono text-ui-caption text-fg">
           {lines(change.added).join("\n")}
         </pre>
       )}
       <div className="mt-2 flex gap-2">
-        <Button variant="secondary" className="!h-8 !px-3" onClick={onKeep}>Keep</Button>
-        <Button variant="secondary" className="!h-8 !px-3" onClick={onUndo}>Undo</Button>
+        <Button variant="secondary" className="!h-8 !px-3" onClick={onKeep}>{t("keep")}</Button>
+        <Button variant="secondary" className="!h-8 !px-3" onClick={onUndo}>{t("undo")}</Button>
       </div>
     </li>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/app/components/Button";
 
 export interface SlashOption {
@@ -17,8 +18,9 @@ interface SlashMenuProps {
 // The / menu floating above the companion's input: its own commands,
 // filtered by what's typed after the slash.
 export default function SlashMenu({ options, activeIndex, onSelect }: SlashMenuProps) {
+  const t = useTranslations("ai.slash");
   return (
-    <div role="listbox" aria-label="Commands" className="absolute bottom-full left-0 right-0 mb-1 glass-panel rounded-xl overflow-hidden z-50">
+    <div role="listbox" aria-label={t("commands")} className="absolute bottom-full left-0 right-0 mb-1 glass-panel rounded-xl overflow-hidden z-50">
       {options.map((option, i) => (
         // mousedown (not click) so the textarea keeps focus
         <Button

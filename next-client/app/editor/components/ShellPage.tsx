@@ -2,6 +2,7 @@
 
 import React, { type ReactNode } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { HiOutlineArrowLeft } from "react-icons/hi";
 import { atom_activeFilePath } from "@/app/atoms/atoms";
@@ -27,6 +28,7 @@ const EDGE_ROOM = "1.25rem";
 // the Documentation link points to the page's section of the documentation.
 // Settings (desktop, and not on Settings itself) sits just before the search.
 export default function ShellPage({ title, help, children }: { title: string; help?: PageHelp; children: ReactNode }) {
+  const t = useTranslations("shell.page");
   const router = useRouter();
   const isMobileChrome = useIsMobileChrome();
   const sidebarOpen = useAtomValue(atom_sidebarOpen);
@@ -47,11 +49,11 @@ export default function ShellPage({ title, help, children }: { title: string; he
         <Button
           variant="unstyled"
           onClick={() => router.push(editorHref)}
-          title="Back to editor"
+          title={t("backToEditor")}
           className="group inline-flex shrink-0 items-center gap-1.5 text-ui-footnote font-medium text-fg-faint transition-colors hover:text-fg focus:outline-none focus-visible:text-fg"
         >
           <HiOutlineArrowLeft size={13} className="transition-transform group-hover:-translate-x-0.5" />
-          Editor
+          {t("editor")}
         </Button>
         <span aria-hidden="true" className="h-4 w-px shrink-0 bg-edge-subtle" />
         <span className="min-w-0 flex-1 truncate text-ui-subhead font-semibold select-none">{title}</span>

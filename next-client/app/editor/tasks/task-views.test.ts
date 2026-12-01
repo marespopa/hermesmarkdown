@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TaskItem } from "@/app/utils/taskExtractor";
 import type { TaskStatus } from "@/app/utils/task-status";
 import { buildBoardColumns, buildViewSections, localISODate, sinceLabel, UP_NEXT_LIMIT, upcomingLabel, viewCounts, workDateLabel } from "./task-views";
+import { setAppLanguageForTest } from "@/app/i18n/app-translator";
 
 const TODAY = "2026-10-12"; // a Monday
 
@@ -151,5 +152,18 @@ describe("localISODate", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 9, 12, 23, 30));
     expect(localISODate()).toBe("2026-10-12");
+  });
+});
+
+describe("task dates in German", () => {
+  afterEach(() => setAppLanguageForTest("en"));
+
+  it("names days and dates the German way", () => {
+    setAppLanguageForTest("de");
+    expect(upcomingLabel("2026-10-13", TODAY)).toBe("Morgen");
+    expect(upcomingLabel("2026-10-18", TODAY)).toBe("Sonntag");
+    expect(upcomingLabel("2026-10-19", TODAY)).toBe("Mo., 19. Okt.");
+    expect(upcomingLabel("2027-01-04", TODAY)).toBe("Mo., 4. Jan. 2027");
+    expect(sinceLabel("2026-10-01", TODAY)).toBe("1. Okt.");
   });
 });

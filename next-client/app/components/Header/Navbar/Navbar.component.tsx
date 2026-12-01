@@ -11,8 +11,12 @@ import MobileNavigationLinks from "../Navigation/MobileNavigationLinks";
 import useIsMobile from "@/app/hooks/use-is-mobile";
 import { useResolvedTheme } from "@/app/hooks/use-resolved-theme";
 import Button from "../../Button";
+import { useLocale, useTranslations } from "next-intl";
+import { localizedPath, type Locale } from "@/app/i18n/config";
 
 const Navbar = () => {
+  const t = useTranslations("common");
+  const locale = useLocale() as Locale;
   const [isNavigationVisible, setIsNavigationVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
   const isMobile = useIsMobile();
@@ -36,11 +40,11 @@ const Navbar = () => {
     <>
       <div className="container max-w-screen-xl flex items-center justify-between">
         {/*Logo*/}
-        <TextLink href="/" variant="unstyled">
+        <TextLink href={localizedPath("/", locale)} variant="unstyled">
           <Image
             priority
             src={logo}
-            alt="HermesMarkdown"
+            alt={t("brand")}
             width={200}
           />
         </TextLink>
@@ -50,7 +54,7 @@ const Navbar = () => {
           <Button
             onClick={toggleNav}
             variant="secondary"
-            aria-label="Toggle navigation"
+            aria-label={t("nav.toggle")}
           >
             <FaBars />
           </Button>

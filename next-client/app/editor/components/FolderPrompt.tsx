@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_draftHasText } from "@/app/atoms/atoms";
 import { atom_folderPromptDismissed } from "@/app/atoms/ui-atoms";
 import Button from "@/app/components/Button";
@@ -31,6 +32,7 @@ const barPlacement = {
 // a quiet "Not saved to a folder" mark that opens it again. The editor page decides when it
 // can show (no vault, not locked).
 export default function FolderPrompt({ onChooseFolder, onDownload, placement = "bottom" }: FolderPromptProps) {
+  const t = useTranslations("shell.folderPrompt");
   const bar = `${barBase} ${barPlacement[placement]}`;
   const hasText = useAtomValue(atom_draftHasText);
   const [dismissed, setDismissed] = useAtom(atom_folderPromptDismissed);
@@ -45,7 +47,7 @@ export default function FolderPrompt({ onChooseFolder, onDownload, placement = "
           onClick={() => setDismissed(false)}
           className="glass-panel pointer-events-auto h-7 rounded-full px-3 text-ui-caption text-fg-muted hover:text-fg transition-colors"
         >
-          Not saved to a folder
+          {t("notSaved")}
         </Button>
       </div>
     );
@@ -53,25 +55,25 @@ export default function FolderPrompt({ onChooseFolder, onDownload, placement = "
 
   const canChoose = isVaultSupported || isBrowserVaultSupported;
   const detail = isVaultSupported
-    ? "Until then, this file is kept only in this browser."
+    ? t("detailVault")
     : isBrowserVaultSupported
-      ? "This browser can't open folders, so files are kept in its storage."
-      : "This browser can't save files. Download a copy to keep it.";
-  const primaryLabel = isVaultSupported ? "Choose Folder…" : isBrowserVaultSupported ? "Keep Files in This Browser" : "Download";
+      ? t("detailBrowser")
+      : t("detailNone");
+  const primaryLabel = isVaultSupported ? t("chooseFolder") : isBrowserVaultSupported ? t("keepInBrowser") : t("download");
 
   return (
     <div className={bar}>
       <section
-        aria-label="Where your files live"
+        aria-label={t("label")}
         className="glass-panel pointer-events-auto flex max-w-xl flex-wrap items-center gap-x-4 gap-y-2 rounded-xl py-2 pl-4 pr-2"
       >
         <p className="min-w-0 flex-1 basis-56 text-ui-footnote text-fg">
-          <span className="font-semibold">Choose where your files live.</span>{" "}
+          <span className="font-semibold">{t("heading")}</span>{" "}
           <span className="text-fg-muted">{detail}</span>
         </p>
         <div className="ml-auto flex items-center gap-1">
           <Button variant="tertiary" onClick={() => setDismissed(true)} className="!h-9">
-            Not Now
+            {t("notNow")}
           </Button>
           <Button variant="primary" onClick={canChoose ? onChooseFolder : onDownload} className="!h-9 !px-4">
             {primaryLabel}

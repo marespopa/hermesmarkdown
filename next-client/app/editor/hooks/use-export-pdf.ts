@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
+import { appT } from "@/app/i18n/app-translator";
 import { useAtomValue, useStore } from "jotai";
 import toast from "react-hot-toast";
 import { atom_activeFilePath, atom_content, atom_fileName } from "@/app/atoms/file-atoms";
@@ -19,7 +21,6 @@ import { useCompileEmbeds } from "./use-embed-reader";
 import { printDocument, printHtml } from "../utils/print-note";
 import { renderNote } from "../utils/render-note";
 
-export const VEILED_REASON = "Show the file first: it's marked private";
 
 // Moved to utils/note-embeds.ts; kept here for existing imports.
 export { vaultImagePath };
@@ -27,6 +28,7 @@ export { vaultImagePath };
 // Why the focused note can't be exported right now (empty, or private and
 // still veiled), or undefined. Shared by Export as PDF and Export as HTML.
 export function useExportDisabledReason(): string | undefined {
+  const t = useTranslations("editor.hooks");
   const content = useAtomValue(atom_content);
   const activeFilePath = useAtomValue(atom_activeFilePath);
   const metadata = useAtomValue(atom_fileMetadata);
@@ -35,7 +37,7 @@ export function useExportDisabledReason(): string | undefined {
   const path = activeFilePath ?? "draft";
   const isPrivate = isPrivateContent(content) || isPrivateFrontmatter(metadata[path]?.frontmatter);
   const veiled = isPrivate && !revealAll && !revealed.has(path);
-  return !content.trim() ? "The file is empty" : veiled ? VEILED_REASON : undefined;
+  return !content.trim() ? t("emptyFile") : veiled ? t("veiled") : undefined;
 }
 
 // A rendered note waiting in the export dialog. `urls` are its images'
@@ -56,6 +58,7 @@ const revoke = (urls: string[]) => urls.forEach((url) => URL.revokeObjectURL(url
 // palette command and answers the toolbar's More → Export as PDF event. A
 // private note that's still veiled can't be exported until it's shown.
 export function useExportPdf() {
+  const t = useTranslations("editor.hooks");
   const store = useStore();
   const compileEmbeds = useCompileEmbeds();
   const busy = useRef(false);
@@ -97,12 +100,12 @@ export function useExportPdf() {
         urls.push(url);
         return url;
       }, { openDetails: true });
-      const title = h1 ?? (store.get(atom_fileName) || "Untitled").replace(/\.md$/i, "");
+      const title = h1 ?? (store.get(atom_fileName) || appT("editor")("hooks.untitled")).replace(/\.md$/i, "");
       setJob({ title, body, date: printDate(), urls });
     } catch (err) {
       console.warn("Export as PDF failed:", err);
       revoke(urls);
-      toast.error("Couldn't export the file as PDF");
+      toast.error(appT("editor")("hooks.pdfFailed"));
     } finally {
       busy.current = false;
     }
@@ -121,13 +124,13 @@ export function useExportPdf() {
     } catch (err) {
       console.warn("Export as PDF failed:", err);
       revoke(job.urls);
-      toast.error("Couldn't export the file as PDF");
+      toast.error(appT("editor")("hooks.pdfFailed"));
     }
   }, [job, setJob, store]);
 
   useRegisterCommand({
     id: "export-pdf",
-    label: "Export as PDF",
+    label: t("exportPdf"),
     category: "Document",
     keywords: "pdf print export save share archive download",
     disabledReason,

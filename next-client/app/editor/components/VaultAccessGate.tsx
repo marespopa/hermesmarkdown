@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_isVaultRestoring, atom_isVaultUnlocking, atom_openingVaultName } from "@/app/atoms/atoms";
 import { atom_openNotesHydrated } from "@/app/atoms/file-atoms";
 import { useVaultManager } from "@/app/hooks/file-system/use-vault-manager";
@@ -31,6 +32,7 @@ const NON_GESTURE_KEYS = new Set(["Tab", "Shift", "Control", "Alt", "Meta", "Cap
 // While the user opens another vault, "Opening <name>..." covers the route
 // until its open notes and top folder are read.
 export default function VaultAccessGate({ children }: { children: ReactNode }) {
+  const t = useTranslations("shell.vaultAccess");
   const { isVaultPending, restoreVault, openVault, vaultHandle } = useVaultManager();
   const { recentVaults, openRecentVault } = useRecentVaults();
   // The last tap's ask was refused (or no prompt came up): say so on the screen.
@@ -91,7 +93,7 @@ export default function VaultAccessGate({ children }: { children: ReactNode }) {
         </>
       )}
       {/* Switching vaults: covers the old vault until the new one is readable. */}
-      <LoadingOverlay isVisible={openingVaultName !== null} text={`Opening ${openingVaultName}...`} />
+      <LoadingOverlay isVisible={openingVaultName !== null} text={t("opening", { name: openingVaultName ?? "" })} />
     </>
   );
 }

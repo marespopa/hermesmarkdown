@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_vaultHandle } from "@/app/atoms/atoms";
 import { resolveFileHandleAtPath } from "@/app/atoms/vault-atoms";
 import { imageUrlFor } from "../utils/embed-files";
@@ -15,6 +16,7 @@ interface ImageViewerProps {
 // each time the path changes, through the same cached, SVG-sanitising blob URL
 // the note embeds use, so a script in an SVG never runs.
 export default function ImageViewer({ path }: ImageViewerProps) {
+  const t = useTranslations("editor.image");
   const vaultHandle = useAtomValue(atom_vaultHandle);
   const [shown, setShown] = useState<{ path: string; url: string | null } | null>(null);
 
@@ -36,9 +38,9 @@ export default function ImageViewer({ path }: ImageViewerProps) {
   }, [vaultHandle, path]);
 
   const current = shown?.path === path ? shown : null;
-  if (!current) return <div role="status" className="sr-only">Opening {path}…</div>;
+  if (!current) return <div role="status" className="sr-only">{t("opening", { path })}</div>;
   if (!current.url) {
-    return <p role="alert" className="p-6 text-sm text-fg-faint">This image can't be shown.</p>;
+    return <p role="alert" className="p-6 text-sm text-fg-faint">{t("cannotShow")}</p>;
   }
   return (
     <div className="flex h-full items-center justify-center overflow-auto p-6">

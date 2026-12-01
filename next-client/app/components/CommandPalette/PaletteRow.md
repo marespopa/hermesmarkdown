@@ -26,4 +26,4 @@ Description: One option in the command palette's result list (`role="option"`, `
 | `onContextMenu` | `(row) => void` | Right-click on file and command rows only (pin menu) |
 
 ## Dependencies
-- `Button`, `PrivateBadge`, `HighlightedText` / `parentFolder` from `palette-model`, `react-icons`. No state, no side effects.
+- `Button`, `PrivateBadge`, `HighlightedText` / `parentFolder` from `palette-model`, `react-icons`, `next-intl` (`palette.rows`: the accessible name's extras and Running). No state, no side effects.

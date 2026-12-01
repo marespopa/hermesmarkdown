@@ -1,6 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
+import { appT } from "@/app/i18n/app-translator";
+import { useAppLanguage } from "@/app/i18n/use-app-language";
 import { HiDotsHorizontal } from "react-icons/hi";
 import type { TaskView } from "@/app/atoms/ui-atoms";
 import Button, { SEGMENT_TRACK_CLASS } from "@/app/components/Button";
@@ -14,12 +17,13 @@ export type TaskSort = `${TaskSortField}:${TaskSortDirection}`;
 export type TaskGroupBy = "status" | "file";
 
 // Each sort field and the direction it starts in when picked.
-const SORT_FIELDS: { field: TaskSortField; label: string; direction: TaskSortDirection }[] = [
-  { field: "dueDate", label: "Due Date", direction: "asc" },
-  { field: "priority", label: "Priority", direction: "desc" },
-  { field: "status", label: "Status", direction: "asc" },
-  { field: "note", label: "File", direction: "asc" },
-  { field: "text", label: "Title", direction: "asc" },
+// Each named by `pages.tasks.sort.<field>`.
+const SORT_FIELDS: { field: TaskSortField; direction: TaskSortDirection }[] = [
+  { field: "dueDate", direction: "asc" },
+  { field: "priority", direction: "desc" },
+  { field: "status", direction: "asc" },
+  { field: "note", direction: "asc" },
+  { field: "text", direction: "asc" },
 ];
 
 export function taskListMenuItems(
@@ -30,16 +34,16 @@ export function taskListMenuItems(
 ): TabContextMenuItem[] {
   const [field, direction] = sort.split(":") as [TaskSortField, TaskSortDirection];
   return [
-    { label: "Group by Status", checked: groupBy === "status", onClick: () => onGroupByChange("status") },
-    { label: "Group by File", checked: groupBy === "file", onClick: () => onGroupByChange("file") },
+    { label: appT("pages")("tasks.groupStatus"), checked: groupBy === "status", onClick: () => onGroupByChange("status") },
+    { label: appT("pages")("tasks.groupFile"), checked: groupBy === "file", onClick: () => onGroupByChange("file") },
     ...SORT_FIELDS.map((option, i) => ({
-      label: `Sort by ${option.label}`,
+      label: appT("pages")("tasks.sortBy", { field: appT("pages")(`tasks.sort.${option.field}`) }),
       checked: field === option.field,
       divider: i === 0,
       onClick: () => onSortChange(`${option.field}:${option.direction}`),
     })),
-    { label: "Ascending", checked: direction === "asc", divider: true, onClick: () => onSortChange(`${field}:asc`) },
-    { label: "Descending", checked: direction === "desc", onClick: () => onSortChange(`${field}:desc`) },
+    { label: appT("pages")("tasks.ascending"), checked: direction === "asc", divider: true, onClick: () => onSortChange(`${field}:asc`) },
+    { label: appT("pages")("tasks.descending"), checked: direction === "desc", onClick: () => onSortChange(`${field}:desc`) },
   ];
 }
 
@@ -75,6 +79,8 @@ export default function TasksToolbar({
   onTagAdd: (tag: string) => void;
   onTagRemove: (tag: string) => void;
 }) {
+  const t = useTranslations("pages.tasks");
+  useAppLanguage();
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const [menuAt, setMenuAt] = React.useState<{ x: number; y: number } | null>(null);
   const closeMenu = React.useCallback(() => setMenuAt(null), []);
@@ -83,16 +89,16 @@ export default function TasksToolbar({
     <div className="shrink-0 space-y-2.5 px-3 pt-3 pb-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="text-ui-subhead font-semibold text-ink-light dark:text-ink-dark">Tasks</h2>
+          <h2 className="text-ui-subhead font-semibold text-ink-light dark:text-ink-dark">{t("title")}</h2>
           <CountBadge count={counts.all} />
         </div>
         {view === "all" && (
           <Button
             ref={menuButtonRef}
             variant="icon-small"
-            aria-label="Group and sort"
+            aria-label={t("groupAndSort")}
             aria-haspopup="menu"
-            title="Group and sort"
+            title={t("groupAndSort")}
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               setMenuAt(menuAt ? null : { x: Math.max(8, rect.right - 200), y: rect.bottom + 4 });
@@ -105,10 +111,11 @@ export default function TasksToolbar({
 
       <div
         role="tablist"
-        aria-label="Task lists"
+        aria-label={t("lists")}
         className={`grid grid-cols-5 ${SEGMENT_TRACK_CLASS}`}
       >
-        {TASK_VIEWS.map(({ id, label }) => {
+        {TASK_VIEWS.map(({ id }) => {
+          const label = t(`views.${id}`);
           const selected = view === id;
           return (
             <Button
@@ -134,15 +141,15 @@ export default function TasksToolbar({
         onTokenAdd={onTagAdd}
         onTokenRemove={onTagRemove}
         onTextChange={onSearchQueryChange}
-        placeholder="Search or #tag"
-        ariaLabel="Filter tasks"
+        placeholder={t("searchPlaceholder")}
+        ariaLabel={t("filter")}
       />
 
       {menuAt && (
         <TabContextMenu
           x={menuAt.x}
           y={menuAt.y}
-          label="Group and sort"
+          label={t("groupAndSort")}
           anchorRef={menuButtonRef}
           items={taskListMenuItems(groupBy, sort, onGroupByChange, onSortChange)}
           onClose={closeMenu}

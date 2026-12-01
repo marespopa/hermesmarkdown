@@ -12,6 +12,7 @@ import { REGEX_TASK_LINE, TaskItem, replaceTaskLine, simpleHash, type TaskLineRe
 import { contentStore } from "@/app/atoms/atoms";
 import { toggledStatus, type TaskStatus } from "@/app/utils/task-status";
 import { withTaskStatus } from "@/app/utils/task-line";
+import { appT } from "@/app/i18n/app-translator";
 
 // A task line as it was rewritten: where it is and its text before and
 // after, enough to put it back (restoreTaskLine) without waiting for a rescan.
@@ -32,7 +33,7 @@ export function useTaskWriteback() {
     async (path: string, task: TaskLineRef, next: (line: string) => string): Promise<TaskLineChange | null> => {
       const handle = fileMetadata[path]?.handle;
       if (!handle) {
-        toast.error("Couldn't locate the source file for this task.");
+        toast.error(appT("files")("tasks.sourceMissing"));
         return null;
       }
 
@@ -46,7 +47,7 @@ export function useTaskWriteback() {
 
       const patched = replaceTaskLine(currentContent, task, next);
       if (patched === null) {
-        toast.error("This task's line changed since it was last scanned — refresh and try again.");
+        toast.error(appT("files")("tasks.lineChanged"));
         return null;
       }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineFolder, HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { folderTemplateDisplayName, namePromptLabels } from "@/app/utils/templates/folder-template";
 import type { FolderTemplate } from "@/app/utils/templates/template-registry";
@@ -20,14 +21,15 @@ interface FolderTemplateListProps {
 // Delete (the whole folder). While one runs, that row's buttons are disabled
 // and the clicked one spins.
 export default function FolderTemplateList({ templates, onEdit, onDelete, pendingOf = () => undefined }: FolderTemplateListProps) {
+  const t = useTranslations("pages.templates");
   const now = new Date();
   return (
-    <section aria-label="Folder templates" className="rounded-xl border border-edge-subtle bg-surface">
+    <section aria-label={t("folderTemplates")} className="rounded-xl border border-edge-subtle bg-surface">
       <header className="border-b border-edge-subtle px-4 py-2.5">
         <h3 className="text-ui-subhead font-semibold text-fg">
-          Folder templates
+          {t("folderTemplates")}
           <span className="ml-2 font-normal text-fg-faint">
-            {templates.length === 1 ? "1 template" : `${templates.length} templates`}
+            {t("count", { count: templates.length })}
           </span>
         </h3>
       </header>
@@ -42,24 +44,24 @@ export default function FolderTemplateList({ templates, onEdit, onDelete, pendin
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-ui-subhead text-fg">{title}</span>
                 <span className="block truncate text-ui-caption text-fg-faint">
-                  {asks ? "Asks for the new folder's name" : template.folder}
+                  {asks ? t("asksName") : template.folder}
                 </span>
               </span>
               <ActionButton
                 onClick={() => onEdit(template)}
                 pending={busy === "edit"}
                 isDisabled={!!busy}
-                aria-label={`Edit ${title}`}
+                aria-label={t("editItem", { name: title })}
                 icon={<HiOutlinePencil size={14} aria-hidden />}
-                label="Edit"
+                label={t("edit")}
               />
               <ActionButton
                 onClick={() => onDelete(template)}
                 pending={busy === "delete"}
                 isDisabled={!!busy}
-                aria-label={`Delete folder template ${title}`}
+                aria-label={t("deleteFolderTemplate", { name: title })}
                 icon={<HiOutlineTrash size={14} aria-hidden />}
-                label="Delete"
+                label={t("delete")}
               />
             </li>
           );

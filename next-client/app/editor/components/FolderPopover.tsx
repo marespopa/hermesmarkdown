@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { HiChevronRight, HiOutlineArrowLeft, HiOutlineDatabase, HiOutlineDocumentAdd, HiOutlineDocumentText, HiOutlineFolder, HiOutlineLogout } from "react-icons/hi";
@@ -55,13 +56,11 @@ const ROW_SIZE = 33;
 type Creating = "note" | "folder" | null;
 
 // A folder's notes and subfolders, under the pane title's breadcrumb (as a
-// code editor's breadcrumbs or a path bar's folder menus): a click on a
-// subfolder steps into it and the ← row steps up, a click on a note opens it
-// in the pane. Typing searches everything below the folder (the whole vault
-// from its root), each match with its folder beside it; ↑/↓ move, Enter
-// opens (with no matches, a "Create “…”" row makes a note by that name in
-// the folder), → enters a folder, ← or Backspace (with nothing typed) goes up,
-// Escape or a click outside closes it. Past VIRTUALIZE_THRESHOLD rows the
+// path bar's folder menus): a click on a subfolder steps into it, ← steps up,
+// a note opens in the pane. Typing searches everything below the folder,
+// each match with its folder beside it; ↑/↓ move, Enter opens (no matches: a
+// "Create “…”" row makes that note), → enters a folder, ← or Backspace (with
+// nothing typed) goes up, Escape or a click outside closes it. Past VIRTUALIZE_THRESHOLD rows the
 // list is virtualized. The header's New File and New Folder buttons turn the
 // field into a name field for that folder: Enter creates (a note opens, a
 // new folder is stepped into), Escape backs out. The footer stays short (one
@@ -71,6 +70,7 @@ type Creating = "note" | "folder" | null;
 // Vault) and Close Vault.
 // Rendered into `document.body` in the shared menu look (menu-classes.ts).
 export default function FolderPopover({ folder, anchor, currentPath, rootName, onOpenNote, onNewNote, onNewFolder, onShowInFiles, onCloseVault, onClose, centered = false }: FolderPopoverProps) {
+  const t = useTranslations("shell");
   const { allFiles, folderPaths } = useVaultFileSearch({ selectedTags: NO_TAGS, panel: "files" });
   const vaultSwitcher = useVaultMenuItems();
   const [dir, setDir] = useState(folder);
@@ -149,12 +149,12 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Element;
       // The Vault submenu is portaled outside the panel but belongs to it.
-      if (panelRef.current?.contains(target) || target.closest?.('[role="menu"][aria-label="Vault"]')) return;
+      if (panelRef.current?.contains(target) || target.closest?.(`[role="menu"][aria-label="${t("folder.vault")}"]`)) return;
       onClose();
     };
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [onClose]);
+  }, [onClose, t]);
 
   // Focus goes to the filter, and back where it was on close.
   useEffect(() => {
@@ -238,14 +238,14 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
   const createButtons = fileCreateActions({
     newNote: onNewNote ? () => startCreate("note") : undefined,
     newFolder: onNewFolder ? () => startCreate("folder") : undefined,
-  });
+  }, t);
   // Each closes the popover before it acts.
   const vaultItems: TabContextMenuItem[] = dir ? [] : [
     ...vaultSwitcher.map((item) => ({ ...item, onClick: () => { onClose(); item.onClick(); } })),
-    ...(onCloseVault ? [{ label: "Close Vault", icon: <HiOutlineLogout size={15} aria-hidden="true" />, divider: true, onClick: () => { onClose(); onCloseVault(); } }] : []),
+    ...(onCloseVault ? [{ label: t("folder.closeVault"), icon: <HiOutlineLogout size={15} aria-hidden="true" />, divider: true, onClick: () => { onClose(); onCloseVault(); } }] : []),
   ];
   const hasFooter = !!onShowInFiles || vaultItems.length > 0;
-  const fieldLabel = creating === "note" ? "New file name" : creating === "folder" ? "New folder name" : null;
+  const fieldLabel = creating === "note" ? t("folder.newFileName") : creating === "folder" ? t("folder.newFolderName") : null;
 
   const renderRow = (row: FolderRow, index: number) => (
     <Button
@@ -273,7 +273,7 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
     <div
       ref={panelRef}
       role="dialog"
-      aria-label={`Folder ${name}`}
+      aria-label={t("folder.label", { name })}
       style={{ left: pos.x, top: pos.y }}
       className={`${MENU_PANEL_CLASS} w-[min(20rem,calc(100vw-16px))] ${centered ? "origin-top" : "origin-top-left"} transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none ${pos.ready ? "opacity-100 scale-100" : "opacity-0 scale-95"}`}
     >
@@ -282,15 +282,15 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
           variant="icon-small"
           onClick={up}
           isDisabled={!dir}
-          aria-label={dir ? `Up to ${folderName(parentOf(dir), rootName)}` : "At the vault's top"}
-          title={dir ? `Up to ${folderName(parentOf(dir), rootName)}` : undefined}
+          aria-label={dir ? t("folder.upTo", { name: folderName(parentOf(dir), rootName) }) : t("folder.atTop")}
+          title={dir ? t("folder.upTo", { name: folderName(parentOf(dir), rootName) }) : undefined}
         >
           <HiOutlineArrowLeft size={14} aria-hidden="true" />
         </Button>
         <span className="min-w-0 flex-1 truncate text-ui-footnote font-medium text-fg-muted" title={dir || rootName}>{name}</span>
         {createButtons.map((action) => (
           // Portaled: the panel is a fixed layer of its own.
-          <Tooltip key={action.id} label={`${action.label} in ${name}`} position="bottom-end" portal>
+          <Tooltip key={action.id} label={t("folder.actionIn", { action: action.label, name })} position="bottom-end" portal>
             <Button
               variant="icon-small"
               onClick={action.onSelect}
@@ -316,8 +316,8 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
         onKeyDown={onKeyDown}
         // Leaving the name field (a click on a row, say) backs out of it.
         onBlur={() => { if (creating) setCreating(null); }}
-        placeholder={fieldLabel ? `${fieldLabel} in ${name}` : "Filter"}
-        aria-label={fieldLabel ?? "Filter this folder"}
+        placeholder={fieldLabel ? t("folder.fieldIn", { field: fieldLabel, name }) : t("folder.filter")}
+        aria-label={fieldLabel ?? t("folder.filterLabel")}
         aria-controls={creating ? undefined : "folder-popover-list"}
         aria-activedescendant={creating ? undefined : rows.length ? `folder-popover-row-${activeIndex}` : offerCreate ? "folder-popover-create" : undefined}
         spellCheck={false}
@@ -350,22 +350,22 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
             aria-selected
             tabIndex={-1}
             onClick={createFromQuery}
-            title={`New File “${typed}” in ${name}`}
+            title={t("folder.newFileNamed", { name: typed, folder: name })}
             className={ACTIVE_ROW}
           >
             <span className={MENU_ICON_CLASS}><HiOutlineDocumentAdd size={15} aria-hidden="true" /></span>
-            <span className="flex-1 truncate">Create “{typed}”</span>
+            <span className="flex-1 truncate">{t("folder.create", { name: typed })}</span>
             <span className="max-w-[45%] shrink-0 truncate text-ui-caption text-fg-faint">{name}</span>
           </Button>
         ) : !rows.length && (
-          <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">{typed ? "No matches" : "Empty folder"}</p>
+          <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">{typed ? t("folder.noMatches") : t("folder.empty")}</p>
         )}
       </div>
       {hasFooter && <div role="separator" className={MENU_SEPARATOR_CLASS} />}
       {onShowInFiles && (
         <Button variant="menu-row" onClick={() => { onClose(); onShowInFiles(dir); }}>
           <span className={MENU_ICON_CLASS}><TbLayoutSidebarLeftExpand size={15} aria-hidden="true" /></span>
-          <span className="flex-1 truncate">Show in Files</span>
+          <span className="flex-1 truncate">{t("folder.showInFiles")}</span>
         </Button>
       )}
       {vaultItems.length > 0 && (
@@ -381,7 +381,7 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
           className={vaultMenu ? ACTIVE_ROW : ""}
         >
           <span className={MENU_ICON_CLASS}><HiOutlineDatabase size={15} aria-hidden="true" /></span>
-          <span className="flex-1 truncate">Vault</span>
+          <span className="flex-1 truncate">{t("folder.vault")}</span>
           <HiChevronRight size={13} aria-hidden="true" className="shrink-0 text-fg-faint" />
         </Button>
       )}
@@ -390,7 +390,7 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
           x={vaultMenu.x}
           y={vaultMenu.y}
           items={vaultItems}
-          label="Vault"
+          label={t("folder.vault")}
           anchorRef={vaultRowRef}
           onClose={() => setVaultMenu(null)}
         />

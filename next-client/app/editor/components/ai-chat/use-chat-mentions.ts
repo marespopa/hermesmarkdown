@@ -3,6 +3,7 @@ import { useAtomValue } from "jotai";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { atom_vaultHandle } from "@/app/atoms/vault-atoms";
 import { showErrorToast } from "@/app/components/Toastr";
+import { appT } from "@/app/i18n/app-translator";
 import { buildIndex, readVaultFile, type MentionOption, type VaultRef } from "./chat-helpers";
 
 interface UseChatMentionsOptions {
@@ -96,7 +97,7 @@ export function useChatMentions({ input, setInput, inputRef, setVaultRefs, curre
         await readVaultFile(option.file.path, vaultHandle);
       setVaultRefs((prev) => [...prev.filter((r) => r.label !== label), { label, content }]);
     } catch {
-      showErrorToast(`Could not load ${label}`);
+      showErrorToast(appT("ai")("mention.loadFailed", { label }));
     }
   }, [mention, input, setInput, inputRef, setVaultRefs, vaultHandle, fileMetadata]);
 

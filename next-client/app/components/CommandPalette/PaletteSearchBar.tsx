@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import { BareInput } from "@/app/components/Input";
@@ -32,6 +33,7 @@ export default function PaletteSearchBar({
   onClear,
   children,
 }: PaletteSearchBarProps) {
+  const t = useTranslations("palette");
   return (
     <div className={PALETTE_FIELD_CLASS}>
       <HiOutlineSearch size={18} aria-hidden="true" className="shrink-0 text-fg-muted" />
@@ -46,13 +48,13 @@ export default function PaletteSearchBar({
         autoCorrect="off"
         spellCheck={false}
         role="combobox"
-        aria-label="Search files and command palette modes"
+        aria-label={t("searchLabel")}
         aria-expanded={isOpen}
         aria-controls="command-palette-results"
         aria-activedescendant={activeDescendant}
       />
       {hasQuery && (
-        <Button variant="icon" onClick={onClear} aria-label="Clear search" className="!h-7 !w-7 shrink-0">
+        <Button variant="icon" onClick={onClear} aria-label={t("clearSearch")} className="!h-7 !w-7 shrink-0">
           <HiOutlineX size={14} />
         </Button>
       )}

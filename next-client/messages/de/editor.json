@@ -1,0 +1,888 @@
+{
+  "save": {
+    "idle": "Gespeichert",
+    "dirty": "Ungespeicherte Änderungen",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "error": "Fehler beim Speichern",
+    "couldNotSave": "Konnte nicht speichern",
+    "save": "Speichern",
+    "clickToRetry": "{label} – klicke für einen neuen Versuch",
+    "title": "{action} ({shortcut})",
+    "retry": "Erneut speichern",
+    "labelAction": "{label}. {action}"
+  },
+  "title": {
+    "noFile": "Keine Datei geöffnet",
+    "openVault": "Vault öffnen",
+    "noVaultLabel": "Kein Vault. Vault öffnen",
+    "noVault": "Kein Vault",
+    "folder": "Ordner",
+    "folders": "Ordner {path}",
+    "folderNamed": "Ordner {name}",
+    "fileName": "Dateiname",
+    "fileActions": "Dateiaktionen",
+    "fileActionsOf": "{name}. Dateiaktionen"
+  },
+  "wiki": {
+    "title": "WikiLink bearbeiten",
+    "targetType": "Art des WikiLink-Ziels",
+    "existing": "Vorhandene Datei",
+    "new": "Neue Datei",
+    "fromTemplate": "Aus Vorlage",
+    "searchExisting": "Vorhandene Dateien durchsuchen",
+    "searchPlaceholder": "Dateien suchen…",
+    "noMatch": "Keine passende Datei",
+    "newName": "Name der neuen Datei",
+    "namePlaceholder": "z. B. Besprechung 2026-10-05",
+    "template": "Vorlage",
+    "suggested": "Vorschlag",
+    "creating": "Wird erstellt…",
+    "createFromTemplate": "Aus Vorlage erstellen und verlinken",
+    "newFilename": "Dateiname der neuen Datei",
+    "filename": "Dateiname",
+    "createAndLink": "Erstellen und verlinken",
+    "link": "Datei verlinken",
+    "folderHint": "Die Notiz kommt in den Ordner aus ihrem Namen, sonst in den gewählten Ordner. Existiert sie dort schon, wird sie so verlinkt, wie sie ist.",
+    "cancel": "Abbrechen"
+  },
+  "taskStatus": {
+    "todo": "Zu erledigen",
+    "prog": "In Arbeit",
+    "hold": "Pausiert",
+    "done": "Erledigt",
+    "cancelled": "Abgebrochen"
+  },
+  "priority": {
+    "none": "Keine Priorität",
+    "high": "Hoch",
+    "med": "Mittel",
+    "low": "Niedrig"
+  },
+  "task": {
+    "title": "Neue Aufgabe",
+    "taskTitle": "Titel",
+    "titlePlaceholder": "Titel der Aufgabe…",
+    "status": "Status",
+    "priority": "Priorität",
+    "due": "Fällig am (optional)",
+    "duePresets": "Vorgaben für das Fälligkeitsdatum",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "tags": "Tags",
+    "tagsPlaceholder": "z. B. arbeit dringend",
+    "preview": "Vorschau",
+    "clear": "Leeren",
+    "cancel": "Abbrechen",
+    "insert": "Einfügen"
+  },
+  "conflict": {
+    "reloadFailed": "Datei konnte nicht neu geladen werden",
+    "accessFailed": "Kein Zugriff auf die Datei",
+    "resolveAll": "Löse vor dem Speichern jeden Konflikt",
+    "merged": "Zusammengeführte Änderungen gespeichert",
+    "title": "Datei auf der Festplatte geändert",
+    "intro": "Deine Änderungen und die eingehenden Änderungen weichen voneinander ab. Wähle eine Fassung oder führe beide im Zusammenführen-Editor zusammen.",
+    "acceptIncoming": "Eingehende übernehmen",
+    "acceptIncomingHint": "Aktuelle Änderungen verwerfen und die Datei von der Festplatte neu laden.",
+    "keepCurrent": "Aktuelle behalten",
+    "keepCurrentHint": "Änderungen behalten und beim nächsten Speichern die Fassung auf der Festplatte überschreiben.",
+    "merge": "Im Zusammenführen-Editor lösen",
+    "mergeHint": "Aktuelle, eingehende und zusammengeführte Fassung nebeneinander prüfen.",
+    "current": "Aktuelle Änderung",
+    "incoming": "Eingehende Änderung",
+    "base": "Gemeinsame Grundlage",
+    "allResolved": "Alle Konflikte gelöst",
+    "unresolved": "{count, plural, one {# ungelöster Konflikt} other {# ungelöste Konflikte}}",
+    "acceptAllCurrent": "Alle aktuellen übernehmen",
+    "acceptAllIncoming": "Alle eingehenden übernehmen",
+    "result": "Ergebnis",
+    "complete": "Zusammenführen abschließen",
+    "back": "Zurück"
+  },
+  "pdf": {
+    "title": "Als PDF exportieren",
+    "paper": "Papier",
+    "margins": "Ränder",
+    "marginNarrow": "Schmal",
+    "marginNormal": "Normal",
+    "marginWide": "Breit",
+    "header": "Kopfzeile",
+    "headerPlaceholder": "z. B. '{title}' | '{date}'",
+    "footer": "Fußzeile",
+    "footerPlaceholder": "z. B. '{page}' / '{pages}'",
+    "tokensHint": "Verwende '{title}', '{date}', '{page}' und '{pages}'. Ein <code>|</code> teilt in links | rechts oder links | Mitte | rechts.",
+    "breakAtRules": "Neue Seite bei jeder Trennlinie",
+    "breakHint": "Jedes <code>---</code> beginnt eine neue Seite. <code>{marker}</code> tut es immer.",
+    "preview": "Vorschau",
+    "previewOf": "Vorschau von {title}",
+    "overflowHint": "Lange Abschnitte laufen beim Drucken auf weitere Seiten; dezente Linien zeigen ungefähr, wo.",
+    "cancel": "Abbrechen",
+    "save": "Als PDF speichern…"
+  },
+  "block": {
+    "turnInto": "Umwandeln in",
+    "options": {
+      "text": "Text",
+      "h1": "Überschrift 1",
+      "h2": "Überschrift 2",
+      "h3": "Überschrift 3",
+      "bullet": "Aufzählung",
+      "numbered": "Nummerierte Liste",
+      "todo": "Aufgabenliste",
+      "quote": "Zitat"
+    },
+    "short": {
+      "text": "Text",
+      "bullet": "Liste",
+      "numbered": "Nummeriert",
+      "todo": "Aufgabe",
+      "quote": "Zitat"
+    }
+  },
+  "search": {
+    "placeholder": "Suchen oder #Tag…",
+    "label": "Dateien durchsuchen",
+    "clear": "Suche löschen",
+    "removeTag": "{tag} entfernen",
+    "workflow": "Workflow",
+    "clearFilters": "Filter zurücksetzen"
+  },
+  "pane": {
+    "vault": "Vault",
+    "untitled": "Unbenannt",
+    "placeholder": "Tippe / für Befehle…",
+    "closeVaultBody": "Du kannst ihn später wieder öffnen – das trennt nur den aktuellen Vault.",
+    "closeVaultTitle": "Diesen Vault schließen?",
+    "closeVault": "Vault schließen",
+    "cancel": "Abbrechen",
+    "openVault": "Vault öffnen",
+    "save": "Speichern",
+    "fileActions": "Dateiaktionen",
+    "opening": "{title} wird geöffnet …"
+  },
+  "date": {
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "close": "Kalender schließen",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "nextWeek": "+1 Woche",
+    "nextMonthShort": "+1 Monat",
+    "keepsTime": "Behält die Uhrzeit {time}"
+  },
+  "external": {
+    "label": "Außerhalb des Editors gemachte Änderungen",
+    "title": "Außerhalb des Editors geändert",
+    "count": "{count, plural, one {# Änderung} other {# Änderungen}}",
+    "hide": "Änderungen ausblenden",
+    "undoAll": "Alle rückgängig",
+    "keepAll": "Alle behalten",
+    "under": "Unter {heading}",
+    "top": "Anfang der Notiz",
+    "removed": "Entfernt",
+    "added": "Hinzugefügt",
+    "keep": "Behalten",
+    "undo": "Rückgängig"
+  },
+  "link": {
+    "title": "Link hinzufügen",
+    "text": "Text",
+    "textPlaceholder": "Linktext",
+    "url": "URL",
+    "cancel": "Abbrechen",
+    "insert": "Einfügen"
+  },
+  "vim": {
+    "normal": "Normal",
+    "insert": "Einfügen",
+    "visual": "Visuell",
+    "visualLine": "Visuelle Zeile",
+    "visualBlock": "Visueller Block",
+    "replace": "Ersetzen"
+  },
+  "pills": {
+    "calendar": "Kalender ein-/ausblenden (Strg/Cmd+Umschalt+Enter)",
+    "language": "Sprache…",
+    "viewImage": "Bild ansehen (Strg/Cmd+Umschalt+Enter)"
+  },
+  "outline": {
+    "label": "Gliederung",
+    "close": "Gliederung schließen"
+  },
+  "fold": {
+    "expandSection": "Abschnitt aufklappen",
+    "collapseSection": "Abschnitt zuklappen",
+    "expandCallout": "Hinweis aufklappen",
+    "collapseCallout": "Hinweis zuklappen"
+  },
+  "source": {
+    "mermaidTitle": "Mermaid-Diagramm bearbeiten",
+    "latexTitle": "LaTeX-Formel bearbeiten",
+    "mermaidSource": "Mermaid-Quelltext",
+    "latexSource": "LaTeX-Quelltext",
+    "preview": "Vorschau",
+    "rendering": "Wird gerendert…",
+    "openViewer": "Ansicht öffnen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saveTitle": "Speichern (Strg/Cmd+Enter)"
+  },
+  "viewer": {
+    "rendering": "Wird gerendert…",
+    "zoomOut": "Verkleinern",
+    "zoomIn": "Vergrößern",
+    "actualSize": "Originalgröße",
+    "actualSizeTitle": "Originalgröße (1)",
+    "fitLabel": "Ganzes Diagramm einpassen",
+    "fit": "Diagramm einpassen",
+    "fullScreen": "Vollbild",
+    "fullScreenTitle": "Vollbild (F)",
+    "exitFullScreen": "Vollbild beenden",
+    "exitFullScreenTitle": "Vollbild beenden (Esc)",
+    "download": "Diagramm herunterladen",
+    "downloadTitle": "SVG herunterladen"
+  },
+  "linkPill": {
+    "edit": "Link bearbeiten",
+    "openLink": "Link öffnen (Strg/Cmd+Umschalt+Enter)",
+    "openFile": "Datei öffnen (Strg/Cmd+Umschalt+Enter)",
+    "title": "Link bearbeiten",
+    "cancel": "Abbrechen",
+    "save": "Speichern"
+  },
+  "pdfViewer": {
+    "password": "Dieses PDF ist passwortgeschützt und kann nicht angezeigt werden.",
+    "failed": "Dieses PDF kann nicht angezeigt werden.",
+    "opening": "{path} wird geöffnet…",
+    "fit": "An Breite anpassen",
+    "pageOf": "{page} / {total}"
+  },
+  "selection": {
+    "label": "Auswahl formatieren",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "link": "Link",
+    "withShortcut": "{name} ({shortcut})",
+    "askAi": "KI fragen",
+    "rewrite": "Umschreiben"
+  },
+  "private": {
+    "label": "Private Datei",
+    "show": "Datei zeigen",
+    "showAll": "Alle privaten Dateien in dieser Sitzung zeigen"
+  },
+  "check": {
+    "noNote": "Öffne zuerst eine Notiz.",
+    "checking": "Wird geprüft…",
+    "none": "Keine Probleme gefunden.",
+    "found": "{count, plural, one {# Problem gefunden.} other {# Probleme gefunden.}}",
+    "title": "Dokument prüfen",
+    "problems": "Probleme",
+    "goToLine": "Zu Zeile {line}",
+    "fixAll": "Alle {count} beheben"
+  },
+  "templateStrip": {
+    "label": "Vorlage",
+    "editing": "Vorlage wird bearbeitet: <b>{name}</b>",
+    "page": "Vorlagen-Seite",
+    "addField": "+ Feld hinzufügen",
+    "warnings": "Hinweise zur Vorlage"
+  },
+  "emptyNote": {
+    "label": "Mit einer Vorlage beginnen",
+    "openVault": "Vault öffnen",
+    "newTemplate": "Neue Vorlage",
+    "board": "Board",
+    "more": "Mehr…"
+  },
+  "image": {
+    "needVault": "Öffne einen Vault-Ordner, um lokale Bilder zu sehen",
+    "loadFailed": "Bild konnte nicht geladen werden",
+    "loading": "Wird geladen…",
+    "defaultName": "Bild",
+    "cannotShow": "Dieses Bild kann nicht angezeigt werden.",
+    "opening": "{path} wird geöffnet…"
+  },
+  "tokens": {
+    "title": "Tokenkosten",
+    "untitled": "Unbenannt",
+    "counting": "wird gezählt…",
+    "count": "{count, plural, one {# Token} other {# Tokens}}",
+    "error": "Der Tokenizer konnte nicht geladen werden: {error}",
+    "table": {
+      "model": "Modell",
+      "input": "Eingabe",
+      "reply": "Antwort",
+      "total": "Gesamt",
+      "cost": "Kosten",
+      "estimated": "Geschätzt: Dieses Modell nutzt einen eigenen Tokenizer",
+      "perMillion": "{prices} pro 1 Mio.",
+      "noteInput": "Eingabepreise pro Million Tokens, Stand {date}, Standardtarif, ohne Batch- oder Cache-Rabatte. Gezählt wird mit dem o200k-Tokenizer: exakt für OpenAI-Modelle, für die anderen geschätzt (≈). Prüfe vor dem Budgetieren die Preisseite des Anbieters.",
+      "noteBoth": "Eingabe-/Ausgabepreise pro Million Tokens, Stand {date}, Standardtarif, ohne Batch- oder Cache-Rabatte. Gezählt wird mit dem o200k-Tokenizer: exakt für OpenAI-Modelle, für die anderen geschätzt (≈). Prüfe vor dem Budgetieren die Preisseite des Anbieters."
+    }
+  },
+  "mermaid": {
+    "renderFailed": "Diagramm konnte nicht gerendert werden",
+    "title": "Mermaid-Diagramm"
+  },
+  "draft": {
+    "overwrite": "Entwurf mit <br></br><b>„{name}“</b> überschreiben?",
+    "confirm": "Überschreiben",
+    "cancel": "Abbrechen"
+  },
+  "callout": {
+    "type": "Hinweistyp"
+  },
+  "pdfPage": {
+    "page": "Seite {number}"
+  },
+  "markdown": {
+    "label": "Markdown-Editor",
+    "insertWikiLink": "WikiLink einfügen",
+    "wordCount": "{count, plural, one {# Wort} other {# Wörter}}"
+  },
+  "commands": {
+    "nextTab": "Nächsten Tab aktivieren",
+    "previousTab": "Vorherigen Tab aktivieren",
+    "addLibraryFolder": "Ordner zur Bibliothek hinzufügen",
+    "importFolderDescription": "Einen Ordner mit Dateien zu diesem Vault hinzufügen, ohne zu überschreiben",
+    "needApiKey": "Füge in Einstellungen → KI-Funktionen einen API-Schlüssel hinzu",
+    "importFilesDescription": "Dateien oder ein ZIP zu diesem Vault hinzufügen, ohne zu überschreiben",
+    "askAi": "KI fragen",
+    "browserVaults": "Browser-Vaults…",
+    "cancel": "Abbrechen",
+    "renameVaultDescription": "Den Namen dieses Browser-Vaults ändern; seine Dateien bleiben, wie sie sind",
+    "checkDocument": "Dokument prüfen",
+    "chooseDestination": "Zielordner wählen:",
+    "newChatDescription": "Die KI-Unterhaltung leeren und neu beginnen",
+    "closeAllTabs": "Alle Tabs schließen",
+    "closeCurrentTab": "Aktuellen Tab schließen",
+    "closeOtherTabs": "Andere Tabs schließen",
+    "closeVault": "Vault schließen",
+    "closeVaultTitle": "Diesen Vault schließen?",
+    "convertBoard": "Board in Notiz umwandeln",
+    "copyContents": "Inhalt kopieren",
+    "exportFolderDescription": "Jede Datei des Vaults in einen Ordner auf der Festplatte kopieren",
+    "createVault": "Neuen Vault erstellen",
+    "browserVaultsDescription": "In diesem Browser gespeicherte Vaults erstellen, öffnen oder löschen",
+    "rewriteDescription": "Erstellt einen prüfbaren Vorschlag; die Notiz wird nicht sofort geändert",
+    "currentMode": "Aktueller Modus",
+    "cycleTask": "Aufgabenstatus weiterschalten",
+    "deleteFile": "Datei löschen",
+    "deleteVault": "Vault löschen",
+    "deleteBrowserVault": "Browser-Vault löschen",
+    "deleteBrowserVaultTitle": "Diesen Browser-Vault löschen?",
+    "exportZipDescription": "Jede Datei des Vaults als Sicherung herunterladen",
+    "duplicateFile": "Datei duplizieren",
+    "boardAsMarkdown": "Board als Markdown bearbeiten",
+    "exportMarkdown": "Als Markdown exportieren",
+    "exportZip": "Vault als ZIP exportieren",
+    "exportFolder": "Vault in Ordner exportieren…",
+    "findReplace": "In Datei suchen und ersetzen",
+    "focusEditor": "Editor fokussieren",
+    "formatCode": "Code formatieren",
+    "formatBold": "Format: Fett",
+    "formatCodeBlock": "Format: Codeblock",
+    "formatInlineCode": "Format: Inline-Code",
+    "formatItalic": "Format: Kursiv",
+    "formatLink": "Format: Link",
+    "formatStrikethrough": "Format: Durchgestrichen",
+    "goToLine": "Gehe zu Zeile…",
+    "hidePrivate": "Private Dateien wieder verbergen",
+    "importFiles": "Dateien in Vault importieren…",
+    "importFolder": "Ordner in Vault importieren…",
+    "indent": "Aktuellen Eintrag einrücken",
+    "insertTemplate": "Vorlage einfügen…",
+    "privacyHideDescription": "Private Dateien aus angehefteten Dateien, Schnellöffnen und Aufgaben weglassen",
+    "privacyMaskDescription": "Private Dateien mit Titel und Schloss auflisten; Vorschau und Aufgaben maskieren",
+    "markdownOnly": "Nur Markdown-Notizen",
+    "moveFileTitle": "Datei verschieben",
+    "moveFile": "Datei verschieben…",
+    "newChat": "Neuer KI-Chat",
+    "newFile": "Neue Datei",
+    "newFolder": "Neuer Ordner",
+    "newBoard": "Neues Board",
+    "newFromFolderTemplate": "Neu aus Ordnervorlage…",
+    "newTemplate": "Neue Vorlage…",
+    "noOtherTab": "Kein anderer offener Tab",
+    "nothingToTidy": "Nichts aufzuräumen",
+    "openFromDisk": "Datei von der Festplatte öffnen…",
+    "openTasks": "Aufgaben öffnen",
+    "openTemplates": "Vorlagen öffnen",
+    "openVault": "Vault öffnen",
+    "openFileFirst": "Öffne zuerst eine Datei",
+    "focusFileFirst": "Öffne und fokussiere zuerst eine Datei",
+    "openAsBoard": "Als Board öffnen",
+    "showPrivateDescription": "Private Dateien bis zum Neuladen ohne Schleier öffnen",
+    "askAiDescription": "Das KI-Fenster öffnen",
+    "outdent": "Aktuellen Eintrag ausrücken",
+    "deleteBrowserVaultDescription": "Diesen Vault dauerhaft aus dem Browser-Speicher entfernen",
+    "pinFile": "Datei anheften",
+    "privacyHide": "Privatsphäre-Modus: In Listen ausblenden",
+    "privacyMask": "Privatsphäre-Modus: In Listen maskieren",
+    "redo": "Wiederholen",
+    "refreshVault": "Vault neu einlesen",
+    "renameFile": "Datei umbenennen",
+    "renameVaultTitle": "Vault umbenennen",
+    "renameVault": "Vault umbenennen…",
+    "summarizeDescription": "Die KI-Unterhaltung durch eine Zusammenfassung ersetzen",
+    "rewrite": "Ausgewählten Text mit KI umschreiben",
+    "saveAsTemplate": "Als Vorlage speichern…",
+    "save": "Speichern",
+    "selectFirst": "Wähle zuerst Text im Editor aus",
+    "showFiles": "Dateien zeigen",
+    "tokenCost": "Tokenkosten zeigen",
+    "showPrivate": "Alle privaten Dateien in dieser Sitzung zeigen",
+    "summarize": "KI-Chat zusammenfassen",
+    "taskCancel": "Aufgabe: Abbrechen",
+    "taskHold": "Aufgabe: Pausieren",
+    "taskTodo": "Aufgabe: Zurück auf Zu erledigen",
+    "taskStart": "Aufgabe: Beginnen",
+    "tasksClearFilters": "Aufgaben: Filter zurücksetzen",
+    "tasksGroupFile": "Aufgaben: Nach Datei gruppieren",
+    "tasksGroupStatus": "Aufgaben: Nach Status gruppieren",
+    "fileBusy": "Die Datei wird gerade geändert",
+    "tidyNote": "Notiz aufräumen",
+    "toggleCheckbox": "Kontrollkästchen umschalten",
+    "undo": "Rückgängig",
+    "unpinFile": "Datei lösen",
+    "vaultName": "Vault-Name",
+    "hidePrivateDescription": "Private Dateien im Editor wieder verschleiern",
+    "closeVaultBody": "Du kannst ihn später wieder öffnen – das trennt nur den aktuellen Vault.",
+    "hiddenFilesOn": "Versteckte Dateien einblenden",
+    "hiddenFilesOff": "Versteckte Dateien ausblenden",
+    "tasksShow": "Aufgaben: {view} zeigen",
+    "views": {
+      "board": "Board",
+      "now": "Jetzt",
+      "today": "Heute",
+      "upcoming": "Demnächst",
+      "all": "Alle"
+    },
+    "formatHeading": "Format: Überschrift {level}",
+    "insert": "Einfügen: {name}",
+    "removeLibraryFolder": "„{name}“ aus der Bibliothek entfernen",
+    "vaultRoot": "/ {name} (oberste Ebene)",
+    "deleteBrowserVaultBody": "Alle Dateien in „{name}“ werden aus diesem Browser entfernt. Exportiere den Vault zuerst, wenn du eine Kopie willst."
+  },
+  "hooks": {
+    "boardName": "Name des Boards:",
+    "untitled": "Unbenannt",
+    "newBoard": "Neues Board",
+    "boardFailed": "Das Board konnte nicht erstellt werden.",
+    "noEmbeds": "Die Datei hat keine Einbettungen",
+    "compileFailed": "Die Datei konnte nicht zusammengestellt werden",
+    "exportCompiled": "Als zusammengestelltes Markdown exportieren",
+    "convertBoardTitle": "Dieses Board in eine Notiz umwandeln?",
+    "convertBoard": "Board in Notiz umwandeln",
+    "convert": "Umwandeln",
+    "convertBoardBody": "Die Zeichnung wird entfernt. Der Text drumherum bleibt.",
+    "boardRenameFailed": "Das Board konnte nicht umbenannt werden und bleibt deshalb, wie es ist.",
+    "files": "Dateien",
+    "tableTitle": "In Tabelle umwandeln?",
+    "tableConfirm": "In Tabelle umwandeln",
+    "pasteText": "Als Text einfügen",
+    "pasteNeedsVault": "Öffne einen Vault-Ordner, bevor du Bilder einfügst",
+    "pasteImageFailed": "Das eingefügte Bild konnte nicht gespeichert werden",
+    "folderGone": "Dieser Ordner ist nicht mehr im Vault.",
+    "draftSaveFailed": "Die Datei konnte nicht im Vault gespeichert werden. Dein Text bleibt in diesem Entwurf.",
+    "hintMobile": "Tippe jederzeit auf die Menütaste, um die Befehlspalette zu öffnen.",
+    "draftKept": "Dein aktueller Entwurf wurde behalten.",
+    "htmlFailed": "Die Datei konnte nicht als HTML exportiert werden",
+    "exportHtml": "Als HTML exportieren",
+    "noFolders": "Dieser Browser kann keine Ordner auf der Festplatte öffnen.",
+    "fileEmpty": "Diese Datei ist leer.",
+    "cacheStillFull": "Cache geleert, aber der Speicher ist noch fast voll. Exportiere Dateien, die du brauchst.",
+    "cacheCleared": "Cache geleert",
+    "veiled": "Zeige die Datei zuerst: Sie ist als privat markiert",
+    "emptyFile": "Die Datei ist leer",
+    "pdfFailed": "Die Datei konnte nicht als PDF exportiert werden",
+    "exportPdf": "Als PDF exportieren",
+    "fieldQuestion": "Was soll gefragt werden? Zum Beispiel: Verantwortlich",
+    "fieldTitle": "Eine Frage stellen",
+    "blankQuestion": "Benenne die Lücke. Zum Beispiel: Aufgabe 1",
+    "blankTitle": "Lücke zum Ausfüllen",
+    "unsavedBody": "Du hast ungespeicherte Änderungen.",
+    "saveAndLeave": "Speichern und verlassen",
+    "discard": "Änderungen verwerfen",
+    "unsavedTitle": "Ungespeicherte Änderungen",
+    "insertTemplate": "Vorlage einfügen",
+    "insert": "Einfügen",
+    "copyContents": "Inhalt kopieren",
+    "copied": "In die Zwischenablage kopiert!",
+    "copyFailed": "Kopieren fehlgeschlagen",
+    "openAsBoard": "Als Board öffnen",
+    "editAsMarkdown": "Als Markdown bearbeiten",
+    "convertToNote": "In Notiz umwandeln",
+    "unpinFile": "Datei lösen",
+    "pinFile": "Datei anheften",
+    "rename": "Umbenennen",
+    "renameDots": "Umbenennen…",
+    "moveToTrash": "In den Papierkorb",
+    "stillOpening": "Deine Notizen werden noch geöffnet…",
+    "reload": "Neu laden",
+    "close": "Schließen",
+    "closeOthers": "Andere schließen",
+    "closeAll": "Alle schließen",
+    "saveAs": "„{name}“ speichern",
+    "downloaded": "{name} heruntergeladen",
+    "pasteTable": "Der eingefügte Inhalt sieht nach Tabellendaten aus ({count, plural, one {# Zeile} other {# Zeilen}}). In eine Markdown-Tabelle umwandeln?",
+    "savedAs": "Gespeichert als {name}",
+    "hintDesktop": "Drücke jederzeit {shortcut} (oder zweimal Umschalt), um die Befehlspalette zu öffnen.",
+    "accessDenied": "Der Zugriff auf „{name}“ wurde nicht erlaubt.",
+    "openFailed": "„{name}“ konnte nicht geöffnet werden.",
+    "focusTouch": "Fokus · tippe zum Verlassen auf den oberen Rand",
+    "focusKeys": "Fokus · {shortcut} oder oberer Rand zum Verlassen",
+    "exported": "{name} exportiert",
+    "inserting": "{name} wird eingefügt…"
+  },
+  "cm": {
+    "find": {
+      "find": "Suchen",
+      "replace": "Ersetzen",
+      "next": "Weiter",
+      "previous": "Zurück",
+      "all": "Alle",
+      "matchCase": "Groß/klein beachten",
+      "regexp": "Regex",
+      "byWord": "Ganzes Wort",
+      "replaceAll": "Alle ersetzen",
+      "close": "Schließen"
+    },
+    "stamp": {
+      "due": "Fällig {date}",
+      "started": "Begonnen {date}",
+      "done": "Erledigt {date}"
+    },
+    "uploading": "![{name} wird hochgeladen…]()",
+    "imageName": "Bild",
+    "tableHeader": "Spalte {n}",
+    "embedIn": "Einbetten · {folder}",
+    "embedFile": "Datei einbetten",
+    "format": {
+      "noFence": "Setze den Cursor in einen Codeblock, um ihn zu formatieren",
+      "emptyFence": "Der Codeblock ist leer",
+      "noFormatter": "Kein Formatierer für {language}",
+      "noLanguage": "Für diesen Code ist keine Sprache zum Formatieren angegeben",
+      "formatting": "Wird formatiert…",
+      "formattedNote": "Formatiert. {note}",
+      "alreadyNote": "Bereits formatiert. {note}",
+      "already": "Bereits formatiert"
+    },
+    "paste": {
+      "converted": "Als Markdown eingefügt",
+      "plain": "Als reinen Text einfügen"
+    },
+    "link": {
+      "wiki": "WikiLink {label}",
+      "link": "Link {label}",
+      "open": "{target} – Strg/Cmd+Klick zum Öffnen",
+      "chip": "{target} – klicken zum Bearbeiten"
+    },
+    "embed": {
+      "fileMissing": "Datei nicht gefunden",
+      "imageMissing": "Bild nicht gefunden",
+      "open": "Datei öffnen",
+      "loading": "Wird geladen…",
+      "self": "Eine Datei kann sich nicht selbst einbetten",
+      "private": "Private Notiz: Öffne sie zum Lesen",
+      "more": "… {count, plural, one {# weitere Zeile} other {# weitere Zeilen}}",
+      "noHeading": "Keine Überschrift „{heading}“ in dieser Datei",
+      "empty": "Leere Datei"
+    },
+    "proposal": {
+      "label": "Vorgeschlagene Änderung",
+      "accept": "Annehmen",
+      "reject": "Ablehnen",
+      "decide": "Diese Änderung: {action} ({keys})",
+      "text": "Vorgeschlagener Text: {text}"
+    },
+    "rendered": {
+      "diagramError": "Diagrammfehler: {error}",
+      "formulaError": "Formelfehler: {error}",
+      "empty": "(leer)",
+      "doubleClick": "Doppelklick zum Bearbeiten des Quelltexts",
+      "mermaid": "Mermaid-Diagramm",
+      "math": "Mathematische Formel",
+      "edit": "Bearbeiten",
+      "editMermaid": "Mermaid-Quelltext bearbeiten",
+      "editLatex": "LaTeX-Quelltext bearbeiten",
+      "view": "Ansehen",
+      "viewFull": "Diagramm in voller Größe ansehen",
+      "renderingDiagram": "Diagramm wird gerendert…",
+      "renderingFormula": "Formel wird gerendert…"
+    },
+    "tag": {
+      "tag": "Tag {text}",
+      "mention": "Erwähnung {text}",
+      "none": "Keine Tags",
+      "list": "Tags: {tags}"
+    },
+    "field": {
+      "blank": "Lücke zum Ausfüllen. Tab springt zwischen den Lücken.",
+      "template": "Vorlagenfeld: wird ausgefüllt, wenn die Vorlage verwendet wird. Klicke zum Bearbeiten."
+    },
+    "problems": {
+      "yaml": "Das Frontmatter ist in Zeile {line} kein gültiges YAML: {reason}.",
+      "syntaxError": "Syntaxfehler",
+      "openCode": "Der Codeblock in Zeile {line} wird nie geschlossen, deshalb liest sich der Rest der Datei als Code.",
+      "openMath": "Der Mathe-Block in Zeile {line} wird nie geschlossen."
+    },
+    "priority": {
+      "high": "Hoch",
+      "med": "Mittel",
+      "low": "Niedrig"
+    },
+    "table": {
+      "row": "Zeile",
+      "column": "Spalte",
+      "table": "Tabelle",
+      "rowAbove": "Zeile darüber einfügen",
+      "rowBelow": "Zeile darunter einfügen",
+      "rowUp": "Zeile nach oben",
+      "rowDown": "Zeile nach unten",
+      "deleteRow": "Zeile löschen",
+      "colLeft": "Spalte links einfügen",
+      "colRight": "Spalte rechts einfügen",
+      "colMoveLeft": "Spalte nach links",
+      "colMoveRight": "Spalte nach rechts",
+      "sum": "Spalte summieren",
+      "sortAsc": "Sortieren A → Z",
+      "sortDesc": "Sortieren Z → A",
+      "alignLeft": "Linksbündig",
+      "alignCenter": "Zentriert",
+      "alignRight": "Rechtsbündig",
+      "deleteColumn": "Spalte löschen",
+      "editMarkdown": "Als Markdown bearbeiten",
+      "copyCsv": "Als CSV kopieren",
+      "copyJson": "Als JSON kopieren",
+      "deleteTable": "Tabelle löschen",
+      "confirmDelete": "Zum Löschen erneut klicken",
+      "options": "Tabellenoptionen",
+      "columnOptions": "Optionen für Spalte {letter}",
+      "rowOptions": "Optionen für Zeile {number}"
+    },
+    "slash": {
+      "items": {
+        "text": {
+          "label": "Text",
+          "description": "Einfacher Absatz"
+        },
+        "h1": {
+          "label": "Überschrift 1",
+          "description": "Große Abschnittsüberschrift"
+        },
+        "h2": {
+          "label": "Überschrift 2",
+          "description": "Mittlere Abschnittsüberschrift"
+        },
+        "h3": {
+          "label": "Überschrift 3",
+          "description": "Kleine Abschnittsüberschrift"
+        },
+        "bullet": {
+          "label": "Aufzählung",
+          "description": "Eine einfache Aufzählung"
+        },
+        "numbered": {
+          "label": "Nummerierte Liste",
+          "description": "Eine Liste mit 1, 2, 3"
+        },
+        "todo": {
+          "label": "Aufgabenliste",
+          "description": "Aufgaben mit Kontrollkästchen verfolgen"
+        },
+        "quote": {
+          "label": "Zitat",
+          "description": "Text als Zitat absetzen"
+        },
+        "divider": {
+          "label": "Trennlinie",
+          "description": "Eine Linie zwischen Abschnitten"
+        },
+        "link": {
+          "label": "Link",
+          "description": "Einen Hyperlink einfügen"
+        },
+        "wikiLink": {
+          "label": "WikiLink",
+          "description": "Auf eine andere Datei verlinken"
+        },
+        "date": {
+          "label": "Datum",
+          "description": "Ein Datum im Kalender wählen"
+        },
+        "task": {
+          "label": "Aufgabe",
+          "description": "Eine Aufgabe mit Status, Fälligkeit und Tags anlegen"
+        },
+        "calculator": {
+          "label": "Rechner",
+          "description": "Tippe eine Rechnung mit = am Ende, um das Ergebnis zu sehen; Tab übernimmt es"
+        },
+        "table": {
+          "label": "Tabelle",
+          "description": "Eine Markdown-Tabelle einfügen"
+        },
+        "code": {
+          "label": "Code",
+          "description": "Einen Codeblock einfügen"
+        },
+        "board": {
+          "label": "Board",
+          "description": "Ein Zeichenboard anlegen und hier verlinken"
+        },
+        "embed": {
+          "label": "Datei einbetten",
+          "description": "Eine Datei, Tabelle, ein Bild oder eine Codedatei hier schreibgeschützt zeigen"
+        },
+        "mermaid": {
+          "label": "Mermaid",
+          "description": "Einen Mermaid-Diagrammblock einfügen"
+        },
+        "emoji": {
+          "label": "Emoji",
+          "description": "Ein Emoji aus den '{name}'-Kürzeln wählen"
+        },
+        "callout": {
+          "label": "Hinweis",
+          "description": "Block für Notiz, Info, Tipp, Warnung oder Gefahr"
+        },
+        "collapse": {
+          "label": "Ausklappbar",
+          "description": "Ausklappbarer Abschnitt für lange Inhalte"
+        },
+        "template": {
+          "label": "Vorlage",
+          "description": "Eine Vorlage aus deinem Vault einfügen"
+        },
+        "templateField": {
+          "label": "Vorlagenfeld",
+          "description": "Ein Feld wie '{{date}}' oder '{{prompt:Owner}}' zu dieser Vorlage hinzufügen"
+        },
+        "saveAsTemplate": {
+          "label": "Als Vorlage speichern",
+          "description": "Diese Datei als Vorlage speichern, aus der du andere Dateien beginnen kannst"
+        },
+        "askAi": {
+          "label": "KI fragen",
+          "description": "Das KI-Fenster mit der aktuellen Datei und Auswahl öffnen"
+        },
+        "frontmatter": {
+          "label": "Frontmatter",
+          "description": "Dokument-Metadaten einfügen oder zeigen"
+        },
+        "markPrivate": {
+          "label": "Privatsphäre: als privat markieren",
+          "description": "private: true zum Frontmatter hinzufügen"
+        },
+        "markPublic": {
+          "label": "Privatsphäre: als öffentlich markieren",
+          "description": "private: true und den private-Tag aus dem Frontmatter entfernen"
+        }
+      },
+      "sections": {
+        "blocks": "Grundblöcke",
+        "insert": "Einfügen",
+        "templates": "Vorlagen",
+        "note": "Datei",
+        "ai": "KI"
+      }
+    }
+  },
+  "fields": {
+    "tokens": {
+      "date": "Heutiges Datum",
+      "time": "Aktuelle Uhrzeit",
+      "title": "Dateititel",
+      "clipboard": "Zwischenablage",
+      "selection": "Ausgewählter Text",
+      "cursor": "Hier weiterschreiben",
+      "weekday": "Wochentag",
+      "weekdayShort": "Kurzer Wochentag",
+      "year": "Jahr",
+      "month": "Monatszahl",
+      "day": "Tag im Monat",
+      "monthName": "Monatsname",
+      "monthNameShort": "Kurzer Monatsname",
+      "week": "Kalenderwoche",
+      "quarter": "Quartal",
+      "slug": "Titel als Dateiname",
+      "weekSheet": "Name dieser Woche",
+      "monthSheet": "Name dieses Monats",
+      "quarterSheet": "Name dieses Quartals",
+      "yearSheet": "Name dieses Jahres"
+    },
+    "descriptions": {
+      "date": "heute, YYYY-MM-DD",
+      "time": "jetzt, HH:mm (24 h)",
+      "title": "der Titel der neuen Datei",
+      "clipboard": "der Text in der Zwischenablage",
+      "selection": "der beim Einfügen der Vorlage ausgewählte Text (leer bei neuen Dateien)",
+      "cursor": "wo der Cursor nach dem Öffnen steht (wird aus dem Text entfernt)",
+      "weekday": "der heutige Wochentag, z. B. Montag",
+      "weekdayShort": "der kurze heutige Wochentag, z. B. Mo",
+      "year": "dieses Jahr, YYYY",
+      "month": "die Zahl dieses Monats, MM",
+      "day": "der heutige Tag im Monat, DD",
+      "monthName": "der Name dieses Monats, z. B. Oktober",
+      "monthNameShort": "der kurze Name dieses Monats, z. B. Okt.",
+      "week": "die ISO-Kalenderwoche, 01-53",
+      "quarter": "dieses Quartal, Q1-Q4",
+      "slug": "der Titel in kebab-case, für Dateinamen und Links"
+    },
+    "ask": "Frage: {question}",
+    "fillIn": "Ausfüllen: {name}",
+    "offset": "{label} {sign}{count, plural, one {# {unit}} other {# {units}}}",
+    "units": {
+      "d": "Tag",
+      "w": "Woche",
+      "m": "Monat",
+      "y": "Jahr"
+    },
+    "unitsPlural": {
+      "d": "Tage",
+      "w": "Wochen",
+      "m": "Monate",
+      "y": "Jahre"
+    },
+    "date": "Datum",
+    "tomorrow": "Morgiges Datum",
+    "yesterday": "Gestriges Datum",
+    "withFormat": "{label} ({format})",
+    "sameAnswer": "gleiche Antwort",
+    "reuse": "Verwendet die Antwort auf „{question}“ erneut.",
+    "askNew": "Eine Frage stellen…",
+    "askDetail": "wird bei Verwendung gefragt",
+    "askInfo": "Fragt bei jeder Verwendung der Vorlage nach einem Wert, z. B. Verantwortlich.",
+    "blankNew": "Lücke zum Ausfüllen…",
+    "blankDetail": "Tab springt dorthin",
+    "blankInfo": "Bleibt in der neuen Datei als markierte Lücke; Tab springt zwischen den Lücken.",
+    "dateMathInfo": "Datumsrechnung: '{{date+1d}}', '{{date-1w}}', '{{date+1m}}'. Ein Format folgt nach :, z. B. '{{date:dddd D MMMM}}' oder '{{date-1w:GGGG-[W]ww}}' (Name der letzten Woche).",
+    "longDate": "Langes Datum",
+    "longDateInfo": "Heute ausgeschrieben. Formate: YYYY MM M DD D dddd ddd MMMM MMM ww GGGG Q HH mm, [Text] wörtlich.",
+    "weekName": "Name dieser Woche",
+    "weekNameInfo": "Die ISO-Woche, z. B. 2026-W42. Mit Datumsrechnung für eine andere Woche: '{{date-1w:GGGG-[W]ww}}'."
+  },
+  "lint": {
+    "typo": "'{{'{token}'}}' sieht aus wie '{{'{intended}'}}'; so geschrieben ist es eine Lücke zum Ausfüllen.",
+    "misused": "'{{'{token}'}}': Nur '{{date}}' kennt Rechnungen wie +1d, und nur '{{date}}' und '{{time}}' ein Format.",
+    "invalid": "{list} sind keine Felder und werden wörtlich übernommen.",
+    "emptyPrompt": "Ein Fragefeld ('{{prompt:}}') hat keine Frage.",
+    "cursors": "„Hier weiterschreiben“ ('{{cursor}}') kommt mehrmals vor; nur das erste zählt.",
+    "retired": "„{key}“ wird nicht mehr verwendet: Eine Vorlage gibt einer Datei nur ihren Text. Du kannst es löschen.",
+    "invalidOne": "{list} ist kein Feld und wird wörtlich übernommen."
+  },
+  "problems": {
+    "noNote": "[[{target}]] passt zu keiner Notiz.",
+    "didYouMean": "[[{target}]] passt zu keiner Notiz. Meintest du „{suggestion}“?",
+    "linkTo": "Mit {name} verlinken",
+    "unlink": "Link entfernen",
+    "imageMissing": "Das Bild „{path}“ wurde nicht gefunden.",
+    "removeImage": "Bild entfernen",
+    "linkMissing": "Der Link zu „{path}“ führt zu keiner Datei im Vault.",
+    "skippedHeading": "Diese H{level} folgt auf eine H{previous} und überspringt eine Ebene.",
+    "makeHeading": "In H{level} ändern"
+  }
+}

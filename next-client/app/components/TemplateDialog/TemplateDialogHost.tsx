@@ -16,6 +16,7 @@ import { atom_vaultHandle, resolveFileHandleAtPath } from "@/app/atoms/vault-ato
 import { groupTemplatePacks, type TemplateEntry } from "@/app/utils/templates/template-registry";
 import toast from "react-hot-toast";
 import { useStore } from "jotai";
+import { appT } from "@/app/i18n/app-translator";
 
 // Renders the open template request (useTemplateDialog): the template
 // picker, the prompts form or the template wizard. Mounted once, next to
@@ -57,7 +58,7 @@ export default function TemplateDialogHost() {
       await openFile(await resolveFileHandleAtPath(vaultHandle, entry.path), entry.path, true);
     } catch (err: any) {
       console.warn("Failed to open template:", err?.message || err);
-      toast.error(`Couldn't open template ${entry.name}`);
+      toast.error(appT("files")("templates.openFailed", { name: entry.name }));
     }
   };
   // Template texts for the picker's summaries and preview, read when it

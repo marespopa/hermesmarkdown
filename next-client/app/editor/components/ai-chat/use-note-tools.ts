@@ -1,5 +1,6 @@
 "use client";
 
+import { appT } from "@/app/i18n/app-translator";
 import { useCallback } from "react";
 import { useStore } from "jotai";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
@@ -46,7 +47,7 @@ export function useNoteTools() {
       const result = query ? await searchNoteContent(query, paths, limit) : null;
       const output = searchNotesOutput(query, meta, paths, result?.hits ?? null, limit);
       const found = output.match(/^(\d+) notes? match/)?.[1] ?? "0";
-      return { output, activity: toolActivity(toolName, input, `${found} found`) };
+      return { output, activity: toolActivity(toolName, input, appT("ai")("detail.found", { count: found })) };
     }
     if (toolName === "read_note") {
       const name = String(input.name ?? "");

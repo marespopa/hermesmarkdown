@@ -2,6 +2,7 @@
 
 import React, { useCallback, useDeferredValue, useMemo, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_vaultDescriptor } from "@/app/atoms/vault-atoms";
 import { HiOutlineSearch } from "react-icons/hi";
 import BareInput from "@/app/components/Input/BareInput";
@@ -31,6 +32,7 @@ interface SidebarFilesProps {
 // files whose vault path matches a regular expression (files-filter.ts), with
 // every folder around them open; Escape clears it, ↓ or Enter moves into the tree.
 export default function SidebarFiles({ treeController, activeFilePath, openHandle, allFiles, folderPaths }: SidebarFilesProps) {
+  const t = useTranslations("shell");
   const { isPinned, togglePin } = usePins();
   // A row only the startup snapshot lists so far has no handle: by path.
   const openSnapshotRow = useOpenSnapshotRow(openHandle);
@@ -80,11 +82,12 @@ export default function SidebarFiles({ treeController, activeFilePath, openHandl
 
   return (
     <SidebarSection
-      title="Files"
+      title={t("files.title")}
+      storageKey="Files"
       menu={fileCreateActions({
         newNote: () => createAtRoot("file"),
         newFolder: () => createAtRoot("folder"),
-      })}
+      }, t)}
     >
       <div className="relative mb-1">
         <HiOutlineSearch size={13} aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-fg-faint" />
@@ -102,10 +105,10 @@ export default function SidebarFiles({ treeController, activeFilePath, openHandl
               treeController.current?.focus();
             }
           }}
-          placeholder="Search"
-          aria-label="Search files"
+          placeholder={t("files.search")}
+          aria-label={t("files.searchLabel")}
           aria-invalid={filter && !filter.valid ? true : undefined}
-          title={filter && !filter.valid ? "Not a valid pattern: matching the text as typed" : "Search file paths (a regular expression works too)"}
+          title={filter && !filter.valid ? t("files.invalidPattern") : t("files.searchHint")}
           spellCheck={false}
           className={`${FIELD_SIDEBAR_CLASS} w-full pl-7`}
         />

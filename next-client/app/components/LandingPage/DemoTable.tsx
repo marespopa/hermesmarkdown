@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import DemoFrame, { DemoCaret } from "./DemoFrame";
 import { appliedSteps, useScriptLoop, type LoopState, type ScriptStep } from "./useScriptLoop";
 
@@ -7,27 +9,41 @@ import { appliedSteps, useScriptLoop, type LoopState, type ScriptStep } from "./
 // (editor.scss `.cm-table-preview`, `.cm-table-editor`): the pipe syntax never
 // shows, the cell being edited wears the clay ring, and the column letters and
 // row numbers mark where the caret is. Tab at the last cell adds a row. The
-// caret starts in the last cell.
-export const TABLE_SCRIPT: readonly ScriptStep[] = [
-  { pause: 700 },
-  { key: "Tab" },
-  { type: "Dark theme" },
-  { key: "Tab" },
-  { type: "In progress" },
-  { key: "Tab" },
-  { type: "Release notes" },
-  { key: "Tab" },
-  { type: "To do" },
-  { pause: 2600 },
-];
+// caret starts in the last cell. The cells are in the page's language
+// (landing.demo.table).
+export type TableText = {
+  task: string;
+  status: string;
+  firstTask: string;
+  firstStatus: string;
+  secondTask: string;
+  secondStatus: string;
+  thirdTask: string;
+  thirdStatus: string;
+};
+
+export function tableScript(text: TableText): readonly ScriptStep[] {
+  return [
+    { pause: 700 },
+    { key: "Tab" },
+    { type: text.secondTask },
+    { key: "Tab" },
+    { type: text.secondStatus },
+    { key: "Tab" },
+    { type: text.thirdTask },
+    { key: "Tab" },
+    { type: text.thirdStatus },
+    { pause: 2600 },
+  ];
+}
 
 const LETTERS = ["A", "B"];
 
-function play(state: LoopState) {
-  const rows = [["Task", "Status"], ["Export to PDF", "Done"]];
+function play(script: readonly ScriptStep[], text: TableText, state: LoopState) {
+  const rows = [[text.task, text.status], [text.firstTask, text.firstStatus]];
   let row = 1;
   let col = 1;
-  for (const step of appliedSteps(TABLE_SCRIPT, state)) {
+  for (const step of appliedSteps(script, state)) {
     if ("type" in step) rows[row][col] += step.type;
     else if ("key" in step && step.key === "Tab") {
       if (col === 0) col = 1;
@@ -42,8 +58,23 @@ function play(state: LoopState) {
 }
 
 export default function DemoTable() {
-  const { ref, state } = useScriptLoop(TABLE_SCRIPT);
-  const { rows, row, col } = play(state);
+  const t = useTranslations("landing.demo.table");
+  const text = useMemo<TableText>(
+    () => ({
+      task: t("task"),
+      status: t("status"),
+      firstTask: t("firstTask"),
+      firstStatus: t("firstStatus"),
+      secondTask: t("secondTask"),
+      secondStatus: t("secondStatus"),
+      thirdTask: t("thirdTask"),
+      thirdStatus: t("thirdStatus"),
+    }),
+    [t],
+  );
+  const script = useMemo(() => tableScript(text), [text]);
+  const { ref, state } = useScriptLoop(script);
+  const { rows, row, col } = play(script, text, state);
   const [header, ...body] = rows;
   // A cell: its ruler (a column letter above a header cell, a row number in
   // the margin beside a row's first cell) and, while edited, the ring and caret.
@@ -68,7 +99,7 @@ export default function DemoTable() {
     );
   };
   return (
-    <DemoFrame frameRef={ref} label="A table being edited: Tab moves between cells, adds a row at the end, and the columns stay aligned.">
+    <DemoFrame frameRef={ref} label={t("label")}>
       <div className="cm-table-preview cm-table-editor">
         <div className="relative pt-[1.2rem]">
           <table>

@@ -1,4 +1,5 @@
 import { useAtom } from "jotai";
+import { appT } from "@/app/i18n/app-translator";
 import { useEffect, useRef } from "react";
 import toast from "react-hot-toast";
 import { atom_pageOnly } from "@/app/atoms/ui-atoms";
@@ -32,8 +33,8 @@ export function usePageOnly(enabled: boolean) {
     if (pageOnly && !wasOn.current && enabled) {
       // No keyboard on a touch screen: the top edge is the way back.
       const touch = window.matchMedia?.("(hover: none)").matches;
-      const how = touch ? "tap the top edge to leave" : `${formatShortcut("Z", { alt: true })} or the top edge to leave`;
-      toast(`Focus · ${how}`, { id: "page-only", duration: 3000 });
+      const message = touch ? appT("editor")("hooks.focusTouch") : appT("editor")("hooks.focusKeys", { shortcut: formatShortcut("Z", { alt: true }) });
+      toast(message, { id: "page-only", duration: 3000 });
     }
     wasOn.current = pageOnly;
   }, [pageOnly, enabled]);

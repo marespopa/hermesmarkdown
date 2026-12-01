@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { appT } from "@/app/i18n/app-translator";
+import { useTranslations } from "next-intl";
 import Button from "@/app/components/Button";
 import TabContextMenu, { type TabContextMenuItem } from "@/app/editor/components/TabContextMenu";
-import { TASK_STATUS_LABEL, type TaskStatus } from "@/app/utils/task-status";
+import { type TaskStatus } from "@/app/utils/task-status";
 
 // The ring drawn for each status: empty (to do), half-filled (in progress),
 // pause bars (on hold), filled with a check (done), dashed (cancelled).
@@ -39,20 +41,13 @@ export function TaskStatusIcon({ status, size = 16 }: { status: TaskStatus; size
   );
 }
 
-// What a click does from each status (cycledStatus).
-const CLICK_VERB: Record<TaskStatus, string> = {
-  todo: "start",
-  prog: "complete",
-  hold: "resume",
-  done: "reopen",
-  cancelled: "reopen",
-};
+// What a click does from each status (cycledStatus) is `pages.tasks.clickVerb.<status>`.
 
 const MENU_ORDER: TaskStatus[] = ["todo", "prog", "hold", "done", "cancelled"];
 
 export function taskStatusMenuItems(current: TaskStatus, onSetStatus: (status: TaskStatus) => void): TabContextMenuItem[] {
   return MENU_ORDER.map((status) => ({
-    label: TASK_STATUS_LABEL[status],
+    label: appT("editor")(`taskStatus.${status}`),
     icon: <TaskStatusIcon status={status} size={14} />,
     checked: status === current,
     divider: status === "cancelled",
@@ -83,6 +78,8 @@ export default function TaskStatusButton({
   onMenuClose?: () => void;
   extraItems?: TabContextMenuItem[];
 }) {
+  const t = useTranslations("pages.tasks");
+  const tEditor = useTranslations("editor");
   const [ownMenu, setOwnMenu] = React.useState<{ x: number; y: number } | null>(null);
   const menu = menuAt ?? ownMenu;
   const closeMenu = React.useCallback(() => {
@@ -96,8 +93,8 @@ export default function TaskStatusButton({
         variant="unstyled"
         role="checkbox"
         aria-checked={status === "done" ? true : status === "prog" ? "mixed" : false}
-        aria-label={`${TASK_STATUS_LABEL[status]}. Click to ${CLICK_VERB[status]}, right-click for more`}
-        title={TASK_STATUS_LABEL[status]}
+        aria-label={t("statusButton", { status: tEditor(`taskStatus.${status}`), action: t(`clickVerb.${status}`) })}
+        title={tEditor(`taskStatus.${status}`)}
         onClick={onToggle}
         onContextMenu={(e) => {
           e.preventDefault();
@@ -111,7 +108,7 @@ export default function TaskStatusButton({
         <TabContextMenu
           x={menu.x}
           y={menu.y}
-          label="Task status"
+          label={t("statusMenu")}
           anchorRef={menuAt ? menuAnchorRef : undefined}
           items={[
             ...(extraItems ?? []),

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_content, atom_fileName } from "@/app/atoms/file-atoms";
-import { formatCount } from "@/app/components/CountBadge";
 import DialogModal from "@/app/components/DialogModal/DialogModal";
 import TokenCostTable from "@/app/tools/token-cost/TokenCostTable";
 import { useTokenizer } from "@/app/tools/tokenizer/use-tokenizer";
@@ -14,6 +14,7 @@ import { TOKEN_COST_EVENT } from "../utils/open-helper-dialogs";
 // Mounted only while the dialog is open, so the tokenizer worker (and its
 // vocabulary) loads on first use, never with the editor.
 function TokenCostBody() {
+  const t = useTranslations("editor.tokens");
   const content = useAtomValue(atom_content);
   const fileName = useAtomValue(atom_fileName);
   const { result, loading, error } = useTokenizer(content, "o200k_base", { countOnly: true });
@@ -22,18 +23,18 @@ function TokenCostBody() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-4">
       <div className="space-y-1 pr-10">
-        <h3 id="token-cost-title" className="text-lg font-semibold">Token cost</h3>
+        <h3 id="token-cost-title" className="text-lg font-semibold">{t("title")}</h3>
         <p className="text-ui-subhead text-fg-muted truncate">
-          {fileName || "Untitled"} ·{" "}
+          {`${fileName || t("untitled")} · `}
           <span className="tabular-nums" aria-live="polite">
-            {inputTokens === null ? "counting…" : formatCount(inputTokens, ["token", "tokens"])}
+            {inputTokens === null ? t("counting") : t("count", { count: inputTokens })}
           </span>
         </p>
       </div>
       {error ? (
-        <p className="text-ui-subhead text-accent">Couldn&apos;t load the tokenizer: {error}</p>
+        <p className="text-ui-subhead text-accent">{t("error", { error: String(error) })}</p>
       ) : (
-        <TokenCostTable inputTokens={inputTokens} />
+        <TokenCostTable inputTokens={inputTokens} inApp />
       )}
     </div>
   );

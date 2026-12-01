@@ -1,4 +1,5 @@
 import { EditorSelection, StateEffect, StateField, type EditorState, type Range } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate, WidgetType } from "@codemirror/view";
 import { syntaxTree } from "@codemirror/language";
 import { fieldLabel, humanizeBlank } from "@/app/utils/templates/template-fields";
@@ -63,8 +64,8 @@ class TemplateFieldWidget extends WidgetType {
     node.textContent = this.label;
     node.className = `cm-template-field cm-template-field-${this.kind}`;
     node.title = this.kind === "blank"
-      ? "Blank to fill in. Tab jumps between blanks."
-      : "Template field: filled in when the template is used. Click to edit.";
+      ? appT("editor")("cm.field.blank")
+      : appT("editor")("cm.field.template");
     return node;
   }
 

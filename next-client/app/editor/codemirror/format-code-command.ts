@@ -1,4 +1,5 @@
 import { Facet, type EditorState } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import type { EditorView, KeyBinding } from "@codemirror/view";
 import toast from "react-hot-toast";
 import { syntaxTree } from "@codemirror/language";
@@ -51,10 +52,10 @@ function targetFor(state: EditorState, isNote: boolean): Target | { reason: stri
     return { from: 0, to: state.doc.length, language, prefix: "", isFence: false };
   }
   const fence = fenceAt(state, state.selection.main.head);
-  if (!fence) return { reason: "Put the caret in a code block to format it" };
+  if (!fence) return { reason: appT("editor")("cm.format.noFence") };
   const info = fence.getChild("CodeInfo");
   const text = fence.getChild("CodeText");
-  if (!text) return { reason: "The code block is empty" };
+  if (!text) return { reason: appT("editor")("cm.format.emptyFence") };
   const language = info ? formatLanguageOf(state.sliceDoc(info.from, info.to), false) : "";
   const fenceLine = state.doc.lineAt(fence.from);
   const prefix = /^[\s>]*/.exec(fenceLine.text)![0];
@@ -83,7 +84,7 @@ export async function formatCodeInEditor(view: EditorView, isNote: boolean, load
   const target = targetFor(state, isNote);
   if ("reason" in target) return { status: "unsupported", reason: target.reason };
   if (!canFormat(target.language)) {
-    return { status: "unsupported", reason: target.language ? `No formatter for ${target.language}` : "This code has no language to format by" };
+    return { status: "unsupported", reason: target.language ? appT("editor")("cm.format.noFormatter", { language: target.language }) : appT("editor")("cm.format.noLanguage") };
   }
   const original = state.sliceDoc(target.from, target.to);
   let formatted: string | null;
@@ -96,7 +97,7 @@ export async function formatCodeInEditor(view: EditorView, isNote: boolean, load
     const message = err instanceof Error ? err.message.split("\n")[0] : String(err);
     return { status: "failed", reason: message };
   }
-  if (formatted === null) return { status: "unsupported", reason: `No formatter for ${target.language}` };
+  if (formatted === null) return { status: "unsupported", reason: appT("editor")("cm.format.noFormatter", { language: target.language }) };
   // Typing went on while Prettier ran: its result is for older text.
   if (view.state.doc !== state.doc) return { status: "unchanged", note };
   const next = addPrefix(target.isFence ? formatted.replace(/\n+$/, "") : formatted, target.prefix);
@@ -113,13 +114,13 @@ export async function formatCodeInEditor(view: EditorView, isNote: boolean, load
 // Prettier makes it slow (the first time), then the outcome.
 export async function runFormatCode(view: EditorView, isNote: boolean): Promise<FormatResult> {
   let loadingId: string | undefined;
-  const timer = setTimeout(() => { loadingId = toast.loading("Formatting…"); }, 250);
+  const timer = setTimeout(() => { loadingId = toast.loading(appT("editor")("cm.format.formatting")); }, 250);
   const result = await formatCodeInEditor(view, isNote);
   clearTimeout(timer);
   if (loadingId) toast.dismiss(loadingId);
   // A format you can see needs no announcement; only a note about it does.
-  if (result.status === "formatted") { if (result.note) toast.success(`Formatted. ${result.note}`, { duration: 4000 }); }
-  else if (result.status === "unchanged") toast(result.note ? `Already formatted. ${result.note}` : "Already formatted", { duration: result.note ? 4000 : 1500 });
+  if (result.status === "formatted") { if (result.note) toast.success(appT("editor")("cm.format.formattedNote", { note: result.note }), { duration: 4000 }); }
+  else if (result.status === "unchanged") toast(result.note ? appT("editor")("cm.format.alreadyNote", { note: result.note }) : appT("editor")("cm.format.already"), { duration: result.note ? 4000 : 1500 });
   else toast.error(result.reason);
   return result;
 }

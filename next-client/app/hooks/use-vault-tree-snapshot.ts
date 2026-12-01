@@ -7,6 +7,7 @@ import { atom_openingFilePath } from "@/app/atoms/ui-atoms";
 import { atom_vaultHandle, atom_vaultKey, resolveFileHandleAtPath } from "@/app/atoms/vault-atoms";
 import { showErrorToast } from "@/app/components/Toastr";
 import { loadVaultTreeSnapshot } from "@/app/services/vault-tree-snapshot";
+import { appT } from "@/app/i18n/app-translator";
 
 // On startup the sidebar's tree shows the vault as it was last seen
 // (services/vault-tree-snapshot.ts) until the walk has listed every file
@@ -48,10 +49,10 @@ export function useOpenSnapshotRow(openHandle: (handle: FileSystemFileHandle, pa
       store.set(atom_openingFilePath, (current) => (current === path ? null : current));
       const name = (path.split("/").pop() ?? path).replace(/\.md$/i, "");
       if ((err as { name?: string } | null)?.name === "NotFoundError") {
-        showErrorToast(`“${name}” isn't in this vault any more.`);
+        showErrorToast(appT("files")("open.noLongerInVault", { name }));
         store.set(atom_vaultTreeSnapshot, (prev) => (prev ? { ...prev, files: prev.files.filter((file) => file !== path) } : prev));
       } else {
-        showErrorToast(`Couldn't open “${name}”.`);
+        showErrorToast(appT("files")("open.couldNotOpen", { name: `“${name}”` }));
       }
     }
   }, [store, openHandle]);

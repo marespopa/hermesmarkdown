@@ -8,8 +8,15 @@ import { TOOLS, toolPath } from "@/app/tools/content/tools";
 import TextLink from "@/app/components/TextLink";
 import { ALTERNATIVES, alternativePath } from "@/app/alternatives/content";
 import { GUIDES, guideHeadline, guidePath } from "@/app/guides/content";
+import { useLocale, useTranslations } from "next-intl";
+import LanguageSwitcher from "@/app/components/LanguageSwitcher/LanguageSwitcher";
+import { hasGermanTwin, localizedPath, type Locale } from "@/app/i18n/config";
 
 export default function Footer() {
+  const t = useTranslations("common");
+  const locale = useLocale() as Locale;
+  // A page with a version in the reader's language links there; others stay English.
+  const href = (path: string) => (hasGermanTwin(path) ? localizedPath(path, locale) : path);
   return (
     <ClientOnly>
       <footer
@@ -20,32 +27,32 @@ export default function Footer() {
           <div className="flex flex-col md:flex-row justify-between w-full items-start gap-12 md:gap-8">
             <div className="flex flex-col gap-6 max-w-sm">
               <div className="space-y-2">
-                <span className="text-ui-title-2 font-bold tracking-tight">HermesMarkdown</span>
+                <span className="text-ui-title-2 font-bold tracking-tight">{t("brand")}</span>
                 <p className="text-ui-subhead text-neutral-400 leading-relaxed">
-                  A minimal Markdown editor in your browser.
+                  {t("footer.tagline")}
                 </p>
               </div>
               <div className="text-ui-footnote uppercase tracking-[0.2em] font-bold text-neutral-400">
-                Made with <span className="text-red-500">🧡</span> by{" "}
-                <TextLink
-                  href="https://www.marespopa.com/"
-                  variant="quiet"
-                  className="underline underline-offset-4"
-                >
-                  Mares Popa
-                </TextLink>
+                {t.rich("footer.madeWith", {
+                  heart: (chunks) => <span className="text-red-500">{chunks}</span>,
+                  author: (chunks) => (
+                    <TextLink href="https://www.marespopa.com/" variant="quiet" className="underline underline-offset-4">
+                      {chunks}
+                    </TextLink>
+                  ),
+                })}
               </div>
             </div>
             
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-12 gap-y-12 md:gap-x-16">
                <div className="flex flex-col gap-4">
-                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">Product</h3>
+                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">{t("footer.product")}</h3>
                   <ul className="flex flex-col gap-2 text-ui-subhead font-medium">
-                    <li><TextLink href="/editor" variant="quiet">Editor</TextLink></li>
-                    <li><TextLink href="/documentation" variant="quiet">Documentation</TextLink></li>
-                    <li><TextLink href="/markdown-editor" variant="quiet">What Is a Markdown Editor?</TextLink></li>
-                    <li><TextLink href="/what-is-hermes-md" variant="quiet">HermesMarkdown vs Hermes Agent</TextLink></li>
-                    <li><TextLink href="/tools" variant="quiet">Free Tools</TextLink></li>
+                    <li><TextLink href="/editor" variant="quiet">{t("footer.editor")}</TextLink></li>
+                    <li><TextLink href="/documentation" variant="quiet">{t("footer.documentation")}</TextLink></li>
+                    <li><TextLink href="/markdown-editor" variant="quiet">{t("footer.whatIsMarkdownEditor")}</TextLink></li>
+                    <li><TextLink href="/what-is-hermes-md" variant="quiet">{t("footer.hermesVsAgent")}</TextLink></li>
+                    <li><TextLink href="/tools" variant="quiet">{t("footer.freeTools")}</TextLink></li>
                     {TOOLS.map((tool) => (
                       <li key={tool.slug}><TextLink href={toolPath(tool)} variant="quiet">{tool.name}</TextLink></li>
                     ))}
@@ -54,26 +61,26 @@ export default function Footer() {
                         href="https://github.com/marespopa/hermesmarkdown/issues"
                         variant="quiet"
                       >
-                        Issues
+                        {t("footer.issues")}
                       </TextLink>
                     </li>
                   </ul>
                </div>
 
                <div className="flex flex-col gap-4">
-                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">Alternatives</h3>
+                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">{t("footer.alternatives")}</h3>
                   <ul className="flex flex-col gap-2 text-ui-subhead font-medium">
-                    <li><TextLink href="/alternatives" variant="quiet">All alternatives</TextLink></li>
+                    <li><TextLink href="/alternatives" variant="quiet">{t("footer.allAlternatives")}</TextLink></li>
                     {ALTERNATIVES.map((entry) => (
-                      <li key={entry.slug}><TextLink href={alternativePath(entry)} variant="quiet">vs {entry.competitor}</TextLink></li>
+                      <li key={entry.slug}><TextLink href={alternativePath(entry)} variant="quiet">{t("footer.versus", { name: entry.competitor })}</TextLink></li>
                     ))}
                   </ul>
                </div>
 
                <div className="flex flex-col gap-4">
-                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">Guides</h3>
+                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">{t("footer.guides")}</h3>
                   <ul className="flex flex-col gap-2 text-ui-subhead font-medium">
-                    <li><TextLink href="/guides" variant="quiet">All guides</TextLink></li>
+                    <li><TextLink href="/guides" variant="quiet">{t("footer.allGuides")}</TextLink></li>
                     {GUIDES.map((entry) => (
                       <li key={entry.slug}><TextLink href={guidePath(entry)} variant="quiet">{guideHeadline(entry)}</TextLink></li>
                     ))}
@@ -81,24 +88,24 @@ export default function Footer() {
                </div>
 
                <div className="flex flex-col gap-4">
-                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">Legal</h3>
+                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">{t("footer.legal")}</h3>
                   <ul className="flex flex-col gap-2 text-ui-subhead font-medium">
-                    <li><TextLink href="/privacy-policy" variant="quiet">Privacy</TextLink></li>
-                    <li><TextLink href="/terms" variant="quiet">Terms</TextLink></li>
+                    <li><TextLink href={href("/privacy-policy")} variant="quiet">{t("footer.privacy")}</TextLink></li>
+                    <li><TextLink href={href("/terms")} variant="quiet">{t("footer.terms")}</TextLink></li>
                   </ul>
                </div>
 
                <div className="flex flex-col gap-4 col-span-2 sm:col-span-1">
-                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">Social</h3>
+                  <h3 className="text-ui-footnote uppercase tracking-[0.3em] font-bold text-neutral-400">{t("footer.social")}</h3>
                   <div className="flex flex-col gap-4">
                     <ProductHuntBadge />
                     <ToolsCafeBadge />
-                    <TextLink href="/contact" variant="quiet" className="text-ui-subhead font-medium">Contact Us</TextLink>
+                    <TextLink href="/contact" variant="quiet" className="text-ui-subhead font-medium">{t("footer.contact")}</TextLink>
                     <TextLink
                       href="https://github.com/marespopa/hermesmarkdown"
                       variant="quiet" className="text-ui-subhead font-medium"
                     >
-                      Source Code
+                      {t("footer.source")}
                     </TextLink>
                   </div>
                </div>
@@ -106,8 +113,11 @@ export default function Footer() {
           </div>
           
           <div className="mt-16 pt-8 border-t border-white/5 flex flex-row flex-wrap justify-between items-baseline gap-x-6 gap-y-2">
-             <span className="text-ui-footnote uppercase tracking-[0.2em] font-bold text-neutral-400">© {new Date().getFullYear()} HermesMarkdown. All rights reserved.</span>
-             <span className="text-ui-caption uppercase tracking-[0.15em] font-bold text-neutral-400 shrink-0">v{packageJson.version}</span>
+             <span className="text-ui-footnote uppercase tracking-[0.2em] font-bold text-neutral-400">{t("footer.rights", { year: new Date().getFullYear() })}</span>
+             <span className="flex items-center gap-4 shrink-0">
+               <LanguageSwitcher direction="up" triggerClassName="!text-neutral-300 hover:!text-white hover:!bg-white/10" />
+               <span className="text-ui-caption uppercase tracking-[0.15em] font-bold text-neutral-400">{t("footer.version", { version: packageJson.version })}</span>
+             </span>
           </div>
         </div>
       </footer>

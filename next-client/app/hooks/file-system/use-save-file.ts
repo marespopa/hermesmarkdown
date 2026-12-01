@@ -23,6 +23,7 @@ import { extractTasks } from "@/app/utils/taskExtractor";
 import { writeFileContent } from "@/app/services/file-writer";
 import { clearRecoveryIssue, isQuotaError, reportRecoveryIssue } from "@/app/atoms/recovery-atoms";
 import { checkVaultHealth } from "./vault-health";
+import { appT } from "@/app/i18n/app-translator";
 
 export function useSaveFile() {
   const [vaultHandle] = useAtom(atom_vaultHandle);
@@ -87,7 +88,7 @@ export function useSaveFile() {
           const permState = await (fileToSave as any).queryPermission({ mode: "readwrite" });
           if (permState !== "granted") {
             if (isAutoSave) {
-              const msg = "Write permission needed — save manually to restore access.";
+              const msg = appT("files")("save.permissionNeeded");
               toast.error(msg, { id: "save-error" });
               setSaveStatus({ state: "error", retryCount: 0, message: msg, path: targetPath });
               setTimeout(() => setSaveStatus({ state: "idle", retryCount: 0, path: undefined }), 6000);
@@ -98,8 +99,8 @@ export function useSaveFile() {
             try {
               const newState = await (fileToSave as any).requestPermission({ mode: "readwrite" });
               if (newState !== "granted") {
-                toast.error("Write permission denied. Re-open the vault to restore access.", { id: "save-error" });
-                setSaveStatus({ state: "error", retryCount: 0, message: "Permission denied", path: targetPath });
+                toast.error(appT("files")("save.permissionDenied"), { id: "save-error" });
+                setSaveStatus({ state: "error", retryCount: 0, message: appT("files")("save.permissionDeniedShort"), path: targetPath });
                 setTimeout(() => setSaveStatus({ state: "idle", retryCount: 0, path: undefined }), 5000);
                 reportRecoveryIssue({ kind: "access-lost" });
                 return false;
@@ -227,7 +228,7 @@ export function useSaveFile() {
         setTimeout(() => setSaveStatus({ state: "idle", retryCount: 0, path: undefined }), 2000);
 
         if (!isAutoSave) {
-          toast.success("Saved to " + fileToSave.name);
+          toast.success(appT("files")("save.savedTo", { name: fileToSave.name }));
         }
 
         return true;
@@ -275,7 +276,7 @@ export function useSaveFile() {
             }
           } else if (isInvalidState) {
              // If we don't have a vaultHandle, we CANNOT recover from InvalidStateError!
-             const msg = "File modified externally. Please re-open it to save.";
+             const msg = appT("files")("save.modifiedExternally");
              setSaveStatus({ state: "error", retryCount: 0, message: msg, path: targetPath });
              toast.error(msg, { id: "save-error" });
              return false;
@@ -292,19 +293,19 @@ export function useSaveFile() {
         }
 
         console.warn("File System Error: Exceeded retries. Failing gracefully.", err?.message || err);
-        let errorMsg = isInvalidState ? "File locked by cloud sync" : err.message;
+        let errorMsg = isInvalidState ? appT("files")("save.lockedByCloud") : err.message;
 
         if (isInvalidState && vaultHandle && targetPath) {
           if (!isAutoSave) {
-            const msg = "Cloud sync is syncing and locked the file. Please wait a moment and hit Save again.";
+            const msg = appT("files")("save.cloudSyncing");
             toast.error(msg, { id: "save-error", duration: 6000 });
             setSaveStatus({ state: "error", retryCount: 0, message: msg, path: targetPath });
             return false;
           } else {
-            errorMsg = "Cloud sync lock detected. Save deferred.";
+            errorMsg = appT("files")("save.cloudDeferred");
             if (autosaveMode !== "manual") {
               setAutosaveMode("manual");
-              toast("Cloud sync lock detected. Autosave has been automatically paused. You can re-enable it in Settings.", { icon: "⏸️", duration: 8000 });
+              toast(appT("files")("save.autosavePaused"), { icon: "⏸️", duration: 8000 });
             }
           }
         } else if (isCloudVault && isInvalidState) {
@@ -351,13 +352,13 @@ export function useSaveFile() {
         if (err.name === "NotAllowedError") {
           reportRecoveryIssue({ kind: "access-lost" });
           const msg = isAutoSave
-            ? "Auto-save needs permission — save manually to restore access."
-            : "Write permission expired. Re-open the vault to restore access.";
+            ? appT("files")("save.autoNeedsPermission")
+            : appT("files")("save.permissionExpired");
           setSaveStatus({ state: "error", retryCount: 0, message: msg, path: targetPath });
           setTimeout(() => setSaveStatus({ state: "idle", retryCount: 0, path: undefined }), 6000);
           toast.error(msg, { id: "save-error" });
         } else if (err.name !== "AbortError") {
-          toast.error(`Failed to save: ${errorMsg}`, { id: "save-error" });
+          toast.error(appT("files")("save.failed", { reason: String(errorMsg) }), { id: "save-error" });
         }
         return false;
       }

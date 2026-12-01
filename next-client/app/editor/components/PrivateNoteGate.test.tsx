@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Provider, createStore } from "jotai";
 import { atom_fileMetadata, type FileMetadata } from "@/app/atoms/metadata";

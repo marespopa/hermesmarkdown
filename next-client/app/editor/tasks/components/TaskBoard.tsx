@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import type { DisplayTask } from "@/app/atoms/task-atoms";
 import type { TaskStatus } from "@/app/utils/task-status";
 import type { TaskSectionData } from "../task-views";
@@ -20,6 +21,7 @@ export default function TaskBoard({
   renderCard: (task: DisplayTask) => React.ReactNode;
   onMove: (task: DisplayTask, status: TaskStatus) => void;
 }) {
+  const t = useTranslations("pages.tasks");
   const [dragged, setDragged] = React.useState<DisplayTask | null>(null);
   const [over, setOver] = React.useState<TaskStatus | null>(null);
   const endDrag = () => {
@@ -59,7 +61,7 @@ export default function TaskBoard({
               <TaskSection title={column.title} count={column.tasks.length} status={status}>
                 {column.tasks.length === 0 ? (
                   <div className="px-2.5 py-4 text-center text-ui-footnote italic text-fg-faint">
-                    {target ? "Drop here" : "No tasks"}
+                    {target ? t("dropHere") : t("noTasks")}
                   </div>
                 ) : (
                   <div className="space-y-1.5">

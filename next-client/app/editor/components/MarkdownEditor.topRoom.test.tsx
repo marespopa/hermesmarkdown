@@ -1,4 +1,5 @@
-import { render, cleanup, waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Provider } from "jotai";
 import MarkdownEditor from "./MarkdownEditor";

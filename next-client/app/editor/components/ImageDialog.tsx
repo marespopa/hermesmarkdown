@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import DialogModal from "@/app/components/DialogModal/DialogModal";
 import { atom_vaultHandle, atom_currentDirectoryHandle } from "@/app/atoms/atoms";
 import { resolveVaultFileHandle } from "@/app/utils/resolve-vault-file";
 
 export default function ImageDialog() {
+  const t = useTranslations("editor.image");
   const vaultHandle = useAtomValue(atom_vaultHandle);
   const currentDirectoryHandle = useAtomValue(atom_currentDirectoryHandle);
 
@@ -30,7 +32,7 @@ export default function ImageDialog() {
     setLoading(true);
     setError(null);
     setSrc(null);
-    setFileName(alt || "image");
+    setFileName(alt || t("defaultName"));
 
     // Root-relative paths (e.g. "/assets/foo.png") are web-root paths, not vault-relative ones.
     if (/^(https?:|data:|blob:|\/)/i.test(rawSrc)) {
@@ -40,7 +42,7 @@ export default function ImageDialog() {
     }
 
     if (!vaultHandle) {
-      setError("Open a vault folder to view local images");
+      setError(t("needVault"));
       setLoading(false);
       return;
     }
@@ -53,11 +55,11 @@ export default function ImageDialog() {
       setFileName(file.name);
       setSrc(url);
     } catch (err: any) {
-      setError(err?.message || "Failed to load image");
+      setError(err?.message || t("loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [vaultHandle, currentDirectoryHandle, revokeBlobUrl]);
+  }, [vaultHandle, currentDirectoryHandle, revokeBlobUrl, t]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -85,7 +87,7 @@ export default function ImageDialog() {
           <h3 className="text-lg font-semibold truncate pr-10">{fileName}</h3>
         </div>
         <div className="relative h-[70vh] overflow-auto bg-paper-light/50 dark:bg-paper-dark/40 rounded-md p-4 flex items-center justify-center">
-          {loading && <div>Loading…</div>}
+          {loading && <div>{t("loading")}</div>}
           {error && <div className="text-red-500">{error}</div>}
           {src && !loading && !error && (
             // eslint-disable-next-line @next/next/no-img-element

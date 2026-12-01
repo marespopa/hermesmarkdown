@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineQuestionMarkCircle } from "react-icons/hi";
 import CornerButton from "./CornerButton";
 
@@ -16,5 +17,6 @@ export interface PageHelp {
 // as its tooltip. A CornerButton, as every button of the editor's
 // top-right row.
 export default function PageHelpLink({ href, label }: PageHelp) {
-  return <CornerButton icon={<HiOutlineQuestionMarkCircle size={14} aria-hidden />} label={`Help: ${label}`} tooltip={label} href={href} />;
+  const t = useTranslations("shell.corner");
+  return <CornerButton icon={<HiOutlineQuestionMarkCircle size={14} aria-hidden />} label={t("help", { label })} tooltip={label} href={href} />;
 }

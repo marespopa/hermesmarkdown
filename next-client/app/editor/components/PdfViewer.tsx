@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { HiMinus, HiPlus } from "react-icons/hi";
 import Button from "@/app/components/Button/Button.component";
@@ -16,7 +17,8 @@ interface PdfViewerProps {
 }
 
 type Loaded = { path: string; pdf: PDFDocumentProxy; sizes: { width: number; height: number }[] };
-type Failed = { path: string; error: string };
+// Why it failed, named by `editor.pdfViewer.<error>`.
+type Failed = { path: string; error: "password" | "failed" };
 
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 // Fitted pages are never wider than a comfortable reading column.
@@ -33,6 +35,8 @@ const nextZoom = (zoom: number, step: 1 | -1) =>
 // vault each time the path changes; nothing is written back. Keyed by path
 // (PaneLeaf), so another PDF opens at the top, fitted.
 export default function PdfViewer({ path }: PdfViewerProps) {
+  const t = useTranslations("editor.pdfViewer");
+  const tViewer = useTranslations("editor.viewer");
   const vaultHandle = useAtomValue(atom_vaultHandle);
   const [doc, setDoc] = useState<Loaded | Failed | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -68,7 +72,7 @@ export default function PdfViewer({ path }: PdfViewerProps) {
         if (!cancelled) {
           setDoc({
             path,
-            error: isPasswordError(error) ? "This PDF is protected by a password and can't be shown." : "This PDF can't be shown.",
+            error: isPasswordError(error) ? "password" : "failed",
           });
         }
       }
@@ -113,12 +117,12 @@ export default function PdfViewer({ path }: PdfViewerProps) {
   const current = doc?.path === path ? doc : null;
   if (!current) {
     return (
-      <div role="status" aria-label={`Opening ${path}…`} className="flex h-full items-center justify-center">
+      <div role="status" aria-label={t("opening", { path })} className="flex h-full items-center justify-center">
         <span className="loading-bar-appear h-4 w-4 animate-spin rounded-full border-[1.5px] border-fg-faint border-t-transparent motion-reduce:animate-none" />
       </div>
     );
   }
-  if ("error" in current) return <p role="alert" className="p-6 text-sm text-fg-faint">{current.error}</p>;
+  if ("error" in current) return <p role="alert" className="p-6 text-sm text-fg-faint">{t(current.error)}</p>;
 
   const widest = Math.max(...current.sizes.map((size) => size.width), 1);
   const fit = paneWidth ? Math.min(paneWidth - GUTTER, MAX_FIT_WIDTH) / widest : 1;
@@ -144,15 +148,15 @@ export default function PdfViewer({ path }: PdfViewerProps) {
       </div>
       <div className="glass-panel pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-edge-subtle px-1.5 py-1 font-sans text-ui-footnote text-fg-muted shadow-lg">
         <span aria-live="polite" className="px-2 tabular-nums">
-          {pageInView} / {current.sizes.length}
+          {t("pageOf", { page: pageInView, total: current.sizes.length })}
         </span>
-        <Button variant="icon-small" aria-label="Zoom out" title="Zoom out" onClick={() => setZoom((z) => nextZoom(z, -1))} disabled={zoom <= ZOOMS[0]}>
+        <Button variant="icon-small" aria-label={tViewer("zoomOut")} title={tViewer("zoomOut")} onClick={() => setZoom((z) => nextZoom(z, -1))} disabled={zoom <= ZOOMS[0]}>
           <HiMinus size={14} aria-hidden="true" />
         </Button>
-        <Button variant="small" aria-label="Fit to width" title="Fit to width" onClick={() => setZoom(1)} className="tabular-nums">
-          {Math.round(zoom * 100)}%
+        <Button variant="small" aria-label={t("fit")} title={t("fit")} onClick={() => setZoom(1)} className="tabular-nums">
+          {`${Math.round(zoom * 100)}%`}
         </Button>
-        <Button variant="icon-small" aria-label="Zoom in" title="Zoom in" onClick={() => setZoom((z) => nextZoom(z, 1))} disabled={zoom >= ZOOMS[ZOOMS.length - 1]}>
+        <Button variant="icon-small" aria-label={tViewer("zoomIn")} title={tViewer("zoomIn")} onClick={() => setZoom((z) => nextZoom(z, 1))} disabled={zoom >= ZOOMS[ZOOMS.length - 1]}>
           <HiPlus size={14} aria-hidden="true" />
         </Button>
       </div>

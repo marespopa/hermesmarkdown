@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import type { EditorView } from "@codemirror/view";
 import { HiOutlineChatAlt2, HiOutlineLink } from "react-icons/hi";
 import Portal from "@/app/components/Portal/Portal";
@@ -43,6 +44,7 @@ const FORMAT_BUTTON_CLASS =
 // by desktop (over the selection) and mobile (docked above the keyboard);
 // hides when the selection collapses or the editor loses focus.
 export default function SelectionToolbar({ placement, onAsk, onTransform, isAiLoading = false }: SelectionToolbarProps) {
+  const t = useTranslations("editor.selection");
   const view = useAtomValue(atom_activeEditorView);
   const viewRef = useRef(view);
   viewRef.current = view;
@@ -135,14 +137,14 @@ export default function SelectionToolbar({ placement, onAsk, onTransform, isAiLo
       >
         <div
           role="toolbar"
-          aria-label="Format selection"
+          aria-label={t("label")}
           className="selection-toolbar flex items-center gap-0.5 rounded-xl glass-panel p-1 select-none animate-in fade-in zoom-in-95 duration-150"
         >
           <BlockTypeMenu view={view} keepFocus={keepFocus} opensUp={placement === "docked"} />
           <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-edge" />
-          {formatButton("Bold", `Bold (${formatShortcut("B")})`, toggleBold, "B", "font-bold")}
-          {formatButton("Italic", `Italic (${formatShortcut("I")})`, toggleItalic, "I", "italic")}
-          {formatButton("Link", `Link (${formatShortcut("K", { alt: true })})`, wrapAsLink, <HiOutlineLink size={15} />)}
+          {formatButton(t("bold"), t("withShortcut", { name: t("bold"), shortcut: formatShortcut("B") }), toggleBold, "B", "font-bold")}
+          {formatButton(t("italic"), t("withShortcut", { name: t("italic"), shortcut: formatShortcut("I") }), toggleItalic, "I", "italic")}
+          {formatButton(t("link"), t("withShortcut", { name: t("link"), shortcut: formatShortcut("K", { alt: true }) }), wrapAsLink, <HiOutlineLink size={15} />)}
           {onAsk && !isAiLoading && (
             <>
               <span aria-hidden="true" className="mx-0.5 h-4 w-px bg-edge" />
@@ -154,7 +156,7 @@ export default function SelectionToolbar({ placement, onAsk, onTransform, isAiLo
                 className="flex h-7 items-center gap-1.5 rounded-lg px-3 text-ui-footnote font-medium text-fg hover:bg-fill transition-colors"
               >
                 <HiOutlineChatAlt2 size={13} />
-                Ask AI
+                {t("askAi")}
               </Button>
               {onTransform && (
                 <Button
@@ -164,7 +166,7 @@ export default function SelectionToolbar({ placement, onAsk, onTransform, isAiLo
                   onClick={onTransform}
                   className="flex h-7 items-center rounded-lg px-2 text-ui-caption font-medium text-fg hover:bg-fill transition-colors"
                 >
-                  Rewrite
+                  {t("rewrite")}
                 </Button>
               )}
             </>

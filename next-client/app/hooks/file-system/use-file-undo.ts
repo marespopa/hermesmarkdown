@@ -24,6 +24,7 @@ import { removeEmptyTrashSlot } from "./trash-ops";
 import { withRetry } from "./shared";
 import { withBusyPaths } from "./busy-paths";
 import type { BusyPath } from "@/app/atoms/busy-path-atoms";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseFileUndoProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -42,7 +43,9 @@ const splitPath = (path: string) => {
   return { folder: at < 0 ? "" : path.slice(0, at), name: path.slice(at + 1) };
 };
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+// A group's label ("Move", "AI changes") is stored in English; this shows it in the app's language.
+const UNDO_LABEL_KEYS: Record<string, "move" | "trash" | "rename" | "ai"> = { "Move": "move", "Move to Trash": "trash", "Rename": "rename", "AI changes": "ai" };
+const shownLabel = (label: string) => (UNDO_LABEL_KEYS[label] ? appT("files")(`undo.labels.${UNDO_LABEL_KEYS[label]}`) : label);
 
 // Records undoable file actions and takes the latest one back, newest step
 // first: every moved item goes from its `to` path back to `from` (out of the
@@ -130,13 +133,13 @@ export function useFileUndo({ scanVault, indexVaultTags }: UseFileUndoProps) {
     const stack = store.get(atom_fileUndoStack);
     const group = stack[stack.length - 1];
     if (!vault || !group || group.vault !== vault) {
-      toast("Nothing to undo", { id: "file-undo" });
+      toast(appT("files")("undo.nothing"), { id: "file-undo" });
       return false;
     }
     // A group with an id is replaced as it grows, so it's matched by id.
     const isExpected = (g: FileUndoGroup) => g === expected || (!!expected?.id && g.id === expected.id);
     if (expected && !isExpected(group)) {
-      toast(stack.some(isExpected) ? "Undo the later changes first" : "That change can no longer be undone", { id: "file-undo" });
+      toast(stack.some(isExpected) ? appT("files")("undo.laterFirst") : appT("files")("undo.tooLate"), { id: "file-undo" });
       return false;
     }
     store.set(atom_fileUndoStack, stack.slice(0, -1));
@@ -169,11 +172,11 @@ export function useFileUndo({ scanVault, indexVaultTags }: UseFileUndoProps) {
         try {
           const links = await rewriteLinks(before, reverseMoves);
           if (links.failed > 0) {
-            toast.error(`Couldn't update links in ${plural(links.failed, "note")}`, { id: "file-undo-links" });
+            toast.error(appT("files")("undo.linksFailedCount", { count: links.failed }), { id: "file-undo-links" });
           }
         } catch (err) {
           console.error("Link update failed:", err);
-          toast.error("Couldn't update links", { id: "file-undo-links" });
+          toast.error(appT("files")("rename.linksFailed"), { id: "file-undo-links" });
         }
       }
       if (group.id) store.set(atom_undoneFileGroups, (prev) => ({ ...prev, [group.id!]: outcome }));
@@ -181,14 +184,14 @@ export function useFileUndo({ scanVault, indexVaultTags }: UseFileUndoProps) {
       void indexVaultTags();
       const { failed, skipped } = outcome;
       if (failed.length === 0) {
-        const note = skipped.length ? ` · ${plural(skipped.length, "file")} changed since, left as is` : "";
-        toast.success(`Undo ${group.label}${note}`, { id: "file-undo" });
+        const label = shownLabel(group.label);
+        toast.success(skipped.length ? appT("files")("undo.doneSkipped", { label, count: skipped.length }) : appT("files")("undo.done", { label }), { id: "file-undo" });
         return true;
       }
       toast.error(
         failed.length === steps.length
-          ? `Couldn't undo ${group.label}`
-          : `Undo ${group.label}: ${failed.length} of ${steps.length} items couldn't be restored`,
+          ? appT("files")("undo.failed", { label: shownLabel(group.label) })
+          : appT("files")("undo.partial", { label: shownLabel(group.label), failed: failed.length, total: steps.length }),
         { id: "file-undo" },
       );
       return false;

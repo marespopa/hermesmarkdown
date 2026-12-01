@@ -1,4 +1,5 @@
-import { render, screen, cleanup, act, fireEvent, waitFor } from "@testing-library/react";
+import { screen, cleanup, act, fireEvent, waitFor } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { EditorView } from "@codemirror/view";
 import { undo } from "@codemirror/commands";

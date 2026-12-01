@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/app/components/Button";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { HiFolder, HiOutlineDotsVertical, HiOutlineLockClosed } from "react-icons/hi";
 import { IoCaretForward } from "react-icons/io5";
@@ -73,6 +74,7 @@ export function FolderRow({
   library,
   onUnlock,
 }: FolderRowProps) {
+  const t = useTranslations("shell");
   const [dragOver, setDragOver] = useState(false);
   const autoExpandTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -184,7 +186,7 @@ export function FolderRow({
           <HiFolder size={16} className="shrink-0 text-sage" />
         )}
         {editing ? (
-          <InlineNameField label="Folder name" {...editing} />
+          <InlineNameField label={t("tree.folderName")} {...editing} />
         ) : (
           <span
             title={name}
@@ -194,9 +196,9 @@ export function FolderRow({
           </span>
         )}
         {library === "locked" && (
-          <span className="shrink-0 text-ui-caption text-fg-muted">Allow access</span>
+          <span className="shrink-0 text-ui-caption text-fg-muted">{t("tree.allowAccess")}</span>
         )}
-        {showColumns && <ListColumns modified="--" kind="Folder" />}
+        {showColumns && <ListColumns modified="--" kind={t("columns.folder")} />}
       </div>
 
       {busy ? <RowBusySpinner /> : !editing && (
@@ -204,7 +206,7 @@ export function FolderRow({
           <Button
             variant="icon"
             className="w-7 h-7"
-            aria-label="Folder options"
+            aria-label={t("tree.folderOptions")}
             aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation();

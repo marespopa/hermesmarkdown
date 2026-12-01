@@ -15,6 +15,7 @@ import {
 } from "@/app/atoms/ui-atoms";
 import { beautifyAIError, callAI, isWebSearchEnabled } from "@/app/services/ai";
 import { beginAiAction, dismissAiActionStatus } from "@/app/services/ai-status";
+import { appT } from "@/app/i18n/app-translator";
 import { AUTO_MODEL_ID, pickTier, resolveAutoModel } from "../ai-chat/auto-model";
 import { FALLBACK_CLAUDE_MODELS, FALLBACK_GEMINI_MODELS } from "../ai-chat/chat-helpers";
 import { parseCompanionCommand, summaryMessage, summaryPrompt, SUMMARY_SYSTEM } from "./companion-commands";
@@ -71,7 +72,7 @@ export function useCompanionChat() {
   const statusSeq = useRef<number | null>(null);
   useEffect(() => {
     // A summary has its own status (callAI).
-    if (turnRunning && statusSeq.current === null) statusSeq.current = beginAiAction("Thinking…");
+    if (turnRunning && statusSeq.current === null) statusSeq.current = beginAiAction(appT("ai")("thread.thinking"));
     if (!turnRunning && statusSeq.current !== null) {
       dismissAiActionStatus(statusSeq.current);
       statusSeq.current = null;
@@ -101,7 +102,7 @@ export function useCompanionChat() {
     setActivities({});
     clearError();
     saveThread([]);
-  }, [stopTurn, setMessages, setActivities, clearError, store]);
+  }, [stopTurn, setMessages, setActivities, clearError]);
 
   // Another vault starts a fresh chat: the thread's paths, tool results and
   // open proposals belong to the vault it was held in. Closing a vault, or a
@@ -202,7 +203,7 @@ export function useCompanionChat() {
     await sendMessage(userTurn(text, context, auto ?? undefined));
   }, [store, sendMessage, clearError, newChat, compact, autoChoice]);
 
-  const errorText = error ? beautifyAIError(error.message || "The AI request failed.") : null;
+  const errorText = error ? beautifyAIError(error.message || appT("ai")("errors.requestFailed")) : null;
 
   return { messages, status, isBusy, compacting, errorText, activities, send, stop: stopTurn, newChat, compact, undoTurn };
 }

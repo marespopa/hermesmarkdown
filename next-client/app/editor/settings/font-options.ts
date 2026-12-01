@@ -24,11 +24,12 @@ export const CODE_FONTS = [
 ];
 
 // Reading text size: Settings → Appearance and the Text Size commands.
-// Follows Apple's Dynamic Type body sizes; 17px is the default.
+// Follows Apple's Dynamic Type body sizes; 17px is the default. Their names
+// are messages (settings.options.textSize).
 export const TEXT_SIZES = [
-  { label: "Small", value: "15px" },
-  { label: "Medium", value: "17px" },
-  { label: "Large", value: "19px" },
-  { label: "Extra large", value: "21px" },
-  { label: "Largest", value: "23px" },
-];
+  { value: "15px" },
+  { value: "17px" },
+  { value: "19px" },
+  { value: "21px" },
+  { value: "23px" },
+] as const;

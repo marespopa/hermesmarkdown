@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import type { EditorView } from "@codemirror/view";
 import { HiCheck, HiChevronDown } from "react-icons/hi";
 import Button from "@/app/components/Button";
@@ -14,25 +15,26 @@ interface BlockTypeMenuProps {
   opensUp?: boolean;
 }
 
-const OPTIONS: { type: BlockType; label: string; glyph: string }[] = [
-  { type: "text", label: "Text", glyph: "Aa" },
-  { type: "h1", label: "Heading 1", glyph: "H1" },
-  { type: "h2", label: "Heading 2", glyph: "H2" },
-  { type: "h3", label: "Heading 3", glyph: "H3" },
-  { type: "bullet", label: "Bulleted list", glyph: "•" },
-  { type: "numbered", label: "Numbered list", glyph: "1." },
-  { type: "todo", label: "To-do list", glyph: "☐" },
-  { type: "quote", label: "Quote", glyph: "❝" },
+// The choices, each named by `editor.block.options.<type>`.
+const OPTIONS: { type: "text" | "h1" | "h2" | "h3" | "bullet" | "numbered" | "todo" | "quote"; glyph: string }[] = [
+  { type: "text", glyph: "Aa" },
+  { type: "h1", glyph: "H1" },
+  { type: "h2", glyph: "H2" },
+  { type: "h3", glyph: "H3" },
+  { type: "bullet", glyph: "•" },
+  { type: "numbered", glyph: "1." },
+  { type: "todo", glyph: "☐" },
+  { type: "quote", glyph: "❝" },
 ];
 
-const TRIGGER_LABEL: Record<BlockType, string> = {
-  text: "Text", h1: "H1", h2: "H2", h3: "H3", h4: "H4", h5: "H5", h6: "H6",
-  bullet: "List", numbered: "Numbered", todo: "To-do", quote: "Quote",
-};
+// The trigger names the current type briefly: headings as H1–H6, the rest
+// by `editor.block.short.<type>`.
+const SHORT_KEYS = { text: "text", bullet: "bullet", numbered: "numbered", todo: "todo", quote: "quote" } as const;
 
 // The selection toolbar's "Turn into" dropdown: names the current line's
 // block type and turns the selected lines into another one.
 export default function BlockTypeMenu({ view, keepFocus, opensUp = false }: BlockTypeMenuProps) {
+  const t = useTranslations("editor.block");
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const current = blockTypeAt(view.state);
@@ -69,22 +71,22 @@ export default function BlockTypeMenu({ view, keepFocus, opensUp = false }: Bloc
         onPointerDown={keepFocus}
         onMouseDown={keepFocus}
         onClick={() => setOpen((value) => !value)}
-        aria-label="Turn into"
+        aria-label={t("turnInto")}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="Turn into"
+        title={t("turnInto")}
         className="flex h-7 items-center gap-1 rounded-lg pl-2.5 pr-2 text-ui-footnote font-medium text-fg hover:bg-fill transition-colors"
       >
-        {TRIGGER_LABEL[current]}
+        {current in SHORT_KEYS ? t(`short.${SHORT_KEYS[current as keyof typeof SHORT_KEYS]}`) : current.toUpperCase()}
         <HiChevronDown size={12} className="text-fg-muted" />
       </Button>
       {open && (
         <div
           role="menu"
-          aria-label="Turn into"
+          aria-label={t("turnInto")}
           className={`absolute left-0 ${opensUp ? "bottom-full mb-2" : "top-full mt-2"} w-48 rounded-xl glass-panel p-1 animate-in fade-in zoom-in-95 duration-100`}
         >
-          <p className="px-2.5 pb-1 pt-1.5 text-ui-caption font-medium text-fg-muted">Turn into</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-ui-caption font-medium text-fg-muted">{t("turnInto")}</p>
           {OPTIONS.map((option) => (
             <Button
               key={option.type}
@@ -98,7 +100,7 @@ export default function BlockTypeMenu({ view, keepFocus, opensUp = false }: Bloc
               <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-edge text-ui-caption font-semibold text-fg-muted">
                 {option.glyph}
               </span>
-              <span className="flex-1">{option.label}</span>
+              <span className="flex-1">{t(`options.${option.type}`)}</span>
               {option.type === current && <HiCheck size={14} aria-hidden="true" className="text-fg-muted" />}
             </Button>
           ))}

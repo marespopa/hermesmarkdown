@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineFolder, HiOutlineSparkles } from "react-icons/hi";
 import type { TemplateWizardPreset } from "@/app/atoms/template-atoms";
 import TemplateIcon from "@/app/components/TemplateDialog/TemplateIcon";
@@ -21,7 +22,7 @@ interface Example {
   key: string;
   preset: TemplateWizardPreset;
   name: string;
-  kind: string;
+  kind: "note" | "folder";
   description: string;
   icon: React.ReactNode;
 }
@@ -31,7 +32,7 @@ const EXAMPLES: Example[] = [
     key: t.path,
     preset: { kind: "note" as const, from: `example:${t.path}` as const },
     name: t.name,
-    kind: "File",
+    kind: "note" as const,
     description: t.description ?? "",
     icon: <TemplateIcon name={t.name} size={16} className="text-fg-muted" />,
   })),
@@ -39,7 +40,7 @@ const EXAMPLES: Example[] = [
     key: pack.id,
     preset: { kind: "folder" as const, from: `example:${pack.id}` as const },
     name: pack.displayName ?? pack.name,
-    kind: "Folder",
+    kind: "folder" as const,
     description: pack.templates.map((t) => t.name.split("/").pop()).join(", "),
     icon: <HiOutlineFolder size={16} aria-hidden className="shrink-0 text-fg-muted" />,
   })),
@@ -49,6 +50,7 @@ const EXAMPLES: Example[] = [
 // makes and Start from this, which opens the template wizard on it (kind,
 // example and name filled in), so the template you get is your own copy.
 export default function TemplateExamples({ onStart, disabled = false, pending }: TemplateExamplesProps) {
+  const t = useTranslations("pages.templates");
   return (
     <ul className="divide-y divide-edge-subtle rounded-xl border border-edge-subtle bg-surface">
       {EXAMPLES.map((example) => (
@@ -57,7 +59,7 @@ export default function TemplateExamples({ onStart, disabled = false, pending }:
           <span className="min-w-0 flex-1">
             <span className="block truncate text-ui-subhead text-fg">{example.name}</span>
             <span className="block truncate text-ui-caption text-fg-faint">
-              {example.kind} · {example.description}
+              {t(`kind.${example.kind}`)}{" · "}{example.description}
             </span>
           </span>
           <ActionButton
@@ -65,9 +67,9 @@ export default function TemplateExamples({ onStart, disabled = false, pending }:
             pending={pending === example.preset.from}
             isDisabled={disabled}
             className="bg-fill text-fg hover:bg-fill-hover"
-            aria-label={`Start from ${example.name}`}
+            aria-label={t("startFromItem", { name: example.name })}
             icon={<HiOutlineSparkles size={14} aria-hidden />}
-            label="Start from this"
+            label={t("startFrom")}
           />
         </li>
       ))}

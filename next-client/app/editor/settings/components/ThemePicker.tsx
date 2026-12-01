@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiCheck } from "react-icons/hi";
 import Button from "@/app/components/Button";
-import type { ThemePalette } from "@/app/theme-palettes";
+import type { DarkTheme, LightTheme, ThemePalette } from "@/app/theme-palettes";
 
 interface ThemePickerProps<T extends string> {
   themes: ThemePalette<T>[];
@@ -20,6 +21,7 @@ const previewTint = (color: string, percent: number) => `color-mix(in srgb, ${co
 // whatever mode the app is in right now. Four palettes (light) wrap two by
 // two on a phone and sit in one row from `sm` up; three keep one row.
 export default function ThemePicker<T extends string>({ themes, value, onChange }: ThemePickerProps<T>) {
+  const tTheme = useTranslations("common.theme");
   return (
     <div className={`grid gap-2 ${themes.length > 3 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"}`}>
       {themes.map((t) => {
@@ -30,7 +32,7 @@ export default function ThemePicker<T extends string>({ themes, value, onChange 
             key={t.value}
             onClick={() => onChange(t.value)}
             aria-pressed={isActive}
-            aria-label={`${t.label} theme`}
+            aria-label={tTheme("palette", { name: t.label })}
             className={`flex flex-col gap-1.5 rounded-xl border p-1.5 text-left transition-colors focus:outline-none ${
               isActive ? "border-sage bg-sage/5 dark:bg-sage/10" : "border-edge hover:border-fg-faint"
             }`}
@@ -52,7 +54,7 @@ export default function ThemePicker<T extends string>({ themes, value, onChange 
               </span>
               <span className="flex min-w-0 flex-1 items-center gap-1.5 px-2">
                 <span className="text-ui-footnote font-medium" style={{ color: t.swatch.fg }}>
-                  Aa
+                  {"Aa"}
                 </span>
                 <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: t.swatch.accent }} />
               </span>
@@ -66,7 +68,7 @@ export default function ThemePicker<T extends string>({ themes, value, onChange 
                 >
                   {t.label}
                 </span>
-                <span className="block truncate text-ui-caption text-fg-faint">{t.description}</span>
+                <span className="block truncate text-ui-caption text-fg-faint">{tTheme(`palettes.${t.value as LightTheme | DarkTheme}`)}</span>
               </span>
               <HiCheck
                 size={14}

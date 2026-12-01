@@ -26,6 +26,7 @@
 import toast from "react-hot-toast";
 import type { CachedMetadata } from "@/app/services/metadata-cache";
 import type { CollectedFile } from "./vault-scan";
+import { appT } from "@/app/i18n/app-translator";
 
 export interface StatFile extends CollectedFile {
   /** 0 when the file couldn't be stat'ed. */
@@ -312,13 +313,13 @@ export function parseWithWorker(worker: Worker, files: ReadableFile[], timeoutMs
 export function reportCollectProblems(timedOut: boolean, failedSubdirs: number) {
   if (timedOut) {
     toast.error(
-      "Indexing is taking a while — some folders may be very large. Showing what we found so far.",
+      appT("files")("index.slow"),
       { id: "index-timeout", duration: 6000 },
     );
   }
   if (failedSubdirs > 0) {
     toast.error(
-      `Could not read ${failedSubdirs} subfolder(s). Grant full folder access and re-open the vault.`,
+      appT("files")("index.unreadable", { count: failedSubdirs }),
       { id: "subdir-access-error", duration: 6000 },
     );
   }

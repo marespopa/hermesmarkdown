@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import DialogModal from "../../components/DialogModal/DialogModal";
 import Button, { SEGMENT_TRACK_CLASS } from "../../components/Button";
@@ -37,8 +38,10 @@ export default function WikiLinkDialog({
   onCreateAndConfirm,
   onCreateFromTemplate,
   initialValue = "",
-  title = "Edit WikiLink",
+  title: titleProp,
 }: WikiLinkDialogProps) {
+  const t = useTranslations("editor.wiki");
+  const title = titleProp ?? t("title");
   const fileMetadata = useAtomValue(atom_fileMetadata);
   const templates = useAtomValue(atom_templates);
   const [mode, setMode] = useState<"existing" | "new" | "template">("existing");
@@ -198,7 +201,7 @@ export default function WikiLinkDialog({
           <div
             className={`grid ${showTemplateTab ? "grid-cols-3" : "grid-cols-2"} ${SEGMENT_TRACK_CLASS}`}
             role="tablist"
-            aria-label="WikiLink target type"
+            aria-label={t("targetType")}
           >
             <Button variant="segment"
               role="tab"
@@ -206,7 +209,7 @@ export default function WikiLinkDialog({
               onClick={() => setMode("existing")}
               className="h-9 rounded-lg"
             >
-              Existing file
+              {t("existing")}
             </Button>
             <Button variant="segment"
               role="tab"
@@ -214,7 +217,7 @@ export default function WikiLinkDialog({
               onClick={() => setMode("new")}
               className="h-9 rounded-lg"
             >
-              New file
+              {t("new")}
             </Button>
             {showTemplateTab && (
               <Button variant="segment"
@@ -223,7 +226,7 @@ export default function WikiLinkDialog({
                 onClick={openTemplateMode}
               className="h-9 rounded-lg"
               >
-                From template
+                {t("fromTemplate")}
               </Button>
             )}
           </div>
@@ -233,12 +236,12 @@ export default function WikiLinkDialog({
           <>
             <Input
               name="wiki-search"
-              label="Search existing files"
+              label={t("searchExisting")}
               value={search}
               handleChange={(e) => setSearch(e.target.value)}
               onKeyDown={handleKeyDown}
               autoFocus
-              placeholder="Search files..."
+              placeholder={t("searchPlaceholder")}
               className="my-0"
             />
 
@@ -272,7 +275,7 @@ export default function WikiLinkDialog({
               ))}
               {filteredItems.length === 0 && search && (
                 <div className="px-3 py-2 text-ui-footnote text-stone italic">
-                  No matching file
+                  {t("noMatch")}
                 </div>
               )}
             </div>
@@ -281,7 +284,7 @@ export default function WikiLinkDialog({
           <div className="flex flex-col gap-2">
             <Input
               name="wiki-template-note-name"
-              label="New file name"
+              label={t("newName")}
               value={templateNoteName}
               handleChange={(e) => setTemplateNoteName(e.target.value)}
               onKeyDown={(e) => {
@@ -290,11 +293,11 @@ export default function WikiLinkDialog({
                   void handleCreateFromTemplate();
                 }
               }}
-              placeholder="e.g. Meeting notes 2026-10-05"
+              placeholder={t("namePlaceholder")}
               className="my-0"
               autoFocus
             />
-            <div role="radiogroup" aria-label="Template" className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">
+            <div role="radiogroup" aria-label={t("template")} className="flex max-h-48 flex-col gap-0.5 overflow-y-auto">
               {orderedTemplates.map((template) => {
                 const isSelected = selectedTemplate?.path === template.path;
                 return (
@@ -313,14 +316,14 @@ export default function WikiLinkDialog({
                     <TemplateIcon name={template.name} />
                     <span className="flex-1 truncate font-medium">{template.name}</span>
                     {suggestedTemplate?.path === template.path && (
-                      <span className="shrink-0 text-ui-caption font-medium uppercase tracking-wide text-fg-faint">Suggested</span>
+                      <span className="shrink-0 text-ui-caption font-medium uppercase tracking-wide text-fg-faint">{t("suggested")}</span>
                     )}
                   </Button>
                 );
               })}
             </div>
             <p className="text-ui-caption text-ink-muted dark:text-stone">
-              The note goes in the folder from its name, else in the folder you choose. If it already exists there, it&apos;s linked as it is.
+              {t("folderHint")}
             </p>
             <Button
               variant="primary"
@@ -328,22 +331,22 @@ export default function WikiLinkDialog({
               isDisabled={!templateNoteName.trim() || !selectedTemplate || isCreating}
               className="w-full"
             >
-              {isCreating ? "Creating..." : "Create from template and link"}
+              {isCreating ? t("creating") : t("createFromTemplate")}
             </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-2">
             <Input
               name="wiki-new-file-name"
-              label="New file filename"
+              label={t("newFilename")}
               value={newFileName}
               handleChange={(e) => setNewFileName(e.target.value)}
-              placeholder="Filename"
+              placeholder={t("filename")}
               className="my-0"
               autoFocus
             />
             <p className="text-ui-caption text-ink-muted dark:text-stone">
-              The note goes in the folder from its name, else in the folder you choose. If it already exists there, it&apos;s linked as it is.
+              {t("folderHint")}
             </p>
             <Button
               variant="primary"
@@ -351,14 +354,14 @@ export default function WikiLinkDialog({
               isDisabled={!newFileName.trim() || isCreating}
               className="w-full"
             >
-              {isCreating ? "Creating..." : "Create and link"}
+              {isCreating ? t("creating") : t("createAndLink")}
             </Button>
           </div>
         )}
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {t("cancel")}
           </Button>
           {mode === "existing" && (
             <Button
@@ -366,7 +369,7 @@ export default function WikiLinkDialog({
               onClick={() => onConfirm(filteredItems[selectedIndex]?.path || search)}
               isDisabled={!search && filteredItems.length === 0}
             >
-              Link file
+              {t("link")}
             </Button>
           )}
         </div>

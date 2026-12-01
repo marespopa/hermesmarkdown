@@ -16,6 +16,7 @@ import {
   writeArchiveFiles,
 } from "@/app/services/vault-archive";
 import { isVaultSupported, withPickerLock } from "./shared";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseVaultArchiveProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -42,18 +43,18 @@ export function useVaultArchive({ scanVault, indexVaultTags }: UseVaultArchivePr
 
   const exportVaultZip = useCallback(async (): Promise<boolean> => {
     if (!vaultHandle) return false;
-    const toastId = toast.loading("Packing vault…");
+    const toastId = toast.loading(appT("files")("archive.packing"));
     try {
       // The vault's own folder: added library folders are separate folders on disk.
       const blob = await createVaultZip(realHandle(vaultHandle));
       const stamp = new Date().toISOString().slice(0, 10);
       downloadBlob(blob, `${vaultName.replace(/[\\/:*?"<>|]/g, "-")}-${stamp}.zip`);
       await recordExport();
-      toast.success("Vault export started", { id: toastId });
+      toast.success(appT("files")("archive.exportStarted"), { id: toastId });
       return true;
     } catch (err) {
       console.error("Vault export failed:", err);
-      toast.error("Failed to export the vault.", { id: toastId });
+      toast.error(appT("files")("archive.exportFailed"), { id: toastId });
       return false;
     }
   }, [vaultHandle, vaultName, recordExport]);
@@ -72,15 +73,15 @@ export function useVaultArchive({ scanVault, indexVaultTags }: UseVaultArchivePr
     });
     if (!parent) return false;
 
-    const toastId = toast.loading("Copying vault…");
+    const toastId = toast.loading(appT("files")("archive.copying"));
     try {
       const { folder, files } = await copyVaultToDirectory(realHandle(vaultHandle), parent, vaultName);
       await recordExport();
-      toast.success(`Copied ${files} file(s) to ${parent.name}/${folder}`, { id: toastId });
+      toast.success(appT("files")("archive.copied", { count: files, path: `${parent.name}/${folder}` }), { id: toastId });
       return true;
     } catch (err) {
       console.error("Vault copy failed:", err);
-      toast.error("Failed to copy the vault.", { id: toastId });
+      toast.error(appT("files")("archive.copyFailed"), { id: toastId });
       return false;
     }
   }, [vaultHandle, vaultName, recordExport]);
@@ -94,11 +95,11 @@ export function useVaultArchive({ scanVault, indexVaultTags }: UseVaultArchivePr
       : await pickFiles({ multiple: true, accept: ".zip,.md,.markdown,.txt,image/*,application/pdf" });
     if (selection.length === 0) return false;
 
-    const toastId = toast.loading("Importing…");
+    const toastId = toast.loading(appT("files")("archive.importing"));
     try {
       const files = await readImportSelection(selection);
       if (files.length === 0) {
-        toast.error("Nothing to import.", { id: toastId });
+        toast.error(appT("files")("archive.nothingToImport"), { id: toastId });
         return false;
       }
       const { imported, renamed } = await writeArchiveFiles(vaultHandle, files);
@@ -106,14 +107,14 @@ export function useVaultArchive({ scanVault, indexVaultTags }: UseVaultArchivePr
       await indexVaultTags();
       toast.success(
         renamed > 0
-          ? `Imported ${imported} file(s); ${renamed} renamed to avoid overwriting.`
-          : `Imported ${imported} file(s).`,
+          ? appT("files")("archive.importedRenamed", { count: imported, renamed })
+          : appT("files")("archive.imported", { count: imported }),
         { id: toastId },
       );
       return true;
     } catch (err) {
       console.error("Vault import failed:", err);
-      toast.error("Failed to import into the vault.", { id: toastId });
+      toast.error(appT("files")("archive.importFailed"), { id: toastId });
       return false;
     }
   }, [vaultHandle, scanVault, indexVaultTags]);

@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import toast from "react-hot-toast";
 import { atom_fileContent, atom_liveHandles, atom_openFiles } from "@/app/atoms/file-atoms";
@@ -27,11 +28,11 @@ export function useConvertBoardToNote() {
     if (content === undefined) return;
     if (boardHasDrawing(content)) {
       const confirmed = await dialog.confirm(
-        "Convert this board to a note?",
-        "Convert Board to Note",
-        "Convert",
+        appT("editor")("hooks.convertBoardTitle"),
+        appT("editor")("hooks.convertBoard"),
+        appT("editor")("hooks.convert"),
         undefined,
-        "The drawing is removed. The text around it stays.",
+        appT("editor")("hooks.convertBoardBody"),
       );
       if (!confirmed) return;
     }
@@ -42,7 +43,7 @@ export function useConvertBoardToNote() {
       const handle = store.get(atom_liveHandles(path));
       const renamed = handle ? await renameFile(handle, name.replace(BOARD_NAME, ".md"), path) : undefined;
       if (!renamed) {
-        toast.error("Couldn't rename the board, so it was left as it is.");
+        toast.error(appT("editor")("hooks.boardRenameFailed"));
         return;
       }
       notePath = renamed;

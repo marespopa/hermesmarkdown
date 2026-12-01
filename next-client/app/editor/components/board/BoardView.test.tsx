@@ -1,4 +1,5 @@
-import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
+import { screen, cleanup, fireEvent, act } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { Provider, createStore, useAtomValue } from "jotai";
 import React from "react";

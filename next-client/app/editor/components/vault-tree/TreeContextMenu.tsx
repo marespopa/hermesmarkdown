@@ -26,7 +26,8 @@ interface TreeContextMenuProps {
 const MENU_WIDTH = 200;
 const EDGE = 8;
 
-export const trashShortcut = () => (isMacPlatform() ? "⌘⌫" : "Del");
+// `del`: the Delete key's name in the app's language ("Del", "Entf").
+export const trashShortcut = (del: string) => (isMacPlatform() ? "⌘⌫" : del);
 export const renameShortcut = () => (isMacPlatform() ? "↩" : "F2");
 
 // The file tree's one menu, for right-click (at the pointer) and the rows'

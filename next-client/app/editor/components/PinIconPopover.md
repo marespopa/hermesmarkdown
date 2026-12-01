@@ -30,5 +30,5 @@ Enter picks the first tile, a click picks that one; the popover closes once `onP
 | onPick | `(icon: string \| null) => Promise<boolean>` | | Saves an icon (null removes it); true once written |
 | onClose | `() => void` | | Closes the popover |
 | anchorRef | `RefObject<HTMLElement \| null>` | | The button that opened it; presses on it don't close it, so it can toggle |
-| label | `string` | `"Pin icon"` | Accessible name (the vault icon pickers pass "Vault icon") |
+| label | `string` | `shell.emoji.pinIcon` ("Pin icon") | Accessible name, in the app's language (the vault icon pickers pass `shell.sidebar.vaultIcon`) |
 | overDialog | `boolean` | `false` | Stacks above a modal dialog (NewVaultDialog, RecentVaultsDialog) |

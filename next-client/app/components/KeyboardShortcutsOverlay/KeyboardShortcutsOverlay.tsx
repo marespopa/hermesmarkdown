@@ -2,111 +2,128 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { IoClose } from "react-icons/io5";
 import OverlayPanel from "@/app/components/OverlayLayer/OverlayPanel";
 import { atom_keyboardShortcutsOpen } from "@/app/atoms/ui-atoms";
-import { formatShortcut, isMacPlatform } from "@/app/utils/platform";
+import { formatShortcut, isMacPlatform, localizeKeys } from "@/app/utils/platform";
 import { formatPageShortcut, PAGE_SHORTCUTS } from "@/app/components/CommandPalette/page-shortcuts";
 import useIsMobileChrome from "@/app/hooks/use-mobile-chrome";
 import Button from "@/app/components/Button";
+import type { Translator } from "@/app/i18n/translator";
+import type { Messages } from "@/messages";
 
 type ShortcutGroup = {
-  title: string;
+  id: "general" | "formatting" | "tables";
   shortcuts: { label: string; keys: string }[];
 };
 
 // Listed statically rather than read from registered commands: editor
 // commands only register on /editor, and the overlay also opens from Settings.
-function getShortcutGroups(): ShortcutGroup[] {
+// Labels and the words in key captions ("or", "Click") come from
+// `shell.shortcuts`; key names follow the language too (localizeKeys).
+function getShortcutGroups(t: Translator<"shell">): ShortcutGroup[] {
   const mac = isMacPlatform();
+  // Captions are written with English key names; localizeKeys gives the language's ("Strg", "Umschalt").
   const mod = mac ? "⌘" : "Ctrl+";
   const shift = mac ? "⇧" : "Shift+";
+  const or = (a: string, b: string) => t("shortcuts.keys.or", { a, b });
+  const item = (id: Parameters<typeof itemLabel>[1], keys: string) => ({ label: itemLabel(t, id), keys: localizeKeys(keys) });
   return [
     {
-      title: "General",
+      id: "general",
       shortcuts: [
-        { label: "Quick switcher", keys: `Shift Shift / ${formatShortcut("P")}` },
-        { label: "Command palette", keys: formatShortcut("P", { shift: true }) },
-        { label: "Search file text", keys: formatShortcut("F", { shift: true }) },
-        { label: "Open pinned item 1–9", keys: `${formatShortcut("1")}–9` },
-        { label: "Back to the previous file", keys: formatShortcut("0") },
-        { label: "New file", keys: mac ? "⌃⌥N" : "Ctrl+Alt+N" },
-        { label: "Close current tab", keys: formatShortcut("W", { alt: true }) },
-        { label: "Save", keys: formatShortcut("S") },
-        { label: "Show Files", keys: formatShortcut("E", { shift: true }) },
-        { label: "Show Files (outside the editor)", keys: formatShortcut("B") },
-        ...PAGE_SHORTCUTS.map((shortcut) => ({ label: `Open ${shortcut.label}`, keys: formatPageShortcut(shortcut) })),
-        { label: "Show / hide sidebar", keys: `${formatShortcut("\\")}, ${formatShortcut("S", { alt: true })} or ${mac ? "⌃[" : "Ctrl+["}` },
-        { label: "Keyboard shortcuts", keys: formatShortcut("?") },
-        { label: "Open documentation", keys: "F1" },
-        { label: "Focus on / off", keys: formatShortcut("Z", { alt: true }) },
-        { label: "Outline on / off", keys: formatShortcut("M", { shift: true }) },
-        { label: "Ask AI (AI features on)", keys: formatShortcut("J") },
-        { label: "Pin / unpin in the command palette", keys: formatShortcut("D") },
-        { label: "Close dialog", keys: "Esc" },
+        item("quickSwitcher", `Shift Shift / ${formatShortcut("P")}`),
+        item("commandPalette", formatShortcut("P", { shift: true })),
+        item("searchText", formatShortcut("F", { shift: true })),
+        item("openPinned", `${formatShortcut("1")}–9`),
+        item("previousFile", formatShortcut("0")),
+        item("newFile", mac ? "⌃⌥N" : "Ctrl+Alt+N"),
+        item("closeTab", formatShortcut("W", { alt: true })),
+        item("save", formatShortcut("S")),
+        item("showFiles", formatShortcut("E", { shift: true })),
+        item("showFilesOutside", formatShortcut("B")),
+        ...PAGE_SHORTCUTS.map((shortcut) => ({
+          label: t("shortcuts.items.openPage", { page: t(`pages.${shortcut.page}`) }),
+          keys: formatPageShortcut(shortcut),
+        })),
+        item("sidebar", t("shortcuts.keys.list", { a: formatShortcut("\\"), b: formatShortcut("S", { alt: true }), c: mac ? "⌃[" : "Ctrl+[" })),
+        item("shortcuts", formatShortcut("?")),
+        item("docs", "F1"),
+        item("focus", formatShortcut("Z", { alt: true })),
+        item("outline", formatShortcut("M", { shift: true })),
+        item("askAi", formatShortcut("J")),
+        item("pinCommand", formatShortcut("D")),
+        item("closeDialog", "Esc"),
       ],
     },
     {
-      title: "Formatting",
+      id: "formatting",
       shortcuts: [
-        { label: "Bold", keys: formatShortcut("B") },
-        { label: "Italic", keys: formatShortcut("I") },
-        { label: "Strikethrough", keys: `${formatShortcut("S", { shift: true })} / ${formatShortcut("X", { shift: true })}` },
-        { label: "Inline code", keys: `${formatShortcut("M", { shift: true })} / ${formatShortcut("E")}` },
-        { label: "Plain text", keys: formatShortcut("0", { alt: true }) },
-        { label: "Heading 1–6 (again to remove)", keys: `${formatShortcut("", { alt: true })}1–6` },
-        { label: "Numbered list (again to remove)", keys: formatShortcut("7", { shift: true }) },
-        { label: "Bulleted list (again to remove)", keys: formatShortcut("8", { shift: true }) },
-        { label: "Quote (again to remove)", keys: formatShortcut("9", { shift: true }) },
-        { label: "Link", keys: formatShortcut("K", { alt: true }) },
-        { label: "Code block", keys: formatShortcut("C", { alt: true }) },
-        { label: "Insert a table", keys: formatShortcut("I", { shift: true }) },
-        { label: "Emoji menu", keys: "{ or :name" },
-        { label: "Find and replace in file", keys: formatShortcut("F") },
-        { label: "Add next match to the selection", keys: formatShortcut("D") },
-        { label: "Select all matches", keys: formatShortcut("L", { shift: true }) },
-        { label: "Add a cursor", keys: `${mod}Click` },
-        { label: "Column selection", keys: mac ? "⌥Drag" : "Alt+Drag" },
-        { label: "Cycle task status", keys: `${mod}Enter` },
-        { label: "Indent / outdent list item", keys: "Tab / Shift+Tab" },
-        { label: "Open helper at cursor (link, date, diagram…)", keys: `${mod}${shift}Enter` },
-        { label: "Undo", keys: formatShortcut("Z") },
-        { label: "Redo", keys: mac ? "⌘⇧Z / ⌘Y" : "Ctrl+Y" },
+        item("bold", formatShortcut("B")),
+        item("italic", formatShortcut("I")),
+        item("strikethrough", `${formatShortcut("S", { shift: true })} / ${formatShortcut("X", { shift: true })}`),
+        item("inlineCode", `${formatShortcut("M", { shift: true })} / ${formatShortcut("E")}`),
+        item("plainText", formatShortcut("0", { alt: true })),
+        item("heading", `${formatShortcut("", { alt: true })}1–6`),
+        item("numberedList", formatShortcut("7", { shift: true })),
+        item("bulletedList", formatShortcut("8", { shift: true })),
+        item("quote", formatShortcut("9", { shift: true })),
+        item("link", formatShortcut("K", { alt: true })),
+        item("codeBlock", formatShortcut("C", { alt: true })),
+        item("table", formatShortcut("I", { shift: true })),
+        item("emoji", t("shortcuts.keys.emoji")),
+        item("find", formatShortcut("F")),
+        item("nextMatch", formatShortcut("D")),
+        item("allMatches", formatShortcut("L", { shift: true })),
+        item("addCursor", `${mod}${t("shortcuts.keys.click")}`),
+        item("columnSelection", `${mac ? "⌥" : "Alt+"}${t("shortcuts.keys.drag")}`),
+        item("cycleTask", `${mod}Enter`),
+        item("indent", "Tab / Shift+Tab"),
+        item("helper", `${mod}${shift}Enter`),
+        item("undo", formatShortcut("Z")),
+        item("redo", mac ? "⌘⇧Z / ⌘Y" : "Ctrl+Y"),
       ],
     },
     {
-      title: "Tables",
+      id: "tables",
       shortcuts: [
-        { label: "Next / previous cell", keys: "Tab / Shift+Tab" },
-        { label: "Cell below (adds a row at the end)", keys: "Enter" },
-        { label: "Move across cells, leave the table", keys: "Arrows" },
-        { label: "Leave the table", keys: "Esc" },
-        { label: "Insert row below", keys: `${mod}Enter` },
-        { label: "Delete row", keys: `${mod}${shift}Backspace` },
-        { label: "Move row up / down", keys: mac ? "⌥↑ / ⌥↓" : "Alt+↑ / Alt+↓" },
-        { label: "Insert row above / below", keys: mac ? "⌘⌥↑ / ↓ or ⌘⌥[ / ]" : "Ctrl+Alt+↑ / ↓ or Ctrl+Alt+[ / ]" },
-        { label: "Insert column before / after", keys: mac ? "⌘⌥← / → or ⌘⌥- / =" : "Ctrl+Alt+← / → or Ctrl+Alt+- / =" },
-        { label: "Move column left / right", keys: mac ? "⌘⌥⇧← / →" : "Ctrl+Alt+Shift+← / →" },
-        { label: "Row, column & table actions", keys: "Right-click" },
+        item("nextCell", "Tab / Shift+Tab"),
+        item("cellBelow", "Enter"),
+        item("moveAcross", t("shortcuts.keys.arrows")),
+        item("leaveTable", "Esc"),
+        item("insertRowBelow", `${mod}Enter`),
+        item("deleteRow", `${mod}${shift}Backspace`),
+        item("moveRow", mac ? "⌥↑ / ⌥↓" : "Alt+↑ / Alt+↓"),
+        item("insertRow", mac ? or("⌘⌥↑ / ↓", "⌘⌥[ / ]") : or("Ctrl+Alt+↑ / ↓", "Ctrl+Alt+[ / ]")),
+        item("insertColumn", mac ? or("⌘⌥← / →", "⌘⌥- / =") : or("Ctrl+Alt+← / →", "Ctrl+Alt+- / =")),
+        item("moveColumn", mac ? "⌘⌥⇧← / →" : "Ctrl+Alt+Shift+← / →"),
+        item("tableActions", t("shortcuts.keys.rightClick")),
       ],
     },
   ];
 }
 
+type ItemId = Exclude<keyof Messages["shell"]["shortcuts"]["items"], "openPage">;
+function itemLabel(t: Translator<"shell">, id: ItemId): string {
+  return t(`shortcuts.items.${id}`);
+}
+
 export default function KeyboardShortcutsOverlay() {
   const [isOpen, setIsOpen] = useAtom(atom_keyboardShortcutsOpen);
   const isMobileChrome = useIsMobileChrome();
-  const groups = useMemo(() => getShortcutGroups(), []);
-  const [activeTab, setActiveTab] = useState(groups[0].title);
+  const t = useTranslations("shell");
+  const groups = useMemo(() => getShortcutGroups(t), [t]);
+  const [activeTab, setActiveTab] = useState<ShortcutGroup["id"]>(groups[0].id);
 
   useEffect(() => {
-    if (isOpen) setActiveTab(groups[0].title);
+    if (isOpen) setActiveTab(groups[0].id);
     // Only reset when the overlay opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
   const close = () => setIsOpen(false);
-  const currentGroup = groups.find((g) => g.title === activeTab) ?? groups[0];
+  const currentGroup = groups.find((g) => g.id === activeTab) ?? groups[0];
 
   return (
     <OverlayPanel
@@ -126,29 +143,29 @@ export default function KeyboardShortcutsOverlay() {
     >
       <div className="p-4 border-b border-b-edge flex items-center justify-between">
         <h2 id="keyboard-shortcuts-title" className="text-ui-title-3 text-fg">
-          Keyboard shortcuts
+          {t("shortcuts.title")}
         </h2>
         <Button variant="close"
           onClick={close}
-          aria-label="Close"
+          aria-label={t("shortcuts.close")}
         >
           <IoClose size={20} aria-hidden="true" />
         </Button>
       </div>
-      <div role="tablist" aria-label="Shortcut categories" className="shrink-0 flex items-center gap-1 px-2 pt-2 border-b border-b-edge overflow-x-auto overflow-y-hidden">
+      <div role="tablist" aria-label={t("shortcuts.categories")} className="shrink-0 flex items-center gap-1 px-2 pt-2 border-b border-b-edge overflow-x-auto overflow-y-hidden">
         {groups.map((group) => (
           <Button variant="unstyled"
-            key={group.title}
+            key={group.id}
             role="tab"
-            aria-selected={activeTab === group.title}
-            onClick={() => setActiveTab(group.title)}
+            aria-selected={activeTab === group.id}
+            onClick={() => setActiveTab(group.id)}
             className={`shrink-0 px-3 py-2 text-ui-footnote border-b-2 -mb-px transition-colors ${
-              activeTab === group.title
+              activeTab === group.id
                 ? "border-accent text-fg"
                 : "border-transparent text-fg-muted hover:text-fg"
             }`}
           >
-            {group.title}
+            {t(`shortcuts.groups.${group.id}`)}
           </Button>
         ))}
       </div>

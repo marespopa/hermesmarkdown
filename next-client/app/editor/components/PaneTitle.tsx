@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineRefresh, HiOutlineSave } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import BareInput from "@/app/components/Input/BareInput";
@@ -97,11 +98,12 @@ const SEPARATOR_CLASS = "shrink-0 px-0.5 opacity-60";
 // palette). The palette's SearchPill sits in the window's top-right corner
 // (EditorShell). Quiet, and always shown: it stays while you type.
 export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder = null, rootName, onVaultMenu, vaultMenuOpen = false, vaultButtonRef, saveState, saveErrorMessage, onRename, renameRequest = 0, onSave, onContextMenu, onMenu, menuOpen = false, menuButtonRef }: PaneTitleProps) {
+  const t = useTranslations("editor.title");
   const [editing, setEditing] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const finished = React.useRef(false);
   const showDot = title !== null && (saveState === "dirty" || saveState === "saving" || saveState === "error");
-  const label = title ?? "No file open";
+  const label = title ?? t("noFile");
   const crumbs = folder.split("/").filter(Boolean);
   const shownCrumbs = collapseCrumbs(crumbs);
   const targets = onOpenFolder ? crumbTargets(crumbs, rootName) : [];
@@ -144,15 +146,15 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
             ref={vaultButtonRef}
             variant="unstyled"
             onClick={(e) => { e.stopPropagation(); onVaultMenu(e.currentTarget.getBoundingClientRect()); }}
-            title="Open a vault"
-            aria-label="No vault. Open a vault"
+            title={t("openVault")}
+            aria-label={t("noVaultLabel")}
             aria-haspopup="menu"
             aria-expanded={vaultMenuOpen}
             className={`${CRUMB_CLASS} ${vaultMenuOpen ? PRESSED_CLASS : ""}`}
           >
-            No vault
+            {t("noVault")}
           </Button>
-          {!rootOnly && <span aria-hidden="true" className={SEPARATOR_CLASS}>/</span>}
+          {!rootOnly && <span aria-hidden="true" className={SEPARATOR_CLASS}>{"/"}</span>}
         </span>
       )}
       {showCrumbs && (
@@ -160,10 +162,10 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
         // Alone (no note open) it has the room, so it shows at every width.
         <span className={`${rootOnly ? "flex" : "hidden sm:flex"} min-w-0 shrink-[2] items-center`} title={onOpenFolder ? undefined : crumbs.join(" / ")}>
           {onOpenFolder ? (
-            <nav aria-label="Folder" className="flex min-w-0 items-center overflow-hidden">
+            <nav aria-label={t("folder")} className="flex min-w-0 items-center overflow-hidden">
               {targets.map((crumb, i) => (
                 <React.Fragment key={crumb.path}>
-                  {i > 0 && <span aria-hidden="true" className={SEPARATOR_CLASS}>/</span>}
+                  {i > 0 && <span aria-hidden="true" className={SEPARATOR_CLASS}>{"/"}</span>}
                   <Button
                     variant="unstyled"
                     // As the name's menu: a second click closes the popover, so
@@ -171,7 +173,7 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
                     onMouseDown={(e) => { if (openFolder === crumb.path) e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); onOpenFolder(crumb.path, e.currentTarget.getBoundingClientRect()); }}
                     title={crumb.title ?? (crumb.path ? crumb.path.split("/").join(" / ") : crumb.label)}
-                    aria-label={crumb.title ? `Folders ${crumb.title}` : `Folder ${crumb.label}`}
+                    aria-label={crumb.title ? t("folders", { path: crumb.title }) : t("folderNamed", { name: crumb.label })}
                     aria-haspopup="dialog"
                     aria-expanded={openFolder === crumb.path}
                     className={`${CRUMB_CLASS} ${openFolder === crumb.path ? PRESSED_CLASS : ""}`}
@@ -184,13 +186,13 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
           ) : (
             <span className={`${TITLE_CLASS} flex items-center truncate`}>{shownCrumbs.join(" / ")}</span>
           )}
-          {!rootOnly && <span aria-hidden="true" className={SEPARATOR_CLASS}>/</span>}
+          {!rootOnly && <span aria-hidden="true" className={SEPARATOR_CLASS}>{"/"}</span>}
         </span>
       )}
       {rootOnly ? null : editing ? (
         <BareInput
           ref={inputRef}
-          aria-label="File name"
+          aria-label={t("fileName")}
           defaultValue={label}
           spellCheck={false}
           onKeyDown={(e) => {
@@ -212,8 +214,8 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
           ref={menuButtonRef}
           variant="unstyled"
           onClick={(e) => { e.stopPropagation(); onMenu(e.currentTarget.getBoundingClientRect()); }}
-          title="File actions"
-          aria-label={`${label}. File actions`}
+          title={t("fileActions")}
+          aria-label={t("fileActionsOf", { name: label })}
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           className={`${PRESSABLE_CLASS} min-w-0 text-fg-muted ${menuOpen ? PRESSED_CLASS : ""}`}
@@ -235,8 +237,9 @@ export default function PaneTitle({ title, folder = "", onOpenFolder, openFolder
 // failed. Hover or focus turns it into the save glyph (retry after a
 // failure), and a click saves, as Ctrl/Cmd+S does. Not a button while saving.
 function SaveDot({ state, errorMessage, onSave }: { state: SaveState; errorMessage?: string; onSave?: () => void }) {
+  const t = useTranslations("editor.save");
   const error = state === "error";
-  const label = error ? errorMessage || "Couldn't save" : state === "saving" ? "Saving…" : "Unsaved changes";
+  const label = error ? errorMessage || t("couldNotSave") : state === "saving" ? t("saving") : t("dirty");
   const dot = (
     <span
       className={`h-1.5 w-1.5 rounded-full ${error ? "bg-danger" : state === "saving" ? "bg-fg-faint motion-safe:animate-pulse" : "bg-fg-muted"} ${onSave ? "group-hover:hidden group-focus-visible:hidden" : ""}`}
@@ -250,8 +253,8 @@ function SaveDot({ state, errorMessage, onSave }: { state: SaveState; errorMessa
     <Button
       variant="icon-small"
       onClick={(e) => { e.stopPropagation(); onSave(); }}
-      title={`${error ? `${label} — click to try again` : "Save"} (${formatShortcut("S")})`}
-      aria-label={`${label}. ${error ? "Try saving again" : "Save"}`}
+      title={t("title", { action: error ? t("clickToRetry", { label }) : t("save"), shortcut: formatShortcut("S") })}
+      aria-label={t("labelAction", { label, action: error ? t("retry") : t("save") })}
       className={`group ${error ? "text-danger hover:text-danger" : "focus-visible:text-fg"}`}
     >
       {dot}

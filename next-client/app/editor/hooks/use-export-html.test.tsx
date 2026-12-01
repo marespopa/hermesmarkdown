@@ -1,6 +1,7 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { act } from "@testing-library/react";
+import { renderHookWithIntl as renderHook } from "@/app/i18n/intl.test-utils";
 import { createStore, Provider } from "jotai";
 import { atom_openFiles } from "@/app/atoms/file-atoms";
 import { atom_workspaceLayout } from "@/app/atoms/workspace-atoms";

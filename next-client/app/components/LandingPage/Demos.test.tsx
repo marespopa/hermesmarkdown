@@ -1,10 +1,12 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DemoFiles, { PINS, TREE } from "./DemoFiles";
 import DemoFocus from "./DemoFocus";
 import DemoPalette from "./DemoPalette";
 import DemoRender from "./DemoRender";
 import DemoTable from "./DemoTable";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
+import en from "@/messages/en/landing.json";
 
 describe("landing demos", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -73,10 +75,20 @@ describe("landing demos", () => {
     render(<DemoFiles />);
     const demo = screen.getByRole("img", { name: /folder of notes, code and images/ });
     expect(demo.querySelectorAll("[data-pin]")).toHaveLength(PINS.length);
-    for (const pin of PINS) expect(demo).toHaveTextContent(`${pin.icon}${pin.label}`);
-    for (const file of TREE) expect(demo).toHaveTextContent(file.name);
+    for (const pin of PINS) expect(demo).toHaveTextContent(`${pin.icon}${en.demo.files[pin.key]}`);
+    for (const file of TREE) expect(demo).toHaveTextContent(file.note ? `${en.demo.files[file.note]}.md` : file.name!);
     // The note is drawn as the editor draws it: no marks off the caret's line.
     expect(demo).toHaveTextContent("Release plan");
     expect(demo).not.toHaveTextContent("](Roadmap.md)");
+  });
+
+  it("German: the palette still narrows to the PDF command, and the files are German notes", () => {
+    render(<DemoPalette />, { locale: "de" });
+    const palette = screen.getByRole("img", { name: /Befehlspalette/ });
+    expect(palette.querySelector("[data-selected]")).toHaveTextContent("Als PDF exportieren");
+    render(<DemoFiles />, { locale: "de" });
+    const files = screen.getByRole("img", { name: /Seitenleiste/ });
+    expect(files).toHaveTextContent("Release-Plan.md");
+    expect(files).toHaveTextContent("build.ts");
   });
 });

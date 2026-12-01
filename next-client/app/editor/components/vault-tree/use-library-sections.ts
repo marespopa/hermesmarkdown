@@ -2,6 +2,7 @@
 
 import { useAtomValue } from "jotai";
 import { useCallback, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { atom_libraryMounts, atom_vaultName } from "@/app/atoms/vault-atoms";
 import { mountOf } from "@/app/services/library-roots";
 import type { VisibleRow } from "./tree-model";
@@ -20,6 +21,7 @@ interface SectionExpansion {
 // a plain vault) and whether it's collapsed, which rows that leaves visible,
 // and how a top-level folder row is marked.
 export function useLibrarySections(folderPaths: string[] | undefined, expansion: SectionExpansion, expandAll = false) {
+  const t = useTranslations("shell.tree");
   const mounts = useAtomValue(atom_libraryMounts);
   const vaultName = useAtomValue(atom_vaultName);
   const locked = useMemo(() => mounts.filter((m) => m.locked).map((m) => m.name), [mounts]);
@@ -30,7 +32,7 @@ export function useLibrarySections(folderPaths: string[] | undefined, expansion:
     [mounts, folderPaths, locked],
   );
   const isLibrary = mounts.length > 0;
-  const vaultSection = isLibrary ? vaultName ?? "Vault" : null;
+  const vaultSection = isLibrary ? vaultName ?? t("vault") : null;
   // Open by default; a filter (expandAll) shows everything, as for folders.
   const vaultCollapsed = isLibrary && !expandAll && expansion.isSectionCollapsed(VAULT_SECTION_KEY);
   const { setSectionOpen } = expansion;

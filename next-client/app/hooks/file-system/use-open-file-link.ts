@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { atom_activeFilePath } from "@/app/atoms/file-atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { resolveFileLink } from "@/app/utils/note-links/file-link";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseOpenFileLinkProps {
   openFile: (fileHandle: FileSystemFileHandle, providedPath?: string, force?: boolean) => Promise<void>;
@@ -20,7 +21,7 @@ export function useOpenFileLink({ openFile }: UseOpenFileLinkProps) {
   const openFileLink = useCallback(async (href: string, fromPath?: string | null) => {
     const match = resolveFileLink(href, store.get(atom_fileMetadata), fromPath ?? store.get(atom_activeFilePath));
     if (!match) {
-      toast.error(`${href} isn't in the vault.`);
+      toast.error(appT("files")("open.notInVault", { href }));
       return;
     }
     await openFile(match.handle, match.path);

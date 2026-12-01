@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { HiChevronDown } from "react-icons/hi";
 import { VscLayoutSidebarRight } from "react-icons/vsc";
 import Button from "@/app/components/Button";
@@ -20,6 +21,7 @@ interface CompanionHeaderProps {
 // right-edge collapse control. Summarizing is a command (/compact), listed by
 // the composer's / menu.
 export default function CompanionHeader({ open, onClose }: CompanionHeaderProps) {
+  const t = useTranslations("ai.header");
   const { modelOptions, selectedAiModel, setSelectedAiModel } = useChatModels(open);
   const [isChoosingModel, setIsChoosingModel] = useState(false);
   const [modelQuery, setModelQuery] = useState("");
@@ -31,11 +33,11 @@ export default function CompanionHeader({ open, onClose }: CompanionHeaderProps)
 
   return (
     <header className={`flex shrink-0 items-center gap-1 pl-4 pr-3 ${PANE_HEADER_HEIGHT}`}>
-      <h2 id="companion-title" className="shrink-0 text-ui-footnote font-normal text-fg-muted select-none">AI Companion</h2>
+      <h2 id="companion-title" className="shrink-0 text-ui-footnote font-normal text-fg-muted select-none">{t("title")}</h2>
       {isChoosingModel ? (
         <Typeahead
           name="companion-model"
-          ariaLabel="Model"
+          ariaLabel={t("model")}
           value={modelQuery}
           onChange={setModelQuery}
           options={modelNames}
@@ -63,7 +65,7 @@ export default function CompanionHeader({ open, onClose }: CompanionHeaderProps)
           variant="small"
           className="ml-auto min-w-0 !h-7 !px-2"
           aria-haspopup="listbox"
-          title="Model"
+          title={t("model")}
           onClick={() => setIsChoosingModel(true)}
         >
           <span className="min-w-0 truncate">{modelName}</span>
@@ -72,7 +74,7 @@ export default function CompanionHeader({ open, onClose }: CompanionHeaderProps)
       )}
       <PaneToolbarButton
         icon={<VscLayoutSidebarRight size={PANE_ICON_SIZE} />}
-        label="Hide AI companion"
+        label={t("hide")}
         onClick={onClose}
         className="shrink-0"
       />

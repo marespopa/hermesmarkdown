@@ -4,31 +4,23 @@ import type { EditorCommandContext } from "./use-editor-command-context";
 
 const KEYWORDS = "privacy private screen share recording mask hide";
 
-const PRIVACY_MODE_COMMANDS: { id: string; label: string; description: string; level: PrivacyLevel }[] = [
-  {
-    id: "privacy-mode-show-title",
-    label: "Privacy mode: Mask in lists",
-    description: "List private files by title with a lock; mask their previews and tasks",
-    level: "show_title",
-  },
-  {
-    id: "privacy-mode-hidden",
-    label: "Privacy mode: Hide from lists",
-    description: "Leave private files out of pinned files, quick open and tasks",
-    level: "hidden",
-  },
+// Each level's label and description are `editor.commands.<key>` and `<key>Description`.
+const PRIVACY_MODE_COMMANDS: { id: string; key: "privacyMask" | "privacyHide"; level: PrivacyLevel }[] = [
+  { id: "privacy-mode-show-title", key: "privacyMask", level: "show_title" },
+  { id: "privacy-mode-hidden", key: "privacyHide", level: "hidden" },
 ];
 
 // Privacy Mode levels (persisted) plus the session-only editor reveal.
 export function buildPrivacyCommands(context: EditorCommandContext): Command[] {
+  const { t } = context;
   const current = normalizePrivacyLevel(context.privacyLevel);
-  const levelCommands: Command[] = PRIVACY_MODE_COMMANDS.map(({ id, label, description, level }) => ({
+  const levelCommands: Command[] = PRIVACY_MODE_COMMANDS.map(({ id, key, level }) => ({
     id,
-    label,
-    description,
+    label: t(`commands.${key}`),
+    description: t(`commands.${key}Description`),
     category: "Privacy",
     keywords: KEYWORDS,
-    disabledReason: level === current ? "Current mode" : undefined,
+    disabledReason: level === current ? t("commands.currentMode") : undefined,
     action: () => context.setPrivacyLevel(level),
   }));
 
@@ -37,10 +29,10 @@ export function buildPrivacyCommands(context: EditorCommandContext): Command[] {
     ...levelCommands,
     {
       id: "reveal-private-session",
-      label: revealAll ? "Hide private files again" : "Show all private files this session",
+      label: revealAll ? t("commands.hidePrivate") : t("commands.showPrivate"),
       description: revealAll
-        ? "Veil private files in the editor again"
-        : "Open private files without the veil until reload",
+        ? t("commands.hidePrivateDescription")
+        : t("commands.showPrivateDescription"),
       category: "Privacy",
       keywords: `${KEYWORDS} reveal veil unlock`,
       action: () => {

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineClock, HiOutlineCollection, HiOutlineDatabase, HiOutlineFolderAdd } from "react-icons/hi";
 import { TbPinned } from "react-icons/tb";
 import { atom_newVaultFlowOpen, atom_recentVaultsDialogOpen } from "@/app/atoms/ui-atoms";
@@ -23,6 +24,7 @@ const MENU_ICON = { size: 15 } as const;
 // any recent one) while there are any. Unpinned recents are only there, to
 // keep the menu short. Empty when none of them is available.
 export function useVaultMenuItems(): TabContextMenuItem[] {
+  const t = useTranslations("shell");
   const { openVault, addLibraryFolder, vaultHandle, isVaultSupported, isBrowserVaultSupported } = useFileSystem();
   const vaultDescriptor = useAtomValue(atom_vaultDescriptor);
   const { recentVaults, allRecentVaults, openRecentVault } = useRecentVaults();
@@ -31,16 +33,16 @@ export function useVaultMenuItems(): TabContextMenuItem[] {
 
   const actions: TabContextMenuItem[] = [
     ...(isVaultSupported || isBrowserVaultSupported ? [
-      { label: "Open Vault…", icon: <HiOutlineDatabase {...MENU_ICON} />, onClick: () => void openVault() },
-      { label: "Create Vault…", icon: <HiOutlineCollection {...MENU_ICON} />, onClick: () => setNewVaultFlowOpen(true) },
+      { label: t("vaultMenu.open"), icon: <HiOutlineDatabase {...MENU_ICON} />, onClick: () => void openVault() },
+      { label: t("vaultMenu.create"), icon: <HiOutlineCollection {...MENU_ICON} />, onClick: () => setNewVaultFlowOpen(true) },
     ] : []),
     // Another disk folder listed and searched with the open one.
     ...(isVaultSupported && vaultHandle && vaultDescriptor?.kind === "local" ? [
-      { label: "Add Folder to Library…", icon: <HiOutlineFolderAdd {...MENU_ICON} />, onClick: () => void addLibraryFolder() },
+      { label: t("tree.addLibraryFolder"), icon: <HiOutlineFolderAdd {...MENU_ICON} />, onClick: () => void addLibraryFolder() },
     ] : []),
     ...(allRecentVaults.length > 0 ? [
       // Its own group, apart from the ways to add a vault.
-      { label: "Recent Vaults…", icon: <HiOutlineClock {...MENU_ICON} />, divider: true, onClick: () => setRecentVaultsDialogOpen(true) },
+      { label: t("vaultMenu.recent"), icon: <HiOutlineClock {...MENU_ICON} />, divider: true, onClick: () => setRecentVaultsDialogOpen(true) },
     ] : []),
   ];
   const pinned: TabContextMenuItem[] = recentVaults

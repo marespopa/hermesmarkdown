@@ -10,6 +10,7 @@ import {
 } from "@/app/atoms/atoms";
 import { markdownFileName } from "@/app/utils/download-markdown";
 import { withPickerLock } from "./shared";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseExportFileProps {
   saveFile: (content: string, handle?: FileSystemFileHandle) => Promise<boolean>;
@@ -66,7 +67,7 @@ export function useExportFile({ saveFile }: UseExportFileProps) {
             });
             setLastSavedContent(content);
             setFileConflict(null);
-            toast.success("Shared successfully");
+            toast.success(appT("files")("export.shared"));
             return true;
           } catch (err: any) {
             if (err instanceof Error && err.name === "AbortError") return false;
@@ -88,7 +89,7 @@ export function useExportFile({ saveFile }: UseExportFileProps) {
       
       setLastSavedContent(content);
       setFileConflict(null);
-      toast.success("Download started");
+      toast.success(appT("files")("export.downloadStarted"));
       return true;
     },
     [vaultHandle, saveFile, setLastSavedContent, setFileConflict],

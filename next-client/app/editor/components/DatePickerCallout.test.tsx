@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import DatePickerCallout from "./DatePickerCallout";
 import React from "react";
@@ -25,6 +26,16 @@ describe("DatePickerCallout", () => {
   it("renders the correct month and year when open", () => {
     renderOpen();
     expect(screen.getByText("June 2026")).toBeInTheDocument();
+  });
+
+  it("names the month, the weekdays and the presets in the app's language", () => {
+    render(
+      <DatePickerCallout isOpen initialDate={initialDate} onSelectDate={mockOnSelectDate} onClose={mockOnClose} />,
+      { locale: "de" },
+    );
+    expect(screen.getByText("Juni 2026")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nächster Monat" })).toBeInTheDocument();
+    expect(screen.getByText("Heute")).toBeInTheDocument();
   });
 
   it("shows the kept time of a datetime read-only, and nothing for a plain date", () => {

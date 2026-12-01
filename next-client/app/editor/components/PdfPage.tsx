@@ -4,6 +4,7 @@
 // with the drawn page at every zoom. Loaded with this chunk, only once a PDF opens.
 import "pdfjs-dist/web/pdf_viewer.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import type { PDFDocumentProxy, RenderTask, TextLayer } from "pdfjs-dist";
 import { loadPdfJs } from "../utils/pdfjs";
 
@@ -24,6 +25,7 @@ interface PdfPageProps {
 // within a screen of the view, with a selectable text layer over it. A zoom
 // redraws it; a page scrolled away keeps its last picture.
 export default function PdfPage({ pdf, number, width, height, scale, root }: PdfPageProps) {
+  const t = useTranslations("editor.pdfPage");
   const sheetRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export default function PdfPage({ pdf, number, width, height, scale, root }: Pdf
     <div
       ref={sheetRef}
       data-page={number}
-      aria-label={`Page ${number}`}
+      aria-label={t("page", { number })}
       role="group"
       className="relative mx-auto shrink-0 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08),0_8px_24px_-12px_rgb(0_0_0/0.3)]"
       style={

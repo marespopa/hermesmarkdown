@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineDatabase, HiOutlineFolderOpen, HiOutlineGlobeAlt, HiOutlineLockClosed } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import DialogModal from "@/app/components/DialogModal";
@@ -37,9 +38,10 @@ export default function VaultPendingOverlay({
   onOpenRecent,
   onOpenFolder,
 }: VaultPendingOverlayProps) {
+  const t = useTranslations("shell.vaultAccess");
   const android = isAndroid();
   const shown = otherVaults.slice(0, MAX_OTHER_VAULTS);
-  const folder = vaultName ? <span className="font-semibold">“{vaultName}”</span> : "your local folder";
+  const bold = (chunks: React.ReactNode) => <span className="font-semibold">{chunks}</span>;
   return (
     <DialogModal
       isOpened={true}
@@ -52,20 +54,19 @@ export default function VaultPendingOverlay({
           <HiOutlineLockClosed size={24} className="text-amber-500" />
         </div>
         <div className="flex flex-col gap-1">
-          <h2 className="text-ui-body font-semibold tracking-tight">Vault Access Paused</h2>
+          <h2 className="text-ui-body font-semibold tracking-tight">{t("title")}</h2>
           <p className="text-ui-footnote text-ink-muted dark:text-stone leading-relaxed">
-            Your browser needs permission again to open {folder}.
+            {vaultName ? t.rich("needsNamed", { name: vaultName, b: bold }) : t("needs")}
             {!android && (
               <>
-                {" "}Choose <span className="font-semibold">Allow on every visit</span> so
-                this doesn&apos;t come back.
+                {" "}
+                {t.rich("everyVisit", { b: bold })}
               </>
             )}
           </p>
           {denied && (
             <p role="status" className="text-ui-footnote text-fg leading-relaxed mt-1">
-              Access wasn&apos;t allowed. Try again, or open another vault below. If no prompt
-              appears, allow file editing for this site in the browser&apos;s site settings.
+              {t("denied")}
             </p>
           )}
         </div>
@@ -74,14 +75,14 @@ export default function VaultPendingOverlay({
           onClick={restoreVault}
           className="w-full h-11 rounded-xl mt-1"
         >
-          {denied ? "Try Again" : "Restore Access"}
+          {denied ? t("tryAgain") : t("restore")}
         </Button>
         <p className="text-ui-footnote text-ink-muted dark:text-stone -mt-2">
-          {android ? "or tap anywhere" : "or press any key"}
+          {android ? t("orTap") : t("orKey")}
         </p>
         {(onOpenRecent || onOpenFolder) && (
           <div {...{ [VAULT_ESCAPE_ATTR]: "" }} className="flex w-full flex-col gap-2 border-t border-edge-subtle pt-4">
-            <p className="text-ui-footnote text-ink-muted dark:text-stone">Or open another vault</p>
+            <p className="text-ui-footnote text-ink-muted dark:text-stone">{t("orOther")}</p>
             {onOpenRecent && shown.map((entry) => (
               <Button
                 key={entry.key}
@@ -106,7 +107,7 @@ export default function VaultPendingOverlay({
                 className="w-full h-11 rounded-xl !justify-start gap-2 px-3"
               >
                 <HiOutlineFolderOpen size={16} aria-hidden="true" />
-                <span>Open Folder…</span>
+                <span>{t("openFolder")}</span>
               </Button>
             )}
           </div>

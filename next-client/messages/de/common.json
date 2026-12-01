@@ -1,0 +1,54 @@
+{
+  "brand": "HermesMarkdown",
+  "nav": {
+    "home": "Start",
+    "documentation": "Dokumentation",
+    "tools": "Tools",
+    "contact": "Kontakt",
+    "closeMenu": "Menü schließen",
+    "toggle": "Navigation ein-/ausblenden"
+  },
+  "theme": {
+    "label": "Design: {mode}",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System",
+    "palette": "Design {name}",
+    "palettes": {
+      "quartz": "Neutrale Seite, blauer Cursor",
+      "paper": "Grauweißes Papier, blaue Tinte",
+      "sepia": "Warmes Creme, zum Lesen",
+      "onyx": "Neutral dunkel, blauer Cursor",
+      "ink": "Dunkles Papier, Tintenblau",
+      "nord": "Arktisches Blau"
+    }
+  },
+  "language": {
+    "label": "Sprache: {name}",
+    "menu": "Sprache"
+  },
+  "footer": {
+    "tagline": "Ein minimaler Markdown-Editor in deinem Browser.",
+    "madeWith": "Mit <heart>🧡</heart> gemacht von <author>Mares Popa</author>",
+    "product": "Produkt",
+    "editor": "Editor",
+    "documentation": "Dokumentation (Englisch)",
+    "whatIsMarkdownEditor": "Was ist ein Markdown-Editor? (Englisch)",
+    "hermesVsAgent": "HermesMarkdown vs. Hermes Agent (Englisch)",
+    "freeTools": "Kostenlose Tools",
+    "issues": "Fehler melden",
+    "alternatives": "Alternativen",
+    "allAlternatives": "Alle Alternativen",
+    "versus": "vs. {name}",
+    "guides": "Anleitungen",
+    "allGuides": "Alle Anleitungen",
+    "legal": "Rechtliches",
+    "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
+    "social": "Social",
+    "contact": "Kontakt",
+    "source": "Quellcode",
+    "rights": "© {year} HermesMarkdown. Alle Rechte vorbehalten.",
+    "version": "v{version}"
+  }
+}

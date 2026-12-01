@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { Provider, createStore } from "jotai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { atom_darkTheme, atom_lightTheme, atom_theme } from "@/app/atoms/ui-atoms";

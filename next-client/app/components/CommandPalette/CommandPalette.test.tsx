@@ -1,5 +1,6 @@
 import React from "react";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { createStore, Provider } from "jotai";
 import { useHydrateAtoms } from "jotai/utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -105,7 +106,7 @@ function Hydrate({ values, children }: { values: any[]; children: React.ReactNod
   return children;
 }
 
-function renderPalette(values: any[] = [], extraCommands: React.ReactNode = null) {
+function renderPalette(values: any[] = [], extraCommands: React.ReactNode = null, locale: "en" | "de" = "en") {
   return render(
     <Provider>
       <Hydrate values={values}>
@@ -116,6 +117,7 @@ function renderPalette(values: any[] = [], extraCommands: React.ReactNode = null
         </CommandPaletteProvider>
       </Hydrate>
     </Provider>,
+    { locale },
   );
 }
 
@@ -209,6 +211,17 @@ describe("CommandPalette", () => {
     expect(screen.getByText("No matches found")).toBeInTheDocument();
     expect(screen.getByText("Try a file name, or a mode below: #tag, !task, @mention, /text, >command.")).toBeInTheDocument();
     expect(screen.getByText("🪴")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("speaks German when the app does: field, empty state and mode chips", async () => {
+    renderPalette([], null, "de");
+    fireEvent.keyDown(document, { key: "p", ctrlKey: true });
+
+    const input = await screen.findByRole("combobox", { name: "Dateien und Modi der Befehlspalette durchsuchen" });
+    expect(input).toHaveAttribute("placeholder", "Dateien suchen oder Befehl eingeben…");
+    expect(screen.getByRole("button", { name: "Aufgaben" })).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "no-match" } });
+    expect(screen.getByText("Keine Treffer")).toBeInTheDocument();
   });
 
   it("opens command mode from Ctrl/Cmd+Shift+P", async () => {

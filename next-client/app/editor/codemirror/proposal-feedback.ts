@@ -1,4 +1,5 @@
 import { RangeSetBuilder } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, type DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 
 export type ProposalDecision = "accepted" | "rejected";
@@ -14,12 +15,13 @@ class HunkControlsWidget extends WidgetType {
     const el = document.createElement("span");
     el.className = "cm-ai-controls";
     el.setAttribute("role", "group");
-    el.setAttribute("aria-label", "Proposed change");
-    for (const [decision, label, keys] of [["accepted", "Accept", "Mod-Alt-A"], ["rejected", "Reject", "Mod-Alt-R"]] as const) {
+    el.setAttribute("aria-label", appT("editor")("cm.proposal.label"));
+    for (const [decision, key, keys] of [["accepted", "accept", "Mod-Alt-A"], ["rejected", "reject", "Mod-Alt-R"]] as const) {
+      const label = appT("editor")(`cm.proposal.${key}`);
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = label;
-      button.setAttribute("aria-label", `${label} this change (${keys})`);
+      button.setAttribute("aria-label", appT("editor")("cm.proposal.decide", { action: label, keys }));
       button.addEventListener("mousedown", (event) => event.preventDefault());
       button.addEventListener("click", () => this.onDecide(decision));
       el.append(button);
@@ -38,7 +40,7 @@ class GhostInsertWidget extends WidgetType {
     const el = document.createElement("span");
     el.className = this.active ? "cm-ai-ghost cm-ai-ghost-active" : "cm-ai-ghost";
     el.textContent = this.text.replace(/\n$/, "");
-    el.setAttribute("aria-label", `Proposed text: ${el.textContent}`);
+    el.setAttribute("aria-label", appT("editor")("cm.proposal.text", { text: el.textContent ?? "" }));
     return el;
   }
 }

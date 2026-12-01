@@ -1,4 +1,5 @@
 import { EditorView } from "@codemirror/view";
+import { appT } from "@/app/i18n/app-translator";
 import { KeyBinding } from "@codemirror/view";
 import { EditorSelection } from "@codemirror/state";
 import { insertNewline, redo } from "@codemirror/commands";
@@ -117,7 +118,7 @@ export function insertPastedImage(
   const range = view.state.selection.main;
   const from = at ?? range.from;
   const to = at ?? range.to;
-  const placeholder = `![Uploading ${file.name || "image"}...]()`;
+  const placeholder = appT("editor")("cm.uploading", { name: file.name || appT("editor")("cm.imageName") });
   view.dispatch(
     view.state.update({
       changes: { from, to, insert: placeholder },

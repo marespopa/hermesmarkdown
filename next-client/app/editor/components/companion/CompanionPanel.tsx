@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import { useTranslations } from "next-intl";
 import { useAtom, useAtomValue } from "jotai";
 import {
   COMPANION_DEFAULT_WIDTH,
@@ -24,6 +25,7 @@ import { useCompanionChat } from "./use-companion-chat";
 // handled closes it. On mobile (`sheet`) it is a full-height sheet over the
 // page. The conversation lives here, so closing and reopening keeps it.
 export default function CompanionPanel({ sheet = false }: { sheet?: boolean }) {
+  const t = useTranslations("ai.panel");
   const [open, setOpen] = useAtom(atom_companionOpen);
   const [width, setWidth] = useAtom(atom_companionWidth);
   const request = useAtomValue(atom_companionRequest);
@@ -74,7 +76,7 @@ export default function CompanionPanel({ sheet = false }: { sheet?: boolean }) {
           role="separator"
           tabIndex={0}
           aria-orientation="vertical"
-          aria-label="Resize AI panel"
+          aria-label={t("resize")}
           aria-valuemin={COMPANION_MIN_WIDTH}
           aria-valuemax={COMPANION_MAX_WIDTH}
           aria-valuenow={width}

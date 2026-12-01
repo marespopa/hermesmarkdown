@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { showActionToast } from "@/app/components/Toastr";
 import { getStartupTrace } from "@/app/utils/startup-trace";
 
@@ -17,7 +18,7 @@ export function useStartupWatchdog(waiting: boolean): void {
     if (!waiting) return;
     const timer = setTimeout(() => {
       console.warn("The editor is still opening after", STARTUP_STUCK_MS, "ms. Steps reached:", [...getStartupTrace()]);
-      showActionToast("Still opening your notes…", "Reload", () => window.location.reload());
+      showActionToast(appT("editor")("hooks.stillOpening"), appT("editor")("hooks.reload"), () => window.location.reload());
     }, STARTUP_STUCK_MS);
     return () => clearTimeout(timer);
   }, [waiting]);

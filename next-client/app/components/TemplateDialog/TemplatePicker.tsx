@@ -5,7 +5,7 @@ import { HiOutlineDocument, HiOutlinePencil, HiOutlineViewBoards } from "react-i
 import DialogModal from "@/app/components/DialogModal";
 import Button from "@/app/components/Button";
 import { BareInput, FIELD_CLASS } from "@/app/components/Input";
-import { isMacPlatform } from "@/app/utils/platform";
+import { isMacPlatform, localizeKeys } from "@/app/utils/platform";
 import { templateSummary } from "@/app/utils/templates/template-preview";
 import TemplateIcon from "./TemplateIcon";
 import TemplatePreview from "./TemplatePreview";
@@ -77,7 +77,7 @@ export default function TemplatePicker<T extends TemplatePickerEntry>({
   const [query, setQuery] = useState("");
   const [highlight, setHighlight] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const mod = isMacPlatform() ? "⌘" : "Ctrl+";
+  const mod = isMacPlatform() ? "⌘" : localizeKeys("Ctrl+");
 
   const rows = useMemo<Row<T>[]>(() => {
     const q = query.trim().toLowerCase();

@@ -1,4 +1,5 @@
 import type { CompletionSection } from "@codemirror/autocomplete";
+import { appT } from "@/app/i18n/app-translator";
 import { EditorSelection } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 import {
@@ -39,13 +40,27 @@ export const BLOCK_COMMANDS: SlashCommand[] = [
 
 // Shown as headers only while nothing follows the `/`; a search lists the
 // best matches first, whatever their section.
+// Named in the app's language (`editor.cm.slash.sections`); one object per
+// section and name, so the menu groups them.
+const SECTION_RANKS = { blocks: 0, insert: 1, templates: 2, note: 3, ai: 4 } as const;
+const sectionCache = new Map<string, CompletionSection>();
+function section(key: keyof typeof SECTION_RANKS): CompletionSection {
+  const name = appT("editor")(`cm.slash.sections.${key}`);
+  const cacheKey = `${key}:${name}`;
+  let found = sectionCache.get(cacheKey);
+  if (!found) {
+    found = { name, rank: SECTION_RANKS[key] };
+    sectionCache.set(cacheKey, found);
+  }
+  return found;
+}
 const SECTIONS = {
-  blocks: { name: "Basic blocks", rank: 0 },
-  insert: { name: "Insert", rank: 1 },
-  templates: { name: "Templates", rank: 2 },
-  note: { name: "File", rank: 3 },
-  ai: { name: "AI", rank: 4 },
-} satisfies Record<string, CompletionSection>;
+  get blocks() { return section("blocks"); },
+  get insert() { return section("insert"); },
+  get templates() { return section("templates"); },
+  get note() { return section("note"); },
+  get ai() { return section("ai"); },
+};
 
 const NOTE_SENTINELS = [FRONTMATTER_WIZARD_SENTINEL, MARK_PRIVATE_SENTINEL, MARK_PUBLIC_SENTINEL];
 

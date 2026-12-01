@@ -3,6 +3,12 @@ import type { Command } from "@/app/components/CommandPalette/CommandPaletteCont
 import { TEMPLATES } from "../constants";
 import { buildEditorCommands } from "./build-editor-commands";
 import type { EditorCommandContext } from "./use-editor-command-context";
+import { createTranslator } from "next-intl";
+import { APP_MESSAGES } from "@/messages";
+
+// The commands' words, as the hook passes them in.
+const editorT = (locale: "en" | "de") =>
+  createTranslator({ locale, messages: APP_MESSAGES[locale], namespace: "editor" }) as unknown as EditorCommandContext["t"];
 
 function createContext(overrides: Partial<EditorCommandContext> = {}): EditorCommandContext {
   const activeLeaf = {
@@ -13,6 +19,8 @@ function createContext(overrides: Partial<EditorCommandContext> = {}): EditorCom
   };
 
   return {
+    t: editorT("en"),
+    locale: "en",
     onNewFile: vi.fn(),
     onExport: vi.fn(),
     onSave: vi.fn(),
@@ -375,5 +383,17 @@ describe("buildEditorCommands", () => {
     hideAgain?.action();
     expect(on.setRevealAllPrivate).toHaveBeenCalledWith(false);
     expect(on.setRevealedPrivatePaths).toHaveBeenCalledWith(new Set());
+  });
+});
+
+describe("buildEditorCommands in German", () => {
+  it("labels commands in German and keeps their English names searchable", () => {
+    const commands = buildEditorCommands(createContext({ t: editorT("de"), locale: "de" }));
+    const save = commands.find((command) => command.id === "save-file");
+    expect(save?.label).toBe("Speichern");
+    expect(save?.keywords).toContain("Save");
+    const heading = commands.find((command) => command.id === "format-heading-2");
+    expect(heading?.label).toBe("Format: Überschrift 2");
+    expect(heading?.keywords).toContain("Format: Heading 2");
   });
 });

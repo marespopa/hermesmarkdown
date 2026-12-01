@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import type React from "react";
 import { useSetAtom, useStore } from "jotai";
 import toast from "react-hot-toast";
@@ -67,7 +68,7 @@ export function useDraftImport(importFile: ReturnType<typeof useFileSystem>["imp
   };
 
   const cancelPendingDraft = () => {
-    if (pendingDraft?.origin === "tool") toast("Kept your current draft.");
+    if (pendingDraft?.origin === "tool") toast(appT("editor")("hooks.draftKept"));
     setPendingDraft(null);
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/app/components/Button/Button.component";
 
 interface FloatingStartButtonProps {
@@ -14,6 +15,7 @@ interface FloatingStartButtonProps {
 // and out again on the way back up, so there's always one call to action in
 // reach and never two. Hidden, it's inert and out of the tab order.
 export default function FloatingStartButton({ heroRef, onStart }: FloatingStartButtonProps) {
+  const t = useTranslations("landing");
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export default function FloatingStartButton({ heroRef, onStart }: FloatingStartB
         onClick={onStart}
         className="pointer-events-auto !h-11 !px-8 shadow-[0_1px_2px_rgb(0_0_0/0.08),0_12px_32px_-8px_rgb(0_0_0/0.35)]"
       >
-        Start writing
+        {t("start")}
       </Button>
     </div>
   );
