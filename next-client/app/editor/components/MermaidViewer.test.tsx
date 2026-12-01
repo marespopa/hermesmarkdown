@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, expect, it } from "vitest";
 import MermaidViewer, { getDiagramSize } from "./MermaidViewer";
 

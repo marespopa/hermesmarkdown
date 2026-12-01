@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useTranslations } from "next-intl";
 import { useAtomValue } from "jotai";
 import { HiOutlineReply } from "react-icons/hi";
 import Button from "@/app/components/Button";
@@ -16,18 +17,19 @@ const baseName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 // shows for a turn that changed nothing, or whose record is gone (after a
 // reload, or once later changes pushed it off the stack).
 export default function TurnSummary({ turnId, onUndo }: { turnId: string; onUndo: (turnId: string) => Promise<unknown> }) {
+  const t = useTranslations("ai.turn");
   const group = useAtomValue(atom_fileUndoStack).find((g) => g.id === turnId);
   const undone = useAtomValue(atom_undoneFileGroups)[turnId];
   const [undoing, setUndoing] = useState(false);
 
   if (undone) {
     const notes = [
-      undone.skipped.length ? `${undone.skipped.map(baseName).join(", ")} changed since, left as is` : "",
-      undone.failed.length ? `${undone.failed.map(baseName).join(", ")} couldn't be restored` : "",
+      undone.skipped.length ? t("skipped", { names: undone.skipped.map(baseName).join(", ") }) : "",
+      undone.failed.length ? t("notRestored", { names: undone.failed.map(baseName).join(", ") }) : "",
     ].filter(Boolean);
     return (
       <p className="text-ui-caption text-fg-muted">
-        Undone{notes.length ? ` · ${notes.join(" · ")}` : ""}
+        {[t("undone"), ...notes].join(" · ")}
       </p>
     );
   }
@@ -37,8 +39,8 @@ export default function TurnSummary({ turnId, onUndo }: { turnId: string; onUndo
   if (!paths.length && !trashed) return null;
 
   const parts = [
-    paths.length === 1 ? `Changed ${baseName(paths[0])}` : paths.length ? `Changed ${paths.length} files` : "",
-    trashed ? `${trashed} in Trash` : "",
+    paths.length === 1 ? t("changedOne", { name: baseName(paths[0]) }) : paths.length ? t("changedMany", { count: paths.length }) : "",
+    trashed ? t("inTrash", { count: trashed }) : "",
   ].filter(Boolean);
 
   return (
@@ -56,7 +58,7 @@ export default function TurnSummary({ turnId, onUndo }: { turnId: string; onUndo
         }}
       >
         <HiOutlineReply size={13} aria-hidden="true" />
-        {undoing ? "Undoing…" : "Undo"}
+        {undoing ? t("undoing") : t("undo")}
       </Button>
     </div>
   );

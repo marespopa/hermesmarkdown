@@ -4,6 +4,7 @@ import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { atom_pinnedNotePaths } from "@/app/atoms/pin-atoms";
 import { usePins } from "@/app/hooks/use-pins";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   atom_activeFilePath,
   atom_activePaneId,
@@ -58,6 +59,9 @@ export type EditorCommandsProps = {
 
 export function useEditorCommandContext(props: EditorCommandsProps) {
   const router = useRouter();
+  // The commands' words, in the app's language (`editor.commands`).
+  const t = useTranslations("editor");
+  const locale = useLocale();
   const {
     openVault,
     addLibraryFolder,
@@ -126,6 +130,8 @@ export function useEditorCommandContext(props: EditorCommandsProps) {
 
   return {
     ...props,
+    t,
+    locale,
     router,
     openVault,
     addLibraryFolder,

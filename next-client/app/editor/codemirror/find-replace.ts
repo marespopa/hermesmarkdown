@@ -1,23 +1,39 @@
-import { EditorState, type Extension } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
+import { Compartment, EditorState, type Extension } from "@codemirror/state";
+import { EditorView, ViewPlugin } from "@codemirror/view";
+import { appT, onAppLanguageChange } from "@/app/i18n/app-translator";
+import { appLanguageChanged } from "./app-language";
 import { search } from "@codemirror/search";
 
 // In-note find and replace (Mod-f; searchKeymap is bound in extensions.ts):
 // @codemirror/search's panel, pinned to the top of the sheet and restyled
-// to the app's chrome. Labels are capitalized through CM6's phrase table.
-const findPhrases = EditorState.phrases.of({
-  Find: "Find",
-  Replace: "Replace",
-  next: "Next",
-  previous: "Previous",
-  all: "All",
-  "match case": "Match case",
-  regexp: "Regex",
-  "by word": "Whole word",
-  replace: "Replace",
-  "replace all": "Replace all",
-  close: "Close",
-});
+// to the app's chrome. Its labels come through CM6's phrase table, in the
+// app's language (`editor.cm.find`), swapped when the language changes.
+function findPhrases(): Extension {
+  const t = appT("editor");
+  return EditorState.phrases.of({
+    Find: t("cm.find.find"),
+    Replace: t("cm.find.replace"),
+    next: t("cm.find.next"),
+    previous: t("cm.find.previous"),
+    all: t("cm.find.all"),
+    "match case": t("cm.find.matchCase"),
+    regexp: t("cm.find.regexp"),
+    "by word": t("cm.find.byWord"),
+    replace: t("cm.find.replace"),
+    "replace all": t("cm.find.replaceAll"),
+    close: t("cm.find.close"),
+  });
+}
+
+const phrasesCompartment = new Compartment();
+
+// On a language change: new phrases, and `appLanguageChanged` so widgets
+// that cache their words draw again.
+const followAppLanguage = ViewPlugin.define((view) => ({
+  destroy: onAppLanguageChange(() => {
+    view.dispatch({ effects: [phrasesCompartment.reconfigure(findPhrases()), appLanguageChanged.of(null)] });
+  }),
+}));
 
 const findReplaceTheme = EditorView.theme({
   ".cm-panels": {
@@ -118,5 +134,5 @@ const findReplaceTheme = EditorView.theme({
 });
 
 export function findReplace(): Extension {
-  return [search({ top: true }), findPhrases, findReplaceTheme];
+  return [search({ top: true }), phrasesCompartment.of(findPhrases()), followAppLanguage, findReplaceTheme];
 }

@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, waitFor } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createStore, Provider } from "jotai";
 import { atom_pins } from "@/app/atoms/pin-atoms";

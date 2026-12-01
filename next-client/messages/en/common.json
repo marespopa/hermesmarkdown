@@ -12,7 +12,16 @@
     "label": "Theme: {mode}",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "palette": "{name} theme",
+    "palettes": {
+      "quartz": "Neutral page, blue caret",
+      "paper": "Grey-white paper, blue ink",
+      "sepia": "Warm cream, for reading",
+      "onyx": "Neutral dark, blue caret",
+      "ink": "Dark paper, ink blue",
+      "nord": "Arctic blue"
+    }
   },
   "language": {
     "label": "Language: {name}",

@@ -1,5 +1,6 @@
 import React from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider, createStore } from "jotai";
 import { atom_aiEnabled, atom_aiProvider, atom_aiWebSearchEnabled, atom_claudeKey, atom_isAiConfigured, atom_ollamaBaseUrl, atom_selectedAiModel, atom_ollamaKey } from "@/app/atoms/ui-atoms";
@@ -80,7 +81,7 @@ describe("AiSettings", () => {
 
     expect(store.get(atom_isAiConfigured)).toBe(true);
     expect(screen.getByText("API key (optional)")).toBeInTheDocument();
-    expect(await screen.findByText("No models found. Pull a model first (ollama pull <model>), then refresh.")).toBeInTheDocument();
+    expect(await screen.findByText("No models found. Pull a model first with ollama pull, then refresh.")).toBeInTheDocument();
     expect(screen.queryByText("Remove key")).not.toBeInTheDocument();
     expect(screen.queryByText("Reset URL")).not.toBeInTheDocument();
 

@@ -39,26 +39,27 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     toggleNotePin,
     vaultDescriptor,
     vaultHandle,
+    t,
   } = context;
 
   const lifecycle: Command[] = [
     {
       id: "save-file",
-      label: "Save",
+      label: t("commands.save"),
       shortcut: formatShortcut("S"),
       keywords: "save write",
       action: onSave,
     },
     {
       id: "new-file",
-      label: "New File",
+      label: t("commands.newFile"),
       keywords: "create note draft new file",
       action: onNewFile,
     },
     ...(vaultHandle
       ? [{
           id: "new-board",
-          label: "New board",
+          label: t("commands.newBoard"),
           category: "Vault" as const,
           keywords: "board canvas drawing sketch whiteboard excalidraw draw diagram",
           action: () => { void createBoard(); },
@@ -67,7 +68,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(vaultHandle
       ? [{
           id: "insert-template",
-          label: "Insert template…",
+          label: t("commands.insertTemplate"),
           category: "Vault" as const,
           keywords: "template insert apply selection wrap",
           closeFirst: true,
@@ -76,7 +77,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
         },
         {
           id: "save-as-template",
-          label: "Save as template…",
+          label: t("commands.saveAsTemplate"),
           category: "Vault" as const,
           keywords: "template save create from note preset",
           closeFirst: true,
@@ -85,7 +86,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
         },
         {
           id: "new-template",
-          label: "New template…",
+          label: t("commands.newTemplate"),
           category: "Vault" as const,
           keywords: "create template add template new template wizard folder template make your own",
           // The template wizard: a note or folder template, blank, from a
@@ -94,7 +95,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
         },
         {
           id: "new-from-folder-template",
-          label: "New from folder template…",
+          label: t("commands.newFromFolderTemplate"),
           category: "Vault" as const,
           keywords: "folder template scaffold structure project new folder from template copy",
           // Pick a folder template (_templates/<F>/ with scaffold: true in its
@@ -105,13 +106,13 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
       : []),
     {
       id: "export-file",
-      label: "Export as Markdown",
+      label: t("commands.exportMarkdown"),
       keywords: "export download save copy md file note",
       action: onExport,
     },
     {
       id: "import-file",
-      label: "Open File from Disk…",
+      label: t("commands.openFromDisk"),
       category: "Vault",
       // Opens a Markdown or text file from the device as a draft; Import
       // Files into Vault… (vault-storage-commands) copies files in instead.
@@ -124,7 +125,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(activeFilePath && activeIsBoard
       ? [{
           id: "toggle-board-markdown",
-          label: boardMarkdownPaths.has(activeFilePath) ? "Open as Board" : "Edit Board as Markdown",
+          label: boardMarkdownPaths.has(activeFilePath) ? t("commands.openAsBoard") : t("commands.boardAsMarkdown"),
           category: "Document" as const,
           keywords: "board markdown raw source json repair edit",
           action: () => toggleBoardMarkdown(activeFilePath),
@@ -132,7 +133,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
           // The way back to a plain note: takes the drawing and the board
           // frontmatter out (asking first when there is a drawing).
           id: "convert-board-to-note",
-          label: "Convert Board to Note",
+          label: t("commands.convertBoard"),
           category: "Document" as const,
           keywords: "board note markdown plain text back undo remove drawing turn into md",
           action: () => { void convertBoardToNote(activeFilePath); },
@@ -141,7 +142,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(activeFileHandle
       ? [{
           id: "duplicate-current-file",
-          label: "Duplicate File",
+          label: t("commands.duplicateFile"),
           category: "Document" as const,
           keywords: "copy clone note file current",
           action: () => duplicateFile(activeFileHandle),
@@ -150,7 +151,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(activeFileHandle && vaultHandle
       ? [{
           id: "move-current-file",
-          label: "Move File…",
+          label: t("commands.moveFile"),
           category: "Document" as const,
           keywords: "relocate folder note file current",
           action: async () => {
@@ -160,12 +161,12 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
             }
             directories.sort((a, b) => a.name.localeCompare(b.name));
             const destination = await dialog.select(
-              "Choose a destination folder:",
+              t("commands.chooseDestination"),
               [
-                { label: `/ ${vaultDisplayName(vaultDescriptor, vaultHandle.name)} (root)`, value: "__root__" },
+                { label: t("commands.vaultRoot", { name: vaultDisplayName(vaultDescriptor, vaultHandle.name) }), value: "__root__" },
                 ...directories.map((directory) => ({ label: directory.name, value: directory.name })),
               ],
-              "Move File",
+              t("commands.moveFileTitle"),
             );
             if (!destination) return;
             const target = destination === "__root__"
@@ -181,7 +182,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(vaultHandle && activeFileHandle && activeFilePath
       ? [{
           id: "toggle-note-pin",
-          label: pinnedNotePaths.includes(activeFilePath) ? "Unpin File" : "Pin File",
+          label: pinnedNotePaths.includes(activeFilePath) ? t("commands.unpinFile") : t("commands.pinFile"),
           keywords: "pin unpin pinned favorite top palette files",
           action: () => toggleNotePin(activeFilePath),
         }]
@@ -189,14 +190,14 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(vaultHandle
       ? [{
           id: "close-vault",
-          label: "Close Vault",
+          label: t("commands.closeVault"),
           keywords: "disconnect vault switch exit",
           action: async () => {
             const confirmed = await dialog.confirm(
-              "You can reopen it later — this just disconnects the current vault.",
-              "Close this vault?",
-              "Close Vault",
-              "Cancel",
+              t("commands.closeVaultBody"),
+              t("commands.closeVaultTitle"),
+              t("commands.closeVault"),
+              t("commands.cancel"),
             );
             if (confirmed) closeVault();
           },
@@ -205,7 +206,7 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(activeLeaf && activeLeaf.openFilePaths.length > 0
       ? [{
           id: "copy-markdown",
-          label: "Copy Contents",
+          label: t("commands.copyContents"),
           // Any open file: a note's Markdown, a code file's source.
           keywords: "copy clipboard content markdown text code source",
           action: () => { void handleCopy(); },
@@ -214,39 +215,39 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(activeFileHandle
       ? [{
           id: "rename-current-file",
-          label: "Rename File",
+          label: t("commands.renameFile"),
           keywords: "rename move note file current title",
-          disabledReason: activeFileBusy ? "The file is being changed" : undefined,
+          disabledReason: activeFileBusy ? t("commands.fileBusy") : undefined,
           action: () => renameFile(activeFileHandle, undefined, activeFilePath ?? undefined),
         }]
       : []),
     ...(activeFileHandle
       ? [{
           id: "delete-current-file",
-          label: "Delete File",
+          label: t("commands.deleteFile"),
           keywords: "delete remove trash note file current",
-          disabledReason: activeFileBusy ? "The file is being changed" : undefined,
+          disabledReason: activeFileBusy ? t("commands.fileBusy") : undefined,
           action: () => deleteFile(activeFileHandle, activeFilePath),
         }]
       : []),
     ...(vaultHandle && onRefreshVault
       ? [{
           id: "refresh-vault",
-          label: "Refresh Vault",
+          label: t("commands.refreshVault"),
           keywords: "rescan reload vault files",
           action: () => onRefreshVault(),
         }]
       : []),
     {
       id: "create-new-vault",
-      label: "Create New Vault",
+      label: t("commands.createVault"),
       keywords: "vault new folder",
       // Asks disk or browser where both work (NewVaultDialog).
       action: () => setNewVaultFlowOpen(true),
     },
     {
       id: "open-vault",
-      label: "Open Vault",
+      label: t("commands.openVault"),
       keywords: "vault folder",
       action: () => openVault(),
     },
@@ -255,21 +256,21 @@ export function buildDocumentVaultCommandGroups(context: EditorCommandContext) {
     ...(vaultHandle && isVaultSupported && vaultDescriptor?.kind === "local"
       ? [{
           id: "add-library-folder",
-          label: "Add Folder to Library",
+          label: t("commands.addLibraryFolder"),
           keywords: "vault folder open another second multiple library mount",
           action: () => void addLibraryFolder(),
         }]
       : []),
     ...libraryMounts(vaultHandle).map((mount) => ({
       id: `remove-library-folder:${mount.name}`,
-      label: `Remove “${mount.name}” from Library`,
+      label: t("commands.removeLibraryFolder", { name: mount.name }),
       keywords: "library folder close unmount",
       action: () => void removeLibraryFolder(mount.name),
     })),
     ...(vaultHandle
       ? [{
           id: "new-folder",
-          label: "New Folder",
+          label: t("commands.newFolder"),
           keywords: "create directory",
           action: createFolder,
         }]

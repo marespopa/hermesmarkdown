@@ -1,4 +1,6 @@
 import { CompletionContext, CompletionResult, Completion, startCompletion } from "@codemirror/autocomplete";
+import { appT } from "@/app/i18n/app-translator";
+import { slashText } from "./slash-text";
 import { EditorView } from "@codemirror/view";
 import { EditorSelection } from "@codemirror/state";
 import {
@@ -132,11 +134,16 @@ const FRONTMATTER_FLAG_SENTINELS: Record<string, string> = {
   [MARK_PRIVATE_SENTINEL]: "private",
 };
 
-const DEFAULT_TABLE =
-  `| ${CURSOR_SENTINEL}Header 1 | Header 2 | Header 3 |\n` +
-  `| -------- | -------- | -------- |\n` +
-  `|          |          |          |\n` +
-  `|          |          |          |`;
+// The table /table inserts, its headers in the app's language.
+function defaultTable(): string {
+  const [a, b, c] = [1, 2, 3].map((n) => appT("editor")("cm.tableHeader", { n }));
+  const rule = (h: string) => "-".repeat(Math.max(8, h.length));
+  const blank = (h: string) => " ".repeat(Math.max(8, h.length));
+  return `| ${CURSOR_SENTINEL}${a} | ${b} | ${c} |\n` +
+    `| ${rule(a)} | ${rule(b)} | ${rule(c)} |\n` +
+    `| ${blank(a)} | ${blank(b)} | ${blank(c)} |\n` +
+    `| ${blank(a)} | ${blank(b)} | ${blank(c)} |`;
+}
 
 export function applyTemplate(
   view: EditorView,
@@ -211,7 +218,7 @@ export function applyTemplate(
     return;
   }
   if (content === TABLE_DIALOG_SENTINEL) {
-    insertPlainContent(view, from, to, DEFAULT_TABLE);
+    insertPlainContent(view, from, to, defaultTable());
     return;
   }
   const cursorPos = insertPlainContent(view, from, to, content);
@@ -313,7 +320,7 @@ export function createSlashMenuSource(callbacksRef: { current: SlashMenuCallback
     const from = line.from + slashIndex;
     const fileOptions: Completion[] = embedFiles.map((path) => ({
       label: path.split("/").pop()!.replace(/\.md$/, ""),
-      detail: path.includes("/") ? `Embed · ${path.split("/").slice(0, -1).join("/")}` : "Embed file",
+      detail: path.includes("/") ? appT("editor")("cm.embedIn", { folder: path.split("/").slice(0, -1).join("/") }) : appT("editor")("cm.embedFile"),
       apply: (view, _completion, applyFrom, applyTo) => {
         const insert = `/${path}`;
         view.dispatch({
@@ -340,7 +347,12 @@ export function createSlashMenuSource(callbacksRef: { current: SlashMenuCallback
     // Offer only the privacy commands that would change this note.
     const isPrivate = isPrivateContent(context.state.doc.toString());
     const hidden = isPrivate ? [MARK_PRIVATE_SENTINEL] : [MARK_PUBLIC_SENTINEL];
-    const commands = [...BLOCK_COMMANDS, ...templates.filter((t) => !hidden.includes(t.content))];
+    // Shown and searched in the app's language; the English label stays a
+    // search alias, so "/table" works in every language.
+    const commands = [...BLOCK_COMMANDS, ...templates.filter((t) => !hidden.includes(t.content))].map((command) => {
+      const text = slashText(command);
+      return { ...command, label: text.label, description: text.description, aliases: [...(command.aliases ?? []), command.label] };
+    });
     const matches = rankSlashCommands(commands, query);
     if (matches.length === 0 && fileOptions.length === 0) return null;
 

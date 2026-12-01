@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { HiMinus, HiOutlineArrowsExpand, HiOutlineDownload, HiOutlineDesktopComputer, HiPlus } from "react-icons/hi";
 import Button from "@/app/components/Button";
 
@@ -54,6 +55,7 @@ export default function MermaidViewer({
   downloadName = "diagram.svg",
   emptyText,
 }: Props) {
+  const t = useTranslations("editor.viewer");
   const [scale, setScale] = useState<number>(1);
   const diagramSize = svg ? getDiagramSize(svg) : null;
   const previewRef = useRef<HTMLDivElement>(null);
@@ -265,7 +267,7 @@ export default function MermaidViewer({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
       >
-        {loading && !svg && <div className="flex items-center justify-center h-full">Rendering…</div>}
+        {loading && !svg && <div className="flex items-center justify-center h-full">{t("rendering")}</div>}
         {!loading && !svg && !error && emptyText && (
           <div className="flex items-center justify-center h-full text-fg-muted">{emptyText}</div>
         )}
@@ -279,13 +281,13 @@ export default function MermaidViewer({
         )}
         {svg && (
           <div className="sticky bottom-0 left-1/2 z-10 flex w-fit -translate-x-1/2 items-center gap-1 rounded-md border border-edge bg-paper-light p-1 shadow-sm dark:bg-paper-dark">
-            <Button variant="pill-icon" onClick={zoomOut} aria-label="Zoom out" title="Zoom out"><HiMinus size={16} /></Button>
-            <span className="min-w-11 text-center text-ui-caption text-ink-muted dark:text-stone">{Math.round(scale * 100)}%</span>
-            <Button variant="pill-icon" onClick={zoomIn} aria-label="Zoom in" title="Zoom in"><HiPlus size={16} /></Button>
-            <Button variant="pill-icon" onClick={actualSize} aria-label="Actual size" title="Actual size (1)"><span className="text-ui-caption font-medium">1:1</span></Button>
-            <Button variant="pill-icon" onClick={fitWidth} aria-label="Fit entire diagram" title="Fit diagram"><HiOutlineArrowsExpand size={16} /></Button>
-            <Button variant="pill-icon" onClick={toggleFullscreen} aria-label={fullscreen ? "Exit full screen" : "Full screen"} title={fullscreen ? "Exit full screen (Esc)" : "Full screen (F)"} aria-pressed={fullscreen}><HiOutlineDesktopComputer size={16} /></Button>
-            <Button variant="pill-icon" onClick={downloadSVG} aria-label="Download diagram" title="Download SVG"><HiOutlineDownload size={16} /></Button>
+            <Button variant="pill-icon" onClick={zoomOut} aria-label={t("zoomOut")} title={t("zoomOut")}><HiMinus size={16} /></Button>
+            <span className="min-w-11 text-center text-ui-caption text-ink-muted dark:text-stone">{`${Math.round(scale * 100)}%`}</span>
+            <Button variant="pill-icon" onClick={zoomIn} aria-label={t("zoomIn")} title={t("zoomIn")}><HiPlus size={16} /></Button>
+            <Button variant="pill-icon" onClick={actualSize} aria-label={t("actualSize")} title={t("actualSizeTitle")}><span className="text-ui-caption font-medium">{"1:1"}</span></Button>
+            <Button variant="pill-icon" onClick={fitWidth} aria-label={t("fitLabel")} title={t("fit")}><HiOutlineArrowsExpand size={16} /></Button>
+            <Button variant="pill-icon" onClick={toggleFullscreen} aria-label={fullscreen ? t("exitFullScreen") : t("fullScreen")} title={fullscreen ? t("exitFullScreenTitle") : t("fullScreenTitle")} aria-pressed={fullscreen}><HiOutlineDesktopComputer size={16} /></Button>
+            <Button variant="pill-icon" onClick={downloadSVG} aria-label={t("download")} title={t("downloadTitle")}><HiOutlineDownload size={16} /></Button>
           </div>
         )}
       </div>

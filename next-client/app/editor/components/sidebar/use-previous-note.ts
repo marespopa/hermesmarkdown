@@ -5,6 +5,7 @@ import { useStore } from "jotai";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { showErrorToast } from "@/app/components/Toastr";
 import { useSidebarNavigation } from "./use-sidebar-navigation";
+import { appT } from "@/app/i18n/app-translator";
 
 // Ctrl/Cmd+0, back to the note opened before this one, however either was
 // opened (a pin, Files, the palette, a link…). Pressing it again returns, so
@@ -31,7 +32,7 @@ export function usePreviousNote(activePath: string | null) {
     if (!handle) {
       if (path === previous.current) previous.current = null;
       else last.current = null;
-      showErrorToast(`“${path.split("/").pop()}” isn't in this vault any more.`);
+      showErrorToast(appT("files")("open.noLongerInVault", { name: path.split("/").pop() ?? path }));
       return true;
     }
     void openHandle(handle, path);

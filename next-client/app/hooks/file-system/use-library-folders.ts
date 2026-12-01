@@ -25,6 +25,7 @@ import { saveLibraryMounts } from "@/app/services/library-store";
 import { requestPermissionFromUserGesture } from "@/app/services/idb";
 import { SKIPPED_DIRS } from "./vault-scan";
 import { isVaultSupported, withPickerLock } from "./shared";
+import { appT } from "@/app/i18n/app-translator";
 
 interface Args {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -85,7 +86,7 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
     const current = store.get(atom_vaultHandle);
     const vaultKey = store.get(atom_vaultKey);
     if (!current || !vaultKey || store.get(atom_vaultDescriptor)?.kind !== "local" || !isVaultSupported) {
-      toast.error("Folders can be added to a vault opened from disk.");
+      toast.error(appT("files")("library.diskOnly"));
       return false;
     }
     const picked = await withPickerLock(async () => {
@@ -102,12 +103,12 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
     const mounts = [...libraryMounts(current)];
     // A folder already in the library (or holding it) would list notes twice.
     if (await isWithin(primary, picked) || await isWithin(picked, primary)) {
-      toast.error(`“${picked.name}” is already part of this vault.`);
+      toast.error(appT("files")("library.partOfVault", { name: picked.name }));
       return false;
     }
     for (const mount of mounts) {
       if (await isWithin(mount.handle, picked) || await isWithin(picked, mount.handle)) {
-        toast.error(`“${picked.name}” is already in the library.`);
+        toast.error(appT("files")("library.alreadyIn", { name: picked.name }));
         return false;
       }
     }
@@ -127,13 +128,13 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
       console.error("Failed to save the library's folders:", err);
       await shown.catch(() => undefined);
       await applyLibrary(libraryOf(primary, mounts));
-      toast.error(`Couldn't add “${picked.name}”.`);
+      toast.error(appT("files")("library.addFailed", { name: picked.name }));
       return false;
     }
     await shown;
     // Files opens on it: the folder unfolded, selected and scrolled to.
     store.set(atom_showFolderInFiles, name);
-    toast.success(`Added “${name}” to the library`);
+    toast.success(appT("files")("library.added", { name }));
     return true;
   }, [store, applyLibrary]);
 
@@ -150,7 +151,7 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
       ([path, state]) => inFolder(path) && state.content !== state.lastSavedContent,
     );
     if (unsaved) {
-      toast.error(`Save the notes open from “${name}” first.`);
+      toast.error(appT("files")("library.saveFirst", { name }));
       return false;
     }
 
@@ -173,11 +174,11 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
       console.error("Failed to save the library's folders:", err);
       await shown.catch(() => undefined);
       await applyLibrary(libraryOf(primary, mounts));
-      toast.error(`Couldn't remove “${name}”.`);
+      toast.error(appT("files")("library.removeFailed", { name }));
       return false;
     }
     await shown;
-    toast.success(`Removed “${name}” from the library. Its files are untouched.`);
+    toast.success(appT("files")("library.removed", { name }));
     return true;
   }, [store, applyLibrary]);
 
@@ -194,7 +195,7 @@ export function useLibraryFolders({ scanVault, indexVaultTags }: Args) {
       console.warn("Couldn't ask for the folder's access:", err);
     }
     if (!granted) {
-      toast.error(`“${name}” stays locked until access is allowed.`);
+      toast.error(appT("files")("library.staysLocked", { name }));
       return false;
     }
     // The library may have changed while the prompt was open.

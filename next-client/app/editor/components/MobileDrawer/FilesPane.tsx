@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_workspaceLayout } from "@/app/atoms/atoms";
 import { atom_vaultHandle } from "@/app/atoms/vault-atoms";
 import { useVaultFileSearch } from "../../hooks/useVaultFileSearch";
@@ -15,6 +16,7 @@ const NO_TAGS: string[] = [];
 // the same tree the desktop sidebar shows. Opening a note puts the drawer
 // away at once, then reads the note behind it.
 export default function FilesPane({ onOpened }: { onOpened: () => void }) {
+  const t = useTranslations("shell.drawer");
   const hasVault = !!useAtomValue(atom_vaultHandle);
   const workspaceLayout = useAtomValue(atom_workspaceLayout);
   const navigation = useSidebarNavigation();
@@ -22,7 +24,7 @@ export default function FilesPane({ onOpened }: { onOpened: () => void }) {
   const { allFiles, folderPaths } = useVaultFileSearch({ selectedTags: NO_TAGS, panel: "files", rememberedTree: true });
   const currentPath = navigation.onEditor ? workspaceLayout.rootContainer.activeFilePath ?? null : null;
 
-  if (!hasVault) return <p className="px-4 py-3 text-ui-footnote text-fg-muted">Open a vault to see its files.</p>;
+  if (!hasVault) return <p className="px-4 py-3 text-ui-footnote text-fg-muted">{t("openVault")}</p>;
   return (
     <div className="px-2 pt-1">
       <SidebarFiles

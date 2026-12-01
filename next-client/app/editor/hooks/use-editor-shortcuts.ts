@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import type React from "react";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { atom_companionOpen } from "@/app/atoms/companion-atoms";
@@ -41,7 +42,7 @@ export function useEditorShortcuts({
   const setKeyboardShortcutsOpen = useSetAtom(atom_keyboardShortcutsOpen);
   // Desktop shows the sidebar's Files tree; mobile leaves for the Files page
   // through the unsaved-changes guard.
-  const navigateToFiles = useCallback((path: string) => void navigateWithGuard(path, "Files"), [navigateWithGuard]);
+  const navigateToFiles = useCallback((path: string) => void navigateWithGuard(path, appT("editor")("hooks.files")), [navigateWithGuard]);
   const showFiles = useShowFiles(navigateToFiles);
 
   useEffect(() => {

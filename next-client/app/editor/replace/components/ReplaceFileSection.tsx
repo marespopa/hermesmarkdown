@@ -1,8 +1,10 @@
 "use client";
 
 import { memo, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/app/components/Button";
 import { formatCount } from "@/app/components/CountBadge";
+import { appT } from "@/app/i18n/app-translator";
 import { expandReplacement, type ReplaceMatch } from "@/app/workers/replace-search";
 import type { ReplaceFileResult } from "@/app/workers/text-grep-protocol";
 
@@ -28,10 +30,9 @@ interface Props {
   onOpen: (path: string, line: number, column: number) => void;
 }
 
-const STATE_MESSAGE: Partial<Record<FileState, string>> = {
-  skipped: "Changed since the preview — search again",
-  failed: "Couldn't write this file",
-};
+// A file's note under its header, by state.
+const stateMessage = (state: FileState) =>
+  state === "skipped" ? appT("pages")("replace.skipped") : state === "failed" ? appT("pages")("replace.failed") : null;
 
 const ROW_HIT = "[@media(pointer:coarse)]:min-h-11";
 
@@ -45,6 +46,7 @@ function MatchRow({ match, path, template, regex, checked, locked, onToggle, onO
   onToggle: (path: string, ordinal: number) => void;
   onOpen: (path: string, line: number, column: number) => void;
 }) {
+  const t = useTranslations("pages.replace");
   const replacement = expandReplacement(template, match, regex);
   return (
     <li className={`flex items-center gap-2 px-3 ${ROW_HIT}`}>
@@ -54,13 +56,13 @@ function MatchRow({ match, path, template, regex, checked, locked, onToggle, onO
           checked={checked}
           disabled={locked}
           onChange={() => onToggle(path, match.ordinal)}
-          aria-label={`Replace match on line ${match.line}`}
+          aria-label={t("matchOnLine", { line: match.line })}
         />
       </label>
       <Button
         variant="unstyled"
         onClick={() => onOpen(path, match.line, match.column)}
-        aria-label={`Open ${path} at line ${match.line}`}
+        aria-label={t("openAtLine", { path, line: match.line })}
         className="w-10 shrink-0 text-right text-ui-caption tabular-nums text-fg-faint hover:text-fg"
       >
         {match.line}
@@ -79,6 +81,7 @@ function MatchRow({ match, path, template, regex, checked, locked, onToggle, onO
 // then each match as before → after with its own checkbox. Memoized: typing in
 // Replace with re-renders the rows; checking a match re-renders its file only.
 export default memo(function ReplaceFileSection({ file, template, regex, excluded, state, replacedCount, onToggleMatch, onToggleFile, onOpen }: Props) {
+  const t = useTranslations("pages.replace");
   const total = file.matches.length;
   const includedCount = total - (excluded?.size ?? 0);
   const checkbox = useRef<HTMLInputElement>(null);
@@ -106,7 +109,7 @@ export default memo(function ReplaceFileSection({ file, template, regex, exclude
             checked={includedCount > 0}
             disabled={locked}
             onChange={() => onToggleFile(file.path, includedCount === 0)}
-            aria-label={`Replace in ${file.path}`}
+            aria-label={t("inFile", { path: file.path })}
           />
         </label>
         <span className="min-w-0 flex-1 truncate text-ui-footnote">
@@ -114,15 +117,15 @@ export default memo(function ReplaceFileSection({ file, template, regex, exclude
           {folder && <span className="ml-2 text-fg-faint">{folder}</span>}
         </span>
         {state === "replaced" ? (
-          <span className="shrink-0 text-ui-caption text-fg-muted">Replaced {formatCount(replacedCount ?? 0)}</span>
+          <span className="shrink-0 text-ui-caption text-fg-muted">{t("replacedCount", { count: replacedCount ?? 0 })}</span>
         ) : (
           <span className="shrink-0 text-ui-caption tabular-nums text-fg-muted">{formatCount(total)}</span>
         )}
-        <Button variant="small" onClick={() => onOpen(file.path, first.line, first.column)} aria-label={`Open ${file.path}`} className="shrink-0">
-          Open
+        <Button variant="small" onClick={() => onOpen(file.path, first.line, first.column)} aria-label={t("openFile", { path: file.path })} className="shrink-0">
+          {t("open")}
         </Button>
       </header>
-      {state && STATE_MESSAGE[state] && <p className="px-3 py-2 text-ui-footnote text-fg-muted">{STATE_MESSAGE[state]}</p>}
+      {state && stateMessage(state) && <p className="px-3 py-2 text-ui-footnote text-fg-muted">{stateMessage(state)}</p>}
       {state !== "replaced" && (
         <ul>
           {file.matches.map((match) => (

@@ -2,6 +2,7 @@
 
 import toast from "react-hot-toast";
 import Button from "@/app/components/Button";
+import { appT } from "@/app/i18n/app-translator";
 
 const UNDO_TOAST_MS = 6000;
 
@@ -21,7 +22,7 @@ export function showUndoToast(message: string, onUndo: () => void, options: { id
           }}
           className="shrink-0 rounded-md px-2 py-0.5 text-ui-footnote font-semibold text-accent hover:bg-fill"
         >
-          Undo
+          {appT("files")("undo.button")}
         </Button>
       </span>
     ),

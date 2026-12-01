@@ -16,6 +16,7 @@ import { readFolderSource, rollbackScaffold, ScaffoldClashError, writeScaffold }
 import { ensureVaultFolder } from "./unique-file";
 import { NEW_TEMPLATE_BODY } from "./use-template-create";
 import { holdVaultSync } from "./vault-sync-hold";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseTemplateWizardProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -70,16 +71,16 @@ export function useTemplateWizard({ scanVault, indexVaultTags, openFile, createT
     }
     const folders = store.get(atom_vaultFolderPaths).filter((p) => !isHiddenSegment(p)).sort((a, b) => a.localeCompare(b));
     const picked = await dialog.select(
-      "Choose the folder to copy:",
+      appT("files")("templates.chooseFolderToCopy"),
       folders.map((path) => ({ label: path, value: path })),
-      "New folder template",
+      appT("files")("templates.newFolderTemplate"),
     );
     if (!picked) return null;
     try {
-      return (await withSlowNotice(`Reading ${picked}…`, () => readFolderSource(vault, String(picked), String(picked)))).entries;
+      return (await withSlowNotice(appT("files")("templates.reading", { name: String(picked) }), () => readFolderSource(vault, String(picked), String(picked)))).entries;
     } catch (err) {
       console.warn("Couldn't read the folder for a template:", err);
-      toast.error(`Couldn't read ${picked}`);
+      toast.error(appT("files")("templates.readFailed", { name: String(picked) }));
       return null;
     }
   }, [store, dialog]);
@@ -90,7 +91,7 @@ export function useTemplateWizard({ scanVault, indexVaultTags, openFile, createT
   ): Promise<boolean> => {
     const name = folderTemplateName(result.name);
     if (!name) {
-      toast.error("Give the template a name");
+      toast.error(appT("files")("templates.needsName"));
       return false;
     }
     const folderName = result.askName ? `{{${name}}}` : name;
@@ -103,26 +104,26 @@ export function useTemplateWizard({ scanVault, indexVaultTags, openFile, createT
       try {
         templatesDir = await ensureVaultFolder(vault, root);
         if (await entryExists(templatesDir, folderName)) {
-          toast.error(`There's already a template named ${name} in ${root}/. Nothing was created.`);
+          toast.error(appT("files")("templates.folderExists", { name, root }));
           return false;
         }
       } catch (err: any) {
-        toast.error(`Couldn't create the folder template ${name}: ${err?.message || "write failed"}`);
+        toast.error(appT("files")("templates.folderCreateFailed", { name, reason: err?.message || appT("files")("templates.writeFailed") }));
         return false;
       }
       const plan = newFolderTemplatePlan(folderName, entries);
       try {
-        const { rootReadme } = await withSlowNotice(`Creating ${name}…`, () => writeScaffold(templatesDir, plan));
+        const { rootReadme } = await withSlowNotice(appT("files")("templates.creating", { name }), () => writeScaffold(templatesDir, plan));
         await scanVault(vault);
         await indexVaultTags();
         const readme = plan.entries.find((e) => e.isRootReadme);
         if (rootReadme && readme) await openFile(rootReadme, `${root}/${readme.path}`, true);
-        toast.success(`Created the folder template ${name}. Use it with New from folder template.`);
+        toast.success(appT("files")("templates.folderCreated", { name }));
         return true;
       } catch (err: any) {
         if (!(err instanceof ScaffoldClashError && err.beforeWrites)) await rollbackScaffold(templatesDir, folderName);
         await scanVault(vault).catch(() => {});
-        toast.error(`Couldn't create the folder template ${name}: ${err?.message || "write failed"}. Nothing was kept.`);
+        toast.error(appT("files")("templates.folderCreateFailedNothingKept", { name, reason: err?.message || appT("files")("templates.writeFailed") }));
         return false;
       }
     });

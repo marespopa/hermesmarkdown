@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtom, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import toast from "react-hot-toast";
 import {
@@ -23,6 +24,7 @@ import {
 } from "../utils/three-way-merge";
 
 export default function ConflictDialog() {
+  const t = useTranslations("editor.conflict");
   const [activeFileHandle] = useAtom(atom_activeFileHandle);
   const [conflict, setConflict] = useAtom(atom_fileConflict);
   const [content, setContent] = useAtom(atom_content);
@@ -52,7 +54,7 @@ export default function ConflictDialog() {
       setConflict(null);
     } catch (error) {
       console.error("Failed to reload externally modified file:", error);
-      toast.error("Failed to reload file");
+      toast.error(t("reloadFailed"));
     }
   };
 
@@ -64,14 +66,14 @@ export default function ConflictDialog() {
       setConflict(null);
     } catch (error) {
       console.error("Failed to keep current changes:", error);
-      toast.error("Failed to access file");
+      toast.error(t("accessFailed"));
     }
   };
 
   const saveMerged = async () => {
     if (!activeFileHandle) return;
     if (countMergeConflicts(mergedText) > 0) {
-      toast.error("Resolve every conflict before saving");
+      toast.error(t("resolveAll"));
       return;
     }
 
@@ -88,7 +90,7 @@ export default function ConflictDialog() {
         [activePath]: { ...files[activePath], snapshots: [] },
       }));
     }
-    toast.success("Merged changes saved");
+    toast.success(t("merged"));
   };
 
   const unresolvedCount = countMergeConflicts(mergedText);
@@ -104,53 +106,53 @@ export default function ConflictDialog() {
       <div className="space-y-4">
         <div>
           <h3 id="conflict-dialog-title" className="text-xl font-semibold">
-            File changed on disk
+            {t("title")}
           </h3>
           <p className="text-ui-footnote">
-            Your current edits and incoming changes diverged. Choose a version or resolve both in the merge editor.
+            {t("intro")}
           </p>
         </div>
 
         {!isMergeOpen ? (
           <div className="grid gap-3 sm:grid-cols-3">
             <Button variant="secondary" onClick={reload} className="min-h-24 text-left">
-              <span className="block font-bold">Accept Incoming</span>
-              <span className="text-ui-footnote font-normal">Discard current edits and reload the file on disk.</span>
+              <span className="block font-bold">{t("acceptIncoming")}</span>
+              <span className="text-ui-footnote font-normal">{t("acceptIncomingHint")}</span>
             </Button>
             <Button variant="secondary" onClick={keepCurrent} className="min-h-24 text-left">
-              <span className="block font-bold">Keep Current</span>
-              <span className="text-ui-footnote font-normal">Keep edits and overwrite the disk version on the next save.</span>
+              <span className="block font-bold">{t("keepCurrent")}</span>
+              <span className="text-ui-footnote font-normal">{t("keepCurrentHint")}</span>
             </Button>
             <Button variant="primary" onClick={startMerge} className="min-h-24 text-left">
-              <span className="block font-bold">Resolve in Merge Editor</span>
-              <span className="text-ui-footnote font-normal">Review current, incoming, and merged result side by side.</span>
+              <span className="block font-bold">{t("merge")}</span>
+              <span className="text-ui-footnote font-normal">{t("mergeHint")}</span>
             </Button>
           </div>
         ) : (
           <>
             <div className="grid gap-3 lg:grid-cols-3">
-              <Preview label="Current change" content={content} />
-              <Preview label="Incoming change" content={conflict.remoteContent} />
-              <Preview label="Common base" content={lastSavedContent} />
+              <Preview label={t("current")} content={content} />
+              <Preview label={t("incoming")} content={conflict.remoteContent} />
+              <Preview label={t("base")} content={lastSavedContent} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-ui-footnote">
-                {unresolvedCount === 0 ? "All conflicts resolved" : `${unresolvedCount} unresolved conflict${unresolvedCount === 1 ? "" : "s"}`}
+                {unresolvedCount === 0 ? t("allResolved") : t("unresolved", { count: unresolvedCount })}
               </span>
               {unresolvedCount > 0 && (
                 <>
                   <Button variant="tertiary" onClick={() => setMergedText((text) => resolveMergeConflicts(text, "current"))}>
-                    Accept All Current
+                    {t("acceptAllCurrent")}
                   </Button>
                   <Button variant="tertiary" onClick={() => setMergedText((text) => resolveMergeConflicts(text, "incoming"))}>
-                    Accept All Incoming
+                    {t("acceptAllIncoming")}
                   </Button>
                 </>
               )}
             </div>
             <Textarea
               name="merged-content"
-              label="Result"
+              label={t("result")}
               value={mergedText}
               handleChange={(event) => setMergedText(event.target.value)}
               className="font-mono"
@@ -159,10 +161,10 @@ export default function ConflictDialog() {
             />
             <div className="flex gap-2">
               <Button variant="primary" onClick={saveMerged} disabled={unresolvedCount > 0}>
-                Complete Merge
+                {t("complete")}
               </Button>
               <Button variant="secondary" onClick={() => setIsMergeOpen(false)}>
-                Back
+                {t("back")}
               </Button>
             </div>
           </>

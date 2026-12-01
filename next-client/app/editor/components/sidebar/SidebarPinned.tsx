@@ -5,6 +5,7 @@ import { HiOutlineEmojiHappy } from "react-icons/hi";
 import { TbPinned } from "react-icons/tb";
 import Button from "@/app/components/Button";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_showFolderInFiles, atom_vaultName } from "@/app/atoms/vault-atoms";
 import { atom_sidebarOpen } from "@/app/atoms/ui-atoms";
 import { usePins } from "@/app/hooks/use-pins";
@@ -50,6 +51,7 @@ const SIDEBAR_ROW_CLASS = "flex items-center h-7 rounded-md text-ui-footnote tra
 const DRAG_TYPE = "application/x-hermes-pin";
 
 export default function SidebarPinned({ activePath }: { activePath: string | null }) {
+  const t = useTranslations("shell");
   const rows = usePinnedRows(activePath);
   // Resting on a note's row reads it ahead (useHoverPrefetchHandlers).
   const hoverPrefetch = useHoverPrefetchHandlers();
@@ -66,7 +68,7 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
   const [dropAt, setDropAt] = useState<number | null>(null);
   // The pinned folder whose list is open, under its row.
   const [folderMenu, setFolderMenu] = useState<{ key: string; folder: string; anchor: DOMRect } | null>(null);
-  const vaultName = useAtomValue(atom_vaultName) ?? "Vault";
+  const vaultName = useAtomValue(atom_vaultName) ?? t("pinned.vault");
   const showFolderInFiles = useSetAtom(atom_showFolderInFiles);
   // Hidden, its rows are out of sight: a folder's list opens centred.
   const sidebarOpen = useAtomValue(atom_sidebarOpen);
@@ -153,7 +155,7 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
     },
   };
 
-  if (!rows.length) return <SidebarSection title="Pinned">{null}</SidebarSection>;
+  if (!rows.length) return <SidebarSection title={t("pinned.title")} storageKey="Pinned">{null}</SidebarSection>;
 
   // A right-click (or the menu key: no pointer, so under the row) opens it too.
   const openMenuAt = (key: string) => (event: React.MouseEvent<HTMLElement>) => {
@@ -174,20 +176,20 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
 
   const menuItems = (row: PinnedRow): TabContextMenuItem[] => [
     {
-      label: row.pin.icon ? "Change Icon…" : "Set Icon…",
+      label: row.pin.icon ? t("pinned.changeIconMenu") : t("pinned.setIconMenu"),
       icon: <HiOutlineEmojiHappy {...MENU_ICON} />,
       onClick: () => {
         const rect = rowRefs.current.get(row.key)?.getBoundingClientRect();
         if (rect) setPicker({ key: row.key, anchor: rect });
       },
     },
-    { label: "Unpin", icon: <TbPinned {...MENU_ICON} />, divider: true, onClick: () => void unpin(row.key) },
+    { label: t("pinned.unpin"), icon: <TbPinned {...MENU_ICON} />, divider: true, onClick: () => void unpin(row.key) },
   ];
 
   return (
     <div {...dropTarget}>
-      <SidebarSection title="Pinned">
-        <div role="list" aria-label="Pinned" className="flex flex-col gap-px">
+      <SidebarSection title={t("pinned.title")} storageKey="Pinned">
+        <div role="list" aria-label={t("pinned.title")} className="flex flex-col gap-px">
           {rows.map((row, index) => (
             <div
               key={row.key}
@@ -212,10 +214,10 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
               {/* The icon opens the emoji picker. */}
               <Button
                 variant="unstyled"
-                aria-label={row.pin.icon ? `Change icon of ${row.label}` : `Add icon to ${row.label}`}
+                aria-label={row.pin.icon ? t("pinned.changeIconOf", { name: row.label }) : t("pinned.addIconTo", { name: row.label })}
                 aria-haspopup="dialog"
                 aria-expanded={picker?.key === row.key}
-                title={row.pin.icon ? "Change icon" : "Add icon"}
+                title={row.pin.icon ? t("pinned.changeIcon") : t("pinned.addIcon")}
                 onClick={(event) => {
                   if (picker?.key === row.key) {
                     setPicker(null);
@@ -254,7 +256,7 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
                 aria-busy={row.opening || row.busy || undefined}
                 aria-disabled={row.busy || undefined}
                 aria-keyshortcuts={`Control+${index + 1} Meta+${index + 1}`}
-                title={row.missing ? "Not found in this vault" : row.title}
+                title={row.missing ? t("pinned.notFound") : row.title}
                 className="flex h-full min-w-0 flex-1 items-center gap-2 pl-1.5 pr-2 text-left"
               >
                 <span className={`min-w-0 flex-1 truncate ${row.missing ? "text-fg-faint" : row.busy ? "text-fg-muted" : ""}`}>{row.label}</span>
@@ -278,7 +280,7 @@ export default function SidebarPinned({ activePath }: { activePath: string | nul
             x={menu.x}
             y={menu.y}
             align={menu.align}
-            label={`${menuRow.label} actions`}
+            label={t("menu.actions", { name: menuRow.label })}
             anchorRef={menuButtonRef}
             items={menuItems(menuRow)}
             onClose={() => setMenu(null)}

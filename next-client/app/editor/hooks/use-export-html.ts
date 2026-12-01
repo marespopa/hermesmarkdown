@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import toast from "react-hot-toast";
 import { atom_activeFilePath, atom_content, atom_fileName } from "@/app/atoms/file-atoms";
@@ -21,6 +23,7 @@ import { useExportDisabledReason } from "./use-export-pdf";
 // palette command and answers the toolbar's More → Export as HTML event;
 // a private note that's still veiled can't be exported until it's shown.
 export function useExportHtml() {
+  const t = useTranslations("editor.hooks");
   const store = useStore();
   const compileEmbeds = useCompileEmbeds();
   const disabledReason = useExportDisabledReason();
@@ -45,12 +48,12 @@ export function useExportHtml() {
         return fileToDataUrl(file);
       });
       const fileName = store.get(atom_fileName);
-      const title = h1 ?? (fileName || "Untitled").replace(/\.md$/i, "");
+      const title = h1 ?? (fileName || appT("editor")("hooks.untitled")).replace(/\.md$/i, "");
       const name = downloadText(htmlDocument(title, body), htmlFileName(fileName, title), "text/html");
-      toast.success(`Downloaded ${name}`);
+      toast.success(appT("editor")("hooks.downloaded", { name }));
     } catch (err) {
       console.warn("Export as HTML failed:", err);
-      toast.error("Couldn't export the file as HTML");
+      toast.error(appT("editor")("hooks.htmlFailed"));
     } finally {
       busy.current = false;
     }
@@ -58,7 +61,7 @@ export function useExportHtml() {
 
   useRegisterCommand({
     id: "export-html",
-    label: "Export as HTML",
+    label: t("exportHtml"),
     category: "Document",
     keywords: "html web page export save share publish download standalone file",
     disabledReason,

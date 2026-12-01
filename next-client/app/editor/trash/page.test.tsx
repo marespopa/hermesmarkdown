@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom";
 import TrashPage from "./page";
@@ -70,5 +71,16 @@ describe("TrashPage", () => {
     fileSystem.vaultHandle = null;
     render(<TrashPage />);
     expect(screen.getByText("Open a vault to see its Trash.")).toBeInTheDocument();
+  });
+
+  it("speaks German: dates, where it came from, and the one-item confirm", async () => {
+    render(<TrashPage />, { locale: "de" });
+    expect(await screen.findByText(/^Gelöscht am .* aus notes$/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Papierkorb leeren" }));
+    await waitFor(() => expect(confirm).toHaveBeenCalledWith(
+      "Den Eintrag im Papierkorb löschen? Das lässt sich nicht rückgängig machen.",
+      "Endgültig löschen",
+      "Löschen",
+    ));
   });
 });

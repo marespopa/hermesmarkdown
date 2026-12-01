@@ -2,6 +2,7 @@
 
 import React, { useEffect, type CSSProperties, type ReactNode } from "react";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { VscLayoutSidebarLeftOff } from "react-icons/vsc";
 import { atom_isAiConfigured, atom_sidebarOpen, atom_sidebarWidth } from "@/app/atoms/ui-atoms";
@@ -71,6 +72,7 @@ export function isSidebarToggleShortcut(event: KeyboardEvent): boolean {
 // (PinCommands) on every route. It keeps the vault's file list in step with
 // the disk on every route too (useVaultSync), since the sidebar shows it.
 export default function EditorShell({ children }: { children: ReactNode }) {
+  const t = useTranslations("shell.corner");
   const isMobileChrome = useIsMobileChrome();
   const [sidebarOpen, setSidebarOpen] = useAtom(atom_sidebarOpen);
   const sidebarWidth = useAtomValue(atom_sidebarWidth);
@@ -164,8 +166,8 @@ export default function EditorShell({ children }: { children: ReactNode }) {
         >
           <PaneToolbarButton
             icon={<VscLayoutSidebarLeftOff size={PANE_ICON_SIZE} />}
-            label="Sidebar"
-            tooltip="Show sidebar"
+            label={t("sidebar")}
+            tooltip={t("showSidebar")}
             shortcut={formatShortcut("\\")}
             tooltipPosition="bottom-start"
             onClick={() => setSidebarOpen(true)}

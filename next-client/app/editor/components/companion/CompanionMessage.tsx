@@ -2,6 +2,7 @@
 
 import React, { memo, useEffect, useMemo, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineCheck, HiOutlineDocumentDuplicate } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import TextLink from "@/app/components/TextLink";
@@ -24,6 +25,7 @@ import { replyToHtml } from "./reply-html";
 // then the pages a web search drew on as links. Its Markdown can be copied: Copy shows
 // on hover or keyboard focus (always on touch).
 function CompanionMessage({ message, activities, working = false, autoModel }: { message: Message; activities: Record<string, string>; working?: boolean; autoModel?: string }) {
+  const t = useTranslations("ai.message");
   const [copied, setCopied] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
   const trashRequests = useAtomValue(atom_trashRequests);
@@ -36,14 +38,15 @@ function CompanionMessage({ message, activities, working = false, autoModel }: {
   if (message.metadata?.summary) {
     return (
       <div className="flex flex-col gap-1 rounded-xl border border-edge-subtle px-3 py-2">
-        <p className="text-ui-caption text-fg-faint">Earlier conversation, summarized</p>
+        <p className="text-ui-caption text-fg-faint">{t("summarized")}</p>
         <ReplyText markdown={typedText(message)} />
       </div>
     );
   }
 
   if (message.role === "user") {
-    const context = message.metadata?.context ?? [];
+    // "Selection" is stored in English (companion-messages.ts) and shown in the app's language.
+    const context = (message.metadata?.context ?? []).map((label) => (label === "Selection" ? t("selection") : label));
     return (
       <div className="flex flex-col items-end gap-1">
         <div className="max-w-[88%] rounded-xl bg-fill px-3 py-2 text-ui-footnote text-fg whitespace-pre-wrap leading-relaxed">
@@ -51,7 +54,7 @@ function CompanionMessage({ message, activities, working = false, autoModel }: {
         </div>
         {context.length > 0 && (
           <p className="max-w-[88%] truncate text-ui-caption text-fg-faint" title={context.join(", ")}>
-            With {context.join(", ")}
+            {t("with", { items: context.join(", ") })}
           </p>
         )}
       </div>
@@ -87,14 +90,14 @@ function CompanionMessage({ message, activities, working = false, autoModel }: {
       {hidden.length > 0 && (
         <div className="flex flex-col gap-1">
           <Button variant="unstyled" className="self-start text-ui-caption text-fg-faint hover:text-fg-muted" aria-expanded={showSteps} onClick={() => setShowSteps((open) => !open)}>
-            {showSteps ? "Hide" : "Show"} {hidden.length} step{hidden.length === 1 ? "" : "s"}
+            {showSteps ? t("hideSteps", { count: hidden.length }) : t("showSteps", { count: hidden.length })}
           </Button>
           {showSteps && hidden.map((view) => <ToolActivityChip key={view.toolCallId} view={view} activity={activities[view.toolCallId]} />)}
         </div>
       )}
       {sources.length > 0 && (
         <div className="flex flex-col gap-0.5 pt-0.5">
-          <p className="text-ui-caption text-fg-faint">Sources</p>
+          <p className="text-ui-caption text-fg-faint">{t("sources")}</p>
           {sources.map((source) => (
             <TextLink key={source.url} href={source.url} variant="quiet" className="truncate text-ui-caption text-fg-muted" title={source.url}>
               {source.title || new URL(source.url).hostname}
@@ -110,12 +113,12 @@ function CompanionMessage({ message, activities, working = false, autoModel }: {
             onClick={() => {
               navigator.clipboard.writeText(text).then(() => setCopied(true)).catch(() => {});
             }}
-            title="Copy reply as Markdown"
+            title={t("copyTitle")}
           >
             {copied ? <HiOutlineCheck size={13} /> : <HiOutlineDocumentDuplicate size={13} />}
-            {copied ? "Copied" : "Copy"}
+            {copied ? t("copied") : t("copy")}
           </Button>
-          {autoModel && <span className="truncate text-ui-caption text-fg-faint">Auto → {autoModel}</span>}
+          {autoModel && <span className="truncate text-ui-caption text-fg-faint">{t("auto", { model: autoModel })}</span>}
         </div>
       )}
     </div>

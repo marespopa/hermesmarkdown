@@ -22,6 +22,7 @@ import {
   requestPersistentStorage,
   type BrowserVaultDescriptor,
 } from "@/app/services/opfs";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseBrowserVaultProps {
   initVaultFromHandle: (
@@ -66,12 +67,12 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
       const persisted = await requestPersistentStorage();
       await initVaultFromHandle(handle, { descriptor, isNewVault: options?.isNewVault });
       if (!persisted) {
-        toast("This browser may clear stored vaults when space runs low. Install the app or export backups.", {
+        toast(appT("files")("browserVault.mayClear"), {
           id: "browser-vault-persist",
           duration: 7000,
         });
       } else if (!options?.isNewVault && isBrowserVaultBackupDue(descriptor)) {
-        toast("It's been a while since this vault was backed up. Export it from the command palette.", {
+        toast(appT("files")("browserVault.backupDue"), {
           id: "browser-vault-backup",
           duration: 7000,
         });
@@ -79,7 +80,7 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
       return true;
     } catch (err) {
       console.error("Failed to open browser vault:", err);
-      toast.error("Failed to open the browser vault.");
+      toast.error(appT("files")("browserVault.openFailed"));
       return false;
     }
   }, [initVaultFromHandle]);
@@ -89,7 +90,7 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
     try {
       descriptor = createBrowserVaultDescriptor(displayName);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Invalid vault name.");
+      toast.error(err instanceof Error ? err.message : appT("files")("browserVault.invalidName"));
       return false;
     }
     return openBrowserVault(descriptor, { isNewVault: true });
@@ -101,11 +102,11 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
       if (vaultDescriptor?.kind === "browser" && vaultDescriptor.id === descriptor.id) closeVault();
       await deleteBrowserVaultWorkspace(descriptor.id);
       await removeBrowserVaultDescriptor(descriptor.id);
-      toast.success(`Deleted vault: ${descriptor.displayName}`);
+      toast.success(appT("files")("browserVault.deleted", { name: descriptor.displayName }));
       return true;
     } catch (err) {
       console.error("Failed to delete browser vault:", err);
-      toast.error("Failed to delete the browser vault.");
+      toast.error(appT("files")("browserVault.deleteFailed"));
       return false;
     }
   }, [vaultDescriptor, closeVault]);
@@ -117,7 +118,7 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
     try {
       name = normalizeBrowserVaultName(displayName);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Invalid vault name.");
+      toast.error(err instanceof Error ? err.message : appT("files")("browserVault.invalidName"));
       return false;
     }
     if (name === descriptor.displayName) return true;
@@ -127,11 +128,11 @@ export function useBrowserVault({ initVaultFromHandle, closeVault }: UseBrowserV
       const recents = renameRecentBrowserVault(store.get(atom_recentVaults), updated);
       store.set(atom_recentVaults, recents);
       await saveRecentVaults(recents);
-      toast.success(`Renamed vault to ${name}`);
+      toast.success(appT("files")("browserVault.renamed", { name }));
       return true;
     } catch (err) {
       console.error("Failed to rename browser vault:", err);
-      toast.error("Failed to rename the browser vault.");
+      toast.error(appT("files")("browserVault.renameFailed"));
       return false;
     }
   }, [vaultDescriptor, setVaultDescriptor, store]);

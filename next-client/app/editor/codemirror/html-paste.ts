@@ -1,4 +1,5 @@
 import { EditorSelection, type EditorState } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { syntaxTree } from "@codemirror/language";
 import type { EditorView } from "@codemirror/view";
 import { showActionToast } from "@/app/components/Toastr";
@@ -86,7 +87,7 @@ export function handleHtmlPaste(view: EditorView, event: ClipboardEvent, options
         return;
       }
       const from = insert(markdown, "input.paste.html");
-      const onConverted = options.onConverted ?? ((revert: () => void) => showActionToast("Pasted as Markdown", "Paste as plain text", revert));
+      const onConverted = options.onConverted ?? ((revert: () => void) => showActionToast(appT("editor")("cm.paste.converted"), appT("editor")("cm.paste.plain"), revert));
       onConverted(() => {
         // Only while the pasted Markdown is still there as it was.
         if (view.state.doc.sliceString(from, from + markdown.length) !== markdown) return;

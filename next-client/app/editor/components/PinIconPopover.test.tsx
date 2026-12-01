@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PinIconPopover from "./PinIconPopover";
 

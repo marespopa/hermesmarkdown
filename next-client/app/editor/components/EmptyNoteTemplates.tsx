@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineDatabase, HiOutlineTemplate, HiOutlineViewBoards } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import TemplateIcon from "@/app/components/TemplateDialog/TemplateIcon";
@@ -37,6 +38,7 @@ const PILL_CLASS = "pointer-events-auto min-h-11 sm:min-h-9 bg-fill hover:bg-fil
 // Board pill (vault only: it creates a file) starts a drawing board instead
 // of text. They fade out as soon as the note has text.
 export default function EmptyNoteTemplates({ isEmpty, onPick, onMore, onBoard }: EmptyNoteTemplatesProps) {
+  const t = useTranslations("editor.emptyNote");
   const templates = useAtomValue(atom_templates);
   const hasVault = !!useAtomValue(atom_vaultHandle);
   const { openVault, isVaultSupported, isBrowserVaultSupported, newTemplate } = useFileSystem();
@@ -62,7 +64,7 @@ export default function EmptyNoteTemplates({ isEmpty, onPick, onMore, onBoard }:
       className="template-quick-pills pointer-events-none absolute inset-x-0 z-10 flex flex-wrap gap-2"
       style={{ top: "calc(var(--editor-font-size, 1rem) * 2.4)" }}
       data-state={isEmpty ? "open" : "closed"}
-      aria-label="Start from a template"
+      aria-label={t("label")}
       role="group"
     >
       {canOpenVault && (
@@ -72,7 +74,7 @@ export default function EmptyNoteTemplates({ isEmpty, onPick, onMore, onBoard }:
           className={PILL_CLASS}
         >
           <HiOutlineDatabase size={14} aria-hidden />
-          Open Vault
+          {t("openVault")}
         </Button>
       )}
       {shown.slice(0, MAX_PILLS).map((template) => (
@@ -84,13 +86,13 @@ export default function EmptyNoteTemplates({ isEmpty, onPick, onMore, onBoard }:
       {templates.length === 0 && hasVault && (
         <Button variant="small" onClick={() => void newTemplate()} className={PILL_CLASS}>
           <HiOutlineTemplate size={14} aria-hidden />
-          New template
+          {t("newTemplate")}
         </Button>
       )}
       {onBoard && hasVault && (
         <Button variant="small" onClick={onBoard} className={PILL_CLASS}>
           <HiOutlineViewBoards size={14} aria-hidden />
-          Board
+          {t("board")}
         </Button>
       )}
       {hasMore && (
@@ -99,7 +101,7 @@ export default function EmptyNoteTemplates({ isEmpty, onPick, onMore, onBoard }:
           onClick={onMore}
           className="pointer-events-auto inline-flex min-h-11 items-center rounded-lg px-3 font-sans text-ui-footnote text-fg-faint hover:text-fg sm:min-h-9"
         >
-          More…
+          {t("more")}
         </Button>
       )}
     </div>

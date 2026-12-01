@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import React, { useRef } from "react";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { HiOutlineDocumentText, HiOutlineDotsHorizontal, HiOutlineFolderOpen, HiOutlinePlus } from "react-icons/hi";
@@ -9,7 +10,7 @@ import Button from "@/app/components/Button";
 import { useCommandPalette } from "@/app/components/CommandPalette/CommandPaletteContext";
 import { formatPageShortcut, PAGE_SHORTCUTS, pageCommand, runPageCommand } from "@/app/components/CommandPalette/page-shortcuts";
 import { useFileSystem } from "@/app/hooks/use-file-system";
-import { formatShortcut, isMacPlatform } from "@/app/utils/platform";
+import { formatShortcut, isMacPlatform, localizeKeys } from "@/app/utils/platform";
 import VaultActionButtons from "./VaultActionButtons";
 
 interface PaneEmptyStateProps {
@@ -28,8 +29,10 @@ export default function PaneEmptyState({ onLoadDraft }: PaneEmptyStateProps) {
   const store = useStore();
   const { importFile, isVaultSupported, isBrowserVaultSupported } = useFileSystem();
   const { open: openCommandPalette, commands } = useCommandPalette();
+  const tErrors = useTranslations("palette.errors");
+  const t = useTranslations("shell");
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const newFileShortcut = isMacPlatform() ? "⌃⌥N" : "Ctrl+Alt+N";
+  const newFileShortcut = isMacPlatform() ? "⌃⌥N" : localizeKeys("Ctrl+Alt+N");
   // The pages you can reach from here, so they're seen without the palette
   // (with a vault: they're the vault's Tasks and Templates).
   const pages = vaultHandle
@@ -77,40 +80,40 @@ export default function PaneEmptyState({ onLoadDraft }: PaneEmptyStateProps) {
         <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-edge bg-paper-light text-sage dark:bg-paper-dark-surface">
           <HiOutlineDocumentText size={26} />
         </div>
-        <h2 className="text-ui-title-3 text-fg">Start writing</h2>
+        <h2 className="text-ui-title-3 text-fg">{t("empty.title")}</h2>
         <p className="mt-2 max-w-sm text-ui-footnote leading-relaxed text-fg-muted">
           {vaultHandle
-            ? "Create a new file or open one from your vault."
-            : "Create a new file, open one from your device, or connect a vault."}
+            ? t("empty.withVault")
+            : t("empty.noVault")}
         </p>
         <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="primary" onClick={handleNewFile} className="w-full sm:w-auto">
             <HiOutlinePlus size={17} />
-            New File
+            {t("empty.newFile")}
             <kbd className="rounded border border-white/30 bg-white/10 px-1.5 py-0.5 font-mono text-ui-micro font-medium">
               {newFileShortcut}
             </kbd>
           </Button>
           <Button variant="secondary" onClick={handleOpenFile} className="w-full sm:w-auto">
             <HiOutlineFolderOpen size={17} />
-            Open File
+            {t("empty.openFile")}
           </Button>
         </div>
         {!vaultHandle && (isVaultSupported || isBrowserVaultSupported) && (
           <div className="mt-5 flex w-full flex-col items-center gap-2 border-t border-edge pt-5">
             <p className="text-ui-caption text-fg-muted">
               {isVaultSupported
-                ? "Keep your files together in a local vault."
-                : "Keep your files together in a vault stored in this browser."}
+                ? t("empty.localVault")
+                : t("empty.browserVault")}
             </p>
             <VaultActionButtons />
           </div>
         )}
         {pages.length > 0 && (
-          <nav aria-label="Pages" className="mt-5 flex w-full flex-wrap justify-center gap-2 border-t border-edge pt-5">
+          <nav aria-label={t("empty.pages")} className="mt-5 flex w-full flex-wrap justify-center gap-2 border-t border-edge pt-5">
             {pages.map(({ shortcut, command }) => (
-              <Button key={shortcut.label} variant="outlined" onClick={() => runPageCommand(command)} className="!h-9 gap-2 !px-3 text-ui-footnote">
-                {shortcut.label}
+              <Button key={shortcut.label} variant="outlined" onClick={() => runPageCommand(command, tErrors("runFailed", { label: command.label }))} className="!h-9 gap-2 !px-3 text-ui-footnote">
+                {t(`pages.${shortcut.page}`)}
                 <kbd className="rounded border border-edge px-1.5 py-0.5 font-mono text-ui-micro font-medium">{formatPageShortcut(shortcut)}</kbd>
               </Button>
             ))}
@@ -118,7 +121,7 @@ export default function PaneEmptyState({ onLoadDraft }: PaneEmptyStateProps) {
         )}
         <Button variant="bare" onClick={() => openCommandPalette(">")} className="mt-5 gap-2 text-fg-muted">
           <HiOutlineDotsHorizontal size={16} />
-          Browse all commands
+          {t("empty.allCommands")}
           <span className="rounded border border-edge bg-paper-light px-1.5 py-0.5 font-mono text-ui-micro dark:bg-paper-dark">
             {formatShortcut("P", { shift: true })}
           </span>

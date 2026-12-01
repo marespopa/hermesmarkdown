@@ -24,9 +24,9 @@ import { isMountRoot } from "@/app/services/library-roots";
 import { showUndoToast } from "./undo-toast";
 import { withBusyPaths } from "./busy-paths";
 import type { BusyPath } from "@/app/atoms/busy-path-atoms";
+import { appT } from "@/app/i18n/app-translator";
 
-const LIBRARY_FOLDER_DELETE_MESSAGE = (name: string) =>
-  `“${name}” is a library folder. Remove it from the library instead; its files stay on disk.`;
+const LIBRARY_FOLDER_DELETE_MESSAGE = (name: string) => appT("files")("delete.libraryFolder", { name });
 
 interface UseDeleteItemProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -97,12 +97,13 @@ export function useDeleteItem({ scanVault, indexVaultTags, recordUndo, undoFileO
         toast.error(LIBRARY_FOLDER_DELETE_MESSAGE(path));
         return;
       }
-      const type = handle.kind === "file" ? "file" : "folder";
       const confirmed = await dialog.confirm(
-        question ?? `Delete ${type} "${handle.name}"? This cannot be undone.`,
-        `Delete ${type}`,
-        "Delete",
-        "Cancel",
+        question ?? (handle.kind === "file"
+          ? appT("files")("delete.confirmFile", { name: handle.name })
+          : appT("files")("delete.confirmFolder", { name: handle.name })),
+        handle.kind === "file" ? appT("files")("delete.titleFile") : appT("files")("delete.titleFolder"),
+        appT("files")("delete.delete"),
+        appT("files")("templates.cancel"),
       );
       if (!confirmed) return;
       if (path && isMountRoot(path)) return;
@@ -220,14 +221,14 @@ export function useDeleteItem({ scanVault, indexVaultTags, recordUndo, undoFileO
         // listing the file tree reads its top-level folders from.
         if (parentDir) await scanVault(vaultHandle);
         indexVaultTags();
-        toast.success(`${handle.name} deleted`);
+        toast.success(appT("files")("delete.deleted", { name: handle.name }));
       };
 
       try {
         await withBusyPaths(store, path ? [[path, { op: "delete" }]] : [], () => attemptDelete());
       } catch (err: any) {
         console.error("File System Error:", err?.message || err);
-        toast.error("Failed to delete");
+        toast.error(appT("files")("delete.failed"));
       }
     },
     [vaultHandle, currentDirectoryHandle, scanVault, indexVaultTags, forgetItem, dialog, store],
@@ -282,7 +283,7 @@ export function useDeleteItem({ scanVault, indexVaultTags, recordUndo, undoFileO
           void indexVaultTags();
           const group = recordUndo("Move to Trash", moves, undoGroup);
           const name = moves[0].from.split("/").pop();
-          const message = moves.length === 1 ? `Moved “${name}” to Trash` : `Moved ${moves.length} items to Trash`;
+          const message = moves.length === 1 ? appT("files")("delete.trashedOne", { name: name ?? "" }) : appT("files")("delete.trashedMany", { count: moves.length });
           if (undoGroup) toast.success(message);
           else showUndoToast(message, () => void undoFileOperation(group ?? undefined));
         }

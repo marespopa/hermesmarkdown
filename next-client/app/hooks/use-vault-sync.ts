@@ -10,6 +10,7 @@ import { observeVault } from "./file-system/file-observer";
 import { checkVaultHealth } from "./file-system/vault-health";
 import { isVaultSyncHeld } from "./file-system/vault-sync-hold";
 import { withLapsedFoldersLocked } from "@/app/services/library-store";
+import { appT } from "@/app/i18n/app-translator";
 
 const VAULT_SYNC_INTERVAL = 5 * 60 * 1000; // 5 minutes
 const CLOUD_VAULT_SYNC_INTERVAL = 1 * 60 * 1000; // 1 minute for cloud vaults
@@ -54,7 +55,7 @@ export function useVaultSync() {
     if (!vaultHandle || isVaultPending) return;
     if (!manual && (runningRef.current || isVaultSyncHeld())) return;
 
-    if (manual) toast.loading("Syncing vault…", { id: "vault-sync" });
+    if (manual) toast.loading(appT("files")("sync.syncing"), { id: "vault-sync" });
 
     runningRef.current = true;
     try {
@@ -71,7 +72,7 @@ export function useVaultSync() {
         if (store.get(atom_currentDirectoryHandle) === vaultHandle) store.set(atom_currentDirectoryHandle, checked);
         await scanVault(checked);
         await indexVaultTags();
-        if (manual) toast.success("Vault synced", { id: "vault-sync" });
+        if (manual) toast.success(appT("files")("sync.synced"), { id: "vault-sync" });
         return;
       }
       // Rescan whichever folder is the current directory, not just
@@ -80,13 +81,13 @@ export function useVaultSync() {
       await scanVault(wholeVault ? vaultHandle : currentDirectoryHandle || vaultHandle);
       if (store.get(atom_vaultHandle) !== vaultHandle) return;
       await indexVaultTags();
-      if (manual) toast.success("Vault synced", { id: "vault-sync" });
+      if (manual) toast.success(appT("files")("sync.synced"), { id: "vault-sync" });
     } catch (err: any) {
       if (err.name === "NotAllowedError") {
         setIsVaultPending(true);
-        toast.error("Vault access lost — reopen the vault to restore it.", { id: "vault-sync" });
+        toast.error(appT("files")("sync.accessLost"), { id: "vault-sync" });
       } else {
-        toast.error(`Vault sync failed: ${err?.message || err}`, { id: "vault-sync" });
+        toast.error(appT("files")("sync.failed", { reason: String(err?.message || err) }), { id: "vault-sync" });
       }
     } finally {
       runningRef.current = false;

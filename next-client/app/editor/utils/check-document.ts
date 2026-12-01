@@ -1,4 +1,5 @@
 import type { FileMetadata } from "@/app/atoms/metadata";
+import { appT } from "@/app/i18n/app-translator";
 import { fileLinkPath, resolveFileLink } from "@/app/utils/note-links/file-link";
 import { createLinkResolver } from "@/app/utils/note-links/link-resolver";
 import { lineColumnAt, maskInlineCode, scanWikiLinks } from "@/app/utils/note-links/wikilink-scan";
@@ -150,10 +151,10 @@ function wikilinkIssues(text: string, ctx: CheckContext): DocIssue[] {
       id: `broken-link:${link.from}`,
       kind: "broken-link",
       line: lineColumnAt(text, link.from).line,
-      message: `[[${link.target}]] doesn't match any note${suggestion ? `. Did you mean "${suggestion}"?` : "."}`,
+      message: suggestion ? appT("editor")("problems.didYouMean", { target: link.target, suggestion }) : appT("editor")("problems.noNote", { target: link.target }),
       fix: suggestion
-        ? { label: `Link to ${suggestion}`, from: link.targetFrom, to: link.targetTo, insert: suggestion }
-        : { label: "Unlink", from: link.from, to: link.to, insert: shown },
+        ? { label: appT("editor")("problems.linkTo", { name: suggestion }), from: link.targetFrom, to: link.targetTo, insert: suggestion }
+        : { label: appT("editor")("problems.unlink"), from: link.from, to: link.to, insert: shown },
     });
   }
   return issues;
@@ -176,8 +177,8 @@ async function fileLinkIssues(text: string, links: ScannedLink[], ctx: CheckCont
         id: `missing-image:${link.from}`,
         kind: "missing-image",
         line,
-        message: `The image "${path}" can't be found.`,
-        fix: { label: "Remove image", from: link.from, to: link.to, insert: "" },
+        message: appT("editor")("problems.imageMissing", { path }),
+        fix: { label: appT("editor")("problems.removeImage"), from: link.from, to: link.to, insert: "" },
       };
     }
     if (resolveFileLink(link.href, ctx.fileMetadata, ctx.notePath) || (await exists(path))) return null;
@@ -185,8 +186,8 @@ async function fileLinkIssues(text: string, links: ScannedLink[], ctx: CheckCont
       id: `broken-link:${link.from}`,
       kind: "broken-link",
       line,
-      message: `The link to "${path}" doesn't lead to a file in the vault.`,
-      fix: { label: "Unlink", from: link.from, to: link.to, insert: link.label || link.href },
+      message: appT("editor")("problems.linkMissing", { path }),
+      fix: { label: appT("editor")("problems.unlink"), from: link.from, to: link.to, insert: link.label || link.href },
     };
   }));
   return checked.filter((issue): issue is DocIssue => issue !== null);
@@ -204,8 +205,8 @@ function headingIssues(text: string, headings: ScannedHeading[]): DocIssue[] {
         id: `skipped-heading:${heading.from}`,
         kind: "skipped-heading",
         line: lineColumnAt(text, heading.from).line,
-        message: `This H${heading.level} follows an H${previous}, skipping a level.`,
-        fix: { label: `Make it H${allowed}`, from: heading.from, to: heading.from + heading.hashes, insert: "#".repeat(allowed) },
+        message: appT("editor")("problems.skippedHeading", { level: heading.level, previous }),
+        fix: { label: appT("editor")("problems.makeHeading", { level: allowed }), from: heading.from, to: heading.from + heading.hashes, insert: "#".repeat(allowed) },
       });
     }
     previous = allowed;

@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import toast from "react-hot-toast";
 import { useAtomValue } from "jotai";
 import { atom_currentDirectoryHandle, atom_vaultHandle } from "@/app/atoms/atoms";
@@ -18,10 +19,10 @@ export function useEditorPasteHandlers() {
   csvConfirmRef.current = useCallback(
     (preview: string) =>
       dialog.confirm(
-        `Pasted content looks like tabular data (${preview.split("\n").length} rows). Convert it into a Markdown table?`,
-        "Convert to table?",
-        "Convert to table",
-        "Paste as text",
+        appT("editor")("hooks.pasteTable", { count: preview.split("\n").length }),
+        appT("editor")("hooks.tableTitle"),
+        appT("editor")("hooks.tableConfirm"),
+        appT("editor")("hooks.pasteText"),
       ),
     [dialog],
   );
@@ -30,14 +31,14 @@ export function useEditorPasteHandlers() {
   pasteImageRef.current = useCallback(
     async (file: File) => {
       if (!vaultHandle) {
-        toast.error("Open a vault folder before pasting images");
+        toast.error(appT("editor")("hooks.pasteNeedsVault"));
         return null;
       }
       try {
         return await savePastedImage(vaultHandle, currentDirectoryHandle, file);
       } catch (err: any) {
         console.warn("Failed to save pasted image:", err?.message || err);
-        toast.error("Failed to save pasted image");
+        toast.error(appT("editor")("hooks.pasteImageFailed"));
         return null;
       }
     },

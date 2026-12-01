@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlinePlus } from "react-icons/hi";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { atom_folderTemplates, atom_templates, atom_templatesFolder, type TemplateWizardPreset } from "@/app/atoms/template-atoms";
@@ -18,9 +19,6 @@ import ShellPage from "../components/ShellPage";
 import { editorFileHref } from "../utils/editor-url";
 import { usePendingActions } from "./use-pending-actions";
 
-// How to make your own template, in the documentation.
-const HELP = { href: "/documentation/templates-page", label: "How to make your own template" };
-
 // Templates: the ones you make, to start new notes and folders from. New
 // template (the template wizard) leads; your templates follow, grouped by
 // pack (a folder in templates/), then your folder templates, each with Edit
@@ -31,6 +29,7 @@ const HELP = { href: "/documentation/templates-page", label: "How to make your o
 // disabled and the clicked one spins until it settles. The title bar's (?)
 // links to the documentation.
 export default function TemplatesPage() {
+  const t = useTranslations("pages.templates");
   const router = useRouter();
   const vaultHandle = useAtomValue(atom_vaultHandle);
   const metadata = useAtomValue(atom_fileMetadata);
@@ -80,15 +79,14 @@ export default function TemplatesPage() {
     });
 
   return (
-    <ShellPage title="Templates" help={HELP}>
+    <ShellPage title={t("title")} help={{ href: "/documentation/templates-page", label: t("help") }}>
       <main className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
         <div className="mx-auto w-full max-w-3xl space-y-10 px-4 py-8 sm:px-8">
           <div className="space-y-4">
             <div>
-              <h1 className="text-ui-title-2 font-semibold tracking-tight">Templates</h1>
+              <h1 className="text-ui-title-2 font-semibold tracking-tight">{t("title")}</h1>
               <p className="mt-1 text-ui-footnote text-fg-muted">
-                Make your own: a file to start new files from, or a whole folder of files. Each one is a plain file
-                in <code>{folder}/</code> you can change any time.
+                {t.rich("intro", { folder, code: (chunks) => <code>{chunks}</code> })}
               </p>
             </div>
             {vaultHandle && (
@@ -99,7 +97,7 @@ export default function TemplatesPage() {
                   pending={wizardPending === "new"}
                   isDisabled={!!wizardPending}
                   icon={<HiOutlinePlus size={16} aria-hidden />}
-                  label="New template"
+                  label={t("newTemplate")}
                 />
               </div>
             )}
@@ -107,15 +105,14 @@ export default function TemplatesPage() {
 
           {!vaultHandle ? (
             <p className="rounded-xl border border-edge-subtle bg-surface px-4 py-3 text-ui-footnote text-fg-muted">
-              Open a vault in the editor to make and manage templates. They live in your vault as plain files.
+              {t("noVault")}
             </p>
           ) : (
             <section aria-labelledby="your-templates" className="space-y-3">
-              <h2 id="your-templates" className="text-ui-headline font-semibold">Your templates</h2>
+              <h2 id="your-templates" className="text-ui-headline font-semibold">{t("yours")}</h2>
               {!hasOwn ? (
                 <p className="rounded-xl border border-dashed border-edge-subtle px-4 py-6 text-center text-ui-footnote text-fg-muted">
-                  No templates yet. Make one with New template: start blank, from a folder you already have, or from an
-                  example below.
+                  {t("none")}
                 </p>
               ) : (
                 <>
@@ -149,10 +146,9 @@ export default function TemplatesPage() {
 
           <section aria-labelledby="template-examples" className="space-y-3">
             <div>
-              <h2 id="template-examples" className="text-ui-headline font-semibold">Examples</h2>
+              <h2 id="template-examples" className="text-ui-headline font-semibold">{t("examples")}</h2>
               <p className="mt-1 text-ui-footnote text-fg-muted">
-                Start a template of your own from one of these: it&apos;s copied into <code>{folder}/</code> under the
-                name you give it. They also work as they are, from /template and New from folder template.
+                {t.rich("examplesIntro", { folder, code: (chunks) => <code>{chunks}</code> })}
               </p>
             </div>
             <TemplateExamples

@@ -1,4 +1,5 @@
 import type { FileMetadata } from "@/app/atoms/metadata";
+import { appT } from "@/app/i18n/app-translator";
 import type { ContentHit } from "@/app/workers/content-search-protocol";
 import { isPrivateContent, isPrivateFrontmatter } from "@/app/utils/note-privacy";
 import type { TaskItem } from "@/app/utils/taskExtractor";
@@ -101,25 +102,21 @@ export function taskFilter({ view = "all", tag, query }: { view?: TaskView; tag?
   };
 }
 
-const VIEW_LABEL: Record<TaskView, string> = {
-  all: "open tasks",
-  in_progress: "tasks in progress",
-  due_today: "tasks due today",
-  overdue: "overdue tasks",
-  upcoming: "upcoming tasks",
-};
+const VIEWS: TaskView[] = ["all", "in_progress", "due_today", "overdue", "upcoming"];
 
 const quoted = (text: string) => `“${text.length > 40 ? `${text.slice(0, 39).trimEnd()}…` : text}”`;
 
-// The quiet line the chat shows for a tool call it ran.
+// The quiet line the chat shows for a tool call it ran, in the app's language.
+// `detail` is already in it (companionToolActivity's activityDetail) or a count.
 export function toolActivity(name: string, input: Record<string, unknown>, detail = ""): string {
-  const suffix = detail ? ` · ${detail}` : "";
-  if (name === "search_notes") return `Searched notes for ${quoted(String(input.query ?? ""))}${suffix}`;
-  if (name === "read_note") return `Read ${String(input.name ?? "a note")}${suffix}`;
-  if (name === "list_open_tasks") {
-    const view = (input.view as TaskView | undefined) ?? "all";
-    const tag = input.tag ? ` tagged #${String(input.tag).replace(/^#/, "")}` : "";
-    return `Looked at ${VIEW_LABEL[view] ?? VIEW_LABEL.all}${tag}${suffix}`;
-  }
-  return `${name}${suffix}`;
+  const t = appT("ai");
+  let line: string;
+  if (name === "search_notes") line = t("tool.searchNotes", { query: quoted(String(input.query ?? "")) });
+  else if (name === "read_note") line = t("tool.readNote", { name: String(input.name ?? "") || t("tool.aNote") });
+  else if (name === "list_open_tasks") {
+    const view = VIEWS.includes(input.view as TaskView) ? (input.view as TaskView) : "all";
+    const what = t(`tool.taskViews.${view}`);
+    line = input.tag ? t("tool.tasksTagged", { what, tag: String(input.tag).replace(/^#/, "") }) : t("tool.tasks", { what });
+  } else line = name;
+  return detail ? t("tool.withDetail", { activity: line, detail }) : line;
 }

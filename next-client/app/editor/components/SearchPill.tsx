@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineSearch } from "react-icons/hi";
 import { useOptionalCommandPalette } from "@/app/components/CommandPalette/CommandPaletteContext";
-import { SEARCH_OR_CREATE_PLACEHOLDER } from "@/app/components/CommandPalette/palette-model";
 import { formatShortcut } from "@/app/utils/platform";
 import CornerButton from "./CornerButton";
 
@@ -20,11 +20,12 @@ export const EDITOR_CORNER_WIDTH = `calc(${SEARCH_PILL_WIDTH} + 7.125rem)`;
 
 export default function SearchPill({ className = "" }: { className?: string }) {
   const palette = useOptionalCommandPalette();
+  const t = useTranslations("palette");
   if (!palette) return null;
   return (
     <CornerButton
       icon={<HiOutlineSearch size={16} aria-hidden="true" />}
-      label={SEARCH_OR_CREATE_PLACEHOLDER}
+      label={t("searchOrCreate")}
       shortcut={formatShortcut("P")}
       onClick={() => palette.open()}
       aria-keyshortcuts="Control+P Meta+P"

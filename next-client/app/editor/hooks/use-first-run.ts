@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useAtomValue, useSetAtom } from "jotai";
 import { atom_renderedFontSize } from "@/app/atoms/atoms";
 import { atom_hasCompletedOnboarding } from "@/app/atoms/ui-atoms";
@@ -53,8 +54,8 @@ export function useFirstRun(isMobileChrome: boolean) {
     if (!isStored("renderedFontSize")) setRenderedFontSize(FIRST_RUN_TEXT_SIZE);
     showHintToast(
       isMobileChrome
-        ? "Tap the menu button anytime to open the command palette."
-        : `Press ${formatShortcut("p")} (or Shift twice) anytime to open the command palette.`,
+        ? appT("editor")("hooks.hintMobile")
+        : appT("editor")("hooks.hintDesktop", { shortcut: formatShortcut("p") }),
     );
   }, [firstRun, isVaultRestoring, isMobileChrome, setHasCompleted, setRenderedFontSize]);
 }

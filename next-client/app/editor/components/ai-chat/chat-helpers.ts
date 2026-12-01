@@ -1,5 +1,6 @@
 import type { FileMetadata } from "@/app/atoms/metadata";
 import { showErrorToast } from "@/app/components/Toastr";
+import { appT } from "@/app/i18n/app-translator";
 import { frontmatterList } from "@/app/utils/frontmatter-utils";
 import { isPrivateFrontmatter } from "@/app/utils/note-privacy";
 import { noteDescription } from "./chat-tool-runners";
@@ -135,14 +136,14 @@ export async function readVaultFile(
 export async function readAttachments(files: FileList): Promise<Attachment[]> {
   const next: Attachment[] = [];
   for (const file of Array.from(files)) {
-    if (file.size > MAX_SIZE) { showErrorToast(`${file.name} is too large (max 5 MB).`); continue; }
+    if (file.size > MAX_SIZE) { showErrorToast(appT("ai")("attach.tooLarge", { name: file.name })); continue; }
     try {
       if (IMAGE_TYPES.has(file.type)) {
         next.push({ name: file.name, isImage: true, mimeType: file.type, data: await readAsDataURL(file) });
       } else {
         next.push({ name: file.name, isImage: false, mimeType: file.type, data: await file.text() });
       }
-    } catch { showErrorToast(`Could not read ${file.name}.`); }
+    } catch { showErrorToast(appT("ai")("attach.unreadable", { name: file.name })); }
   }
   return next;
 }

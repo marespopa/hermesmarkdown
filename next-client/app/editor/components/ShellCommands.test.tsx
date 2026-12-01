@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { Provider, createStore } from "jotai";
 import { atom_companionOpen } from "@/app/atoms/companion-atoms";
 import { atom_pageOnly, atom_sidebarOpen } from "@/app/atoms/ui-atoms";

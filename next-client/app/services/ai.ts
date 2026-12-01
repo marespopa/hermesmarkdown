@@ -1,6 +1,7 @@
 import { beginAiAction, dismissAiActionStatus, finishAiActionSuccess, finishAiActionError } from "./ai-status";
 
 import type { AIProvider } from "@/app/atoms/ai-atoms";
+import { appT } from "@/app/i18n/app-translator";
 import { AUTO_MODEL_ID, resolveAutoModel } from "@/app/editor/components/ai-chat/auto-model";
 import { DEFAULT_OLLAMA_BASE_URL } from "@/app/atoms/ai-atoms";
 
@@ -64,7 +65,9 @@ export const getAIConfig = (model?: string) => {
 // Whether the AI companion may search the web (Settings → AI Features).
 export const isWebSearchEnabled = () => getFromStorage("hermes_ai_web_search") === true;
 
+// A provider error in plain words, in the app's language; an unknown one as it came.
 export const beautifyAIError = (error: string) => {
+  const t = appT("ai");
   const lowerError = error.toLowerCase();
 
   // Checked first: a too-long request is the usual cause of a sudden failure
@@ -80,21 +83,20 @@ export const beautifyAIError = (error: string) => {
     lowerError.includes("request entity too large") ||
     lowerError.includes("request_too_large")
   ) {
-    return "This chat has grown too long for the model. Type /compact to shrink it, or /new to start a fresh chat. A large attached file or reference can cause this too.";
+    return t("errors.tooLong");
   }
 
   if (lowerError.includes("quota exceeded") || lowerError.includes("exceeded your current quota")) {
     const retryMatch = error.match(/retry in ([\d.]+)s/i);
-    const retryText = retryMatch ? ` Please try again in about ${Math.ceil(parseFloat(retryMatch[1]))} seconds.` : "";
-    return `AI Quota Exceeded. You've used up your current API allowance.${retryText}`;
+    return retryMatch ? t("errors.quotaRetry", { seconds: Math.ceil(parseFloat(retryMatch[1])) }) : t("errors.quota");
   }
   
   if (lowerError.includes("rate limit") || lowerError.includes("429")) {
-    return "Rate limit reached. The AI provider is receiving too many requests. Please wait a moment and try again.";
+    return t("errors.rateLimit");
   }
 
   if (lowerError.includes("high demand") || lowerError.includes("overloaded") || lowerError.includes("529")) {
-    return "The AI model is currently overloaded. Please try again in a few seconds.";
+    return t("errors.overloaded");
   }
   
   if (
@@ -105,29 +107,29 @@ export const beautifyAIError = (error: string) => {
     lowerError.includes("permission_denied") ||
     (lowerError.includes("invalid") && (lowerError.includes("api key") || lowerError.includes("api-key")))
   ) {
-    return "Invalid API Key. Update your key in Settings → AI and try again.";
+    return t("errors.apiKey");
   }
 
   if (lowerError.includes("usage credits") || lowerError.includes("free usage") || lowerError.includes("upgrade for included usage")) {
     // Ollama names a model the plan does include ("Try gemma4:31b-cloud, ..."); keep that hint.
     const suggestion = error.match(/Try ([\w.:-]+)/i)?.[1];
-    return `This model isn't included in your Ollama plan.${suggestion ? ` Try ${suggestion} instead,` : " Pick another model,"} or add usage credits at ollama.com/settings.`;
+    return suggestion ? t("errors.ollamaPlanTry", { model: suggestion }) : t("errors.ollamaPlan");
   }
 
   if (lowerError.includes("base url") && lowerError.includes("not allowed")) {
-    return "Base URL restricted for security reasons.";
+    return t("errors.baseUrl");
   }
 
   if (lowerError.includes("404") || lowerError.includes("not found")) {
-    return "Model not found. Verify the model name or pull it first.";
+    return t("errors.modelNotFound");
   }
 
   if (lowerError.includes("cannot connect to api") || lowerError.includes("econnrefused") || lowerError.includes("fetch failed")) {
-    return "Unable to reach Ollama endpoint. Check the base URL and CORS configuration.";
+    return t("errors.ollamaUnreachable");
   }
 
   if (lowerError.includes("failed to fetch") || lowerError.includes("network error")) {
-    return "Network error. Please check your internet connection and try again.";
+    return t("errors.network");
   }
 
   return error;
@@ -140,7 +142,7 @@ const AI_TIMEOUT_MS = 120_000;
 // and a reply that isn't JSON (a platform error page, a cut-off response)
 // becomes an error naming its status instead of a parse error.
 // `signal` lets the caller cancel; a cancelled request throws an AbortError.
-async function postAI(body: Record<string, unknown>, fallbackError: string, signal?: AbortSignal) {
+async function postAI(body: Record<string, unknown>, fallbackError: (status: number) => string, signal?: AbortSignal) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
   const cancel = () => controller.abort();
@@ -154,13 +156,13 @@ async function postAI(body: Record<string, unknown>, fallbackError: string, sign
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data) {
-      throw new Error(data?.error || `${fallbackError} (Status ${response.status})`);
+      throw new Error(data?.error || fallbackError(response.status));
     }
     return data;
   } catch (error: any) {
     if (signal?.aborted) throw new DOMException('The AI request was cancelled.', 'AbortError');
     if (error?.name === 'AbortError') {
-      throw new Error("The AI didn't answer within 2 minutes. Try again or pick a faster model.");
+      throw new Error(appT("ai")("errors.timeout"));
     }
     throw error;
   } finally {
@@ -182,11 +184,11 @@ export async function fetchClaudeModels(apiKey: string) {
     });
     const data = await response.json();
     if (!response.ok) {
-      throw new Error(data.error || `Failed to fetch models (Status ${response.status})`);
+      throw new Error(data.error || appT("ai")("errors.modelsFailedStatus", { status: response.status }));
     }
     return data.models as { id: string; name: string }[];
   } catch (error: any) {
-    throw new Error(beautifyAIError(error.message || "Failed to fetch models."));
+    throw new Error(beautifyAIError(error.message || appT("ai")("errors.modelsFailed")));
   }
 }
 
@@ -201,7 +203,7 @@ export async function fetchOllamaModels(apiKey: string, baseUrl: string = getOll
       const response = await fetch(`${baseUrl.replace(/\/+$/, '')}/api/tags`, {
         headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
       });
-      if (!response.ok) throw new Error(`Failed to fetch models (Status ${response.status})`);
+      if (!response.ok) throw new Error(appT("ai")("errors.modelsFailedStatus", { status: response.status }));
       const data = await response.json();
       return (knownOllamaModels = (data.models || []).map((m: any) => ({ id: m.name, name: m.name })));
     }
@@ -211,10 +213,10 @@ export async function fetchOllamaModels(apiKey: string, baseUrl: string = getOll
       body: JSON.stringify({ action: 'models', provider: 'ollama', apiKey, baseUrl }),
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || `Failed to fetch models (Status ${response.status})`);
+    if (!response.ok) throw new Error(data.error || appT("ai")("errors.modelsFailedStatus", { status: response.status }));
     return (knownOllamaModels = data.models as { id: string; name: string }[]);
   } catch (error: any) {
-    throw new Error(beautifyAIError(error.message || "Failed to fetch models."));
+    throw new Error(beautifyAIError(error.message || appT("ai")("errors.modelsFailed")));
   }
 }
 
@@ -230,7 +232,7 @@ export async function fetchGeminiModels(apiKey: string) {
     
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error?.message || `Failed to fetch models (Status ${response.status})`);
+      throw new Error(errorData.error?.message || appT("ai")("errors.modelsFailedStatus", { status: response.status }));
     }
 
     const data = await response.json();
@@ -241,7 +243,7 @@ export async function fetchGeminiModels(apiKey: string) {
       name: m.displayName || m.name
     }));
   } catch (error: any) {
-    throw new Error(beautifyAIError(error.message || "Failed to fetch models."));
+    throw new Error(beautifyAIError(error.message || appT("ai")("errors.modelsFailed")));
   }
 }
 
@@ -250,7 +252,7 @@ export async function fetchGeminiModels(apiKey: string) {
  * through `signal`, it clears the AI status quietly and throws an AbortError.
  */
 export async function callAI(system: string, prompt: string, signal?: AbortSignal) {
-  const seq = beginAiAction("Thinking…");
+  const seq = beginAiAction(appT("ai")("thread.thinking"));
 
   try {
     const config = getAIConfig();
@@ -258,12 +260,12 @@ export async function callAI(system: string, prompt: string, signal?: AbortSigna
     if (config.provider === 'ollama' && isLocalBaseUrl(config.baseUrl)) {
       const { localOllamaText } = await import("./ollama-direct");
       const text = await localOllamaText({ apiKey: config.apiKey, baseUrl: config.baseUrl, modelKey: config.modelKey, system, prompt }, signal);
-      finishAiActionSuccess(seq, "Done");
+      finishAiActionSuccess(seq, appT("ai")("thread.done"));
       return text;
     }
-    const data = await postAI({ action: 'text', ...config, system, prompt }, "Failed to generate text", signal);
+    const data = await postAI({ action: 'text', ...config, system, prompt }, (status) => appT("ai")("errors.generateFailed", { status }), signal);
 
-    finishAiActionSuccess(seq, "Done");
+    finishAiActionSuccess(seq, appT("ai")("thread.done"));
     return data.text;
   } catch (error: any) {
     if (signal?.aborted) {
@@ -271,7 +273,7 @@ export async function callAI(system: string, prompt: string, signal?: AbortSigna
       throw error;
     }
     console.error("AI Generation Error:", error);
-    const message = beautifyAIError(error.message || "An unexpected error occurred during AI generation.");
+    const message = beautifyAIError(error.message || appT("ai")("errors.unexpected"));
     finishAiActionError(seq, message);
     throw new Error(message);
   }
@@ -301,13 +303,13 @@ export async function testAIConnection(provider: AIProvider, apiKey: string, bas
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Connection test failed");
+    if (!response.ok) throw new Error(data.error || appT("ai")("errors.testFailed"));
 
     return { success: true };
   } catch (error: any) {
     return { 
       success: false, 
-      error: beautifyAIError(error.message || "An unexpected error occurred during the connection test.")
+      error: beautifyAIError(error.message || appT("ai")("errors.testUnexpected"))
     };
   }
 }

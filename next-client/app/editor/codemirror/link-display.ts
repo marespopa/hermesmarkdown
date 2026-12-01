@@ -1,4 +1,5 @@
 import { EditorSelection, Range } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from "@codemirror/view";
 import { collectInVisibleLines } from "./visible-lines";
 
@@ -66,10 +67,10 @@ class LinkDisplayWidget extends WidgetType {
     const node = document.createElement("span");
     node.textContent = this.match.label;
     node.className = `cm-link-display cm-link-display-${this.match.type}`;
-    node.setAttribute("aria-label", `${this.match.type === "wiki" ? "WikiLink" : "Link"} ${this.match.label}`);
+    node.setAttribute("aria-label", appT("editor")(this.match.type === "wiki" ? "cm.link.wiki" : "cm.link.link", { label: this.match.label }));
     node.dataset.linkTarget = this.match.target;
     node.title = this.match.type === "wiki" || /^https?:\/\//i.test(this.match.target)
-      ? `${this.match.target} - Ctrl/Cmd+click to open`
+      ? appT("editor")("cm.link.open", { target: this.match.target })
       : this.match.target;
 
     return node;
@@ -96,7 +97,7 @@ class LinkUrlChipWidget extends WidgetType {
     const node = document.createElement("span");
     node.className = "cm-link-url-chip";
     node.textContent = "↗";
-    node.title = `${this.target} - click to edit`;
+    node.title = appT("editor")("cm.link.chip", { target: this.target });
     node.addEventListener("mousedown", (event) => {
       event.preventDefault();
       view.dispatch({ selection: { anchor: this.urlFrom + 1 }, userEvent: "select.link-url" });

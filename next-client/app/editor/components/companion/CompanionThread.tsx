@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { MAX_TOOL_ROUNDS, stoppedAtCap, toolPartView, type CompanionMessage as Message } from "./companion-messages";
 import CompanionMessage from "./CompanionMessage";
 import { DelayedSpinner } from "./ToolActivityChip";
@@ -50,6 +51,7 @@ interface CompanionThreadProps {
 // turn runs or a summary is being written (/compact), a note when a turn stopped at the tool-round cap, and
 // the error that ended a turn.
 export default function CompanionThread({ messages, activities, status, compacting = false, errorText, onUndoTurn }: CompanionThreadProps) {
+  const t = useTranslations("ai.thread");
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // At most once per frame, however fast tokens arrive.
@@ -62,8 +64,10 @@ export default function CompanionThread({ messages, activities, status, compacti
   const quiet = useQuietSeconds(working, messages);
   const model = messages.findLast((message) => message.role === "user")?.metadata?.auto?.name;
   // Nothing has streamed for a while: say what is awaited and for how long.
-  const waiting = quiet >= STALL_HINT_SECONDS ? `Waiting for ${model ?? "the model"}… ${quiet}s` : "Working…";
-  const workingLabel = compacting ? "Summarizing the conversation…" : runningToolLabel(messages, activities) ?? waiting;
+  const waiting = quiet < STALL_HINT_SECONDS
+    ? t("working")
+    : model ? t("waitingFor", { model, seconds: quiet }) : t("waitingModel", { seconds: quiet });
+  const workingLabel = compacting ? t("summarizing") : runningToolLabel(messages, activities) ?? waiting;
   const capped = status === "ready" && stoppedAtCap(messages);
   const lastReply = messages.findLastIndex((message) => message.role === "assistant");
 
@@ -71,7 +75,7 @@ export default function CompanionThread({ messages, activities, status, compacti
     <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-4 py-3" aria-live="polite">
       {messages.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center">
-          <p className="text-ui-caption text-fg-faint">Ask about your files. Type @ to add one.</p>
+          <p className="text-ui-caption text-fg-faint">{t("empty")}</p>
         </div>
       ) : (
         <div className="flex flex-col gap-4">
@@ -95,7 +99,7 @@ export default function CompanionThread({ messages, activities, status, compacti
           )}
           {capped && (
             <p className="text-ui-caption text-fg-muted">
-              Stopped after {MAX_TOOL_ROUNDS} rounds of tool calls. Say "continue" to pick up where it left off.
+              {t("capped", { rounds: MAX_TOOL_ROUNDS })}
             </p>
           )}
           {errorText && (

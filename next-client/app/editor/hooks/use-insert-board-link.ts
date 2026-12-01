@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import type { EditorView } from "@codemirror/view";
 import { EditorSelection } from "@codemirror/state";
 import { useDialog } from "@/app/hooks/use-dialog";
@@ -22,7 +23,7 @@ export function useInsertBoardLink({ viewRef, createLinkedBoard }: UseInsertBoar
     const start = viewRef.current;
     if (!start) return;
     const at = start.state.selection.main.head;
-    const baseName = boardBaseName(String((await dialog.prompt("Board name:", "Untitled", "New board")) ?? ""));
+    const baseName = boardBaseName(String((await dialog.prompt(appT("editor")("hooks.boardName"), appT("editor")("hooks.untitled"), appT("editor")("hooks.newBoard"))) ?? ""));
     if (!baseName) return;
     const link = await createLinkedBoard(baseName);
     // The tab may have been switched or closed while the dialog was open.

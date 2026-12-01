@@ -15,6 +15,7 @@ import { useDialog } from "../use-dialog";
 import { withBusyPaths } from "./busy-paths";
 import { isMountRoot, realHandle } from "@/app/services/library-roots";
 import { caseStepName, moveDirectoryByCopy, moveFileByCopy } from "./directory-ops";
+import { appT } from "@/app/i18n/app-translator";
 
 // Whether `from` is gone from `dir` and `to` is there, by the names as
 // listed: on storage that ignores case (Android, Windows, macOS) a lookup of
@@ -82,18 +83,18 @@ export function useRenameItem({ scanVault, indexVaultTags, recordUndo }: UseRena
 
       // A library folder keeps the name it's listed under.
       if (dirParts?.length === 0 && isMountRoot(currentName)) {
-        toast.error(`“${currentName}” is a library folder and can't be renamed here.`);
+        toast.error(appT("files")("rename.libraryFolder", { name: currentName }));
         return;
       }
 
       const newName = String(requestedName ?? await dialog.prompt(
-        "Enter new name:",
+        appT("files")("rename.prompt"),
         currentName,
-        "Rename Item",
+        appT("files")("rename.title"),
       ) ?? "").trim();
       if (!newName || newName === currentName) return;
       if (/[\\/]/.test(newName)) {
-        toast.error(`${handle.kind === "file" ? "File" : "Folder"} names cannot contain slashes.`);
+        toast.error(handle.kind === "file" ? appT("files")("items.fileSlashes") : appT("files")("items.folderSlashes"));
         return;
       }
 
@@ -108,7 +109,7 @@ export function useRenameItem({ scanVault, indexVaultTags, recordUndo }: UseRena
         newPath = [...parentParts, newName].join("/");
       } catch (err: any) {
         console.error("File System Error:", err?.message || err);
-        toast.error(err?.message || "Failed to rename");
+        toast.error(err?.message || appT("files")("rename.failed"));
         return;
       }
 
@@ -197,10 +198,10 @@ export function useRenameItem({ scanVault, indexVaultTags, recordUndo }: UseRena
             if (err?.name === "NotFoundError") {
               // Gone from disk (removed or renamed elsewhere): say so in plain
               // words, and bring the Files list back in step.
-              toast.error(`Couldn't rename "${currentName}": it's no longer in this folder.`);
+              toast.error(appT("files")("rename.gone", { name: currentName }));
               void scanVault(vaultHandle);
             } else {
-              toast.error(err.message || "Failed to rename");
+              toast.error(err.message || appT("files")("rename.failed"));
             }
             return;
           }
@@ -216,11 +217,11 @@ export function useRenameItem({ scanVault, indexVaultTags, recordUndo }: UseRena
           // undoes the rename or skips the rescan.
           try {
             const { updated, failed } = await rewriteLinks(before, [{ from: oldPath, to: newPath }]);
-            if (updated > 0) toast.success(`Updated links in ${updated} file${updated === 1 ? "" : "s"}`);
-            if (failed > 0) toast.error(`Couldn't update links in ${failed} file${failed === 1 ? "" : "s"}`);
+            if (updated > 0) toast.success(appT("files")("rename.linksUpdated", { count: updated }));
+            if (failed > 0) toast.error(appT("files")("rename.linksFailedCount", { count: failed }));
           } catch (err: any) {
             console.error("Link update failed:", err?.message || err);
-            toast.error("Couldn't update links");
+            toast.error(appT("files")("rename.linksFailed"));
           }
           // The whole vault: listing just the parent would replace the root
           // listing the file tree reads its top-level folders from.
@@ -228,7 +229,7 @@ export function useRenameItem({ scanVault, indexVaultTags, recordUndo }: UseRena
           indexVaultTags();
         } catch (err: any) {
           console.error("Rename follow-up failed:", err?.message || err);
-          toast.error("Renamed, but the workspace could not be refreshed");
+          toast.error(appT("files")("rename.refreshFailed"));
         }
         return newPath;
       });

@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { atom_activeFilePath } from "@/app/atoms/atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
@@ -28,6 +29,7 @@ export default function DocumentCheckDialog() {
 type Result = { text: string; issues: DocIssue[] } | null;
 
 function DocumentCheck({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("editor.check");
   const view = useAtomValue(atom_activeEditorView);
   const activePath = useAtomValue(atom_activeFilePath);
   const fileMetadata = useAtomValue(atom_fileMetadata);
@@ -79,22 +81,22 @@ function DocumentCheck({ onClose }: { onClose: () => void }) {
 
   const issues = result?.issues ?? [];
   const status = !view
-    ? "Open a note first."
+    ? t("noNote")
     : !result
-      ? "Checking…"
+      ? t("checking")
       : issues.length === 0
-        ? "No problems found."
-        : `${issues.length} problem${issues.length === 1 ? "" : "s"} found.`;
+        ? t("none")
+        : t("found", { count: issues.length });
 
   return (
     <DialogModal isOpened onClose={onClose} styles="max-w-2xl" ariaLabelledBy="document-check-title">
       <div className="space-y-4">
         <div>
-          <h3 id="document-check-title" className="text-xl font-semibold">Check document</h3>
+          <h3 id="document-check-title" className="text-xl font-semibold">{t("title")}</h3>
           <p className="text-ui-footnote text-fg-muted" role="status">{status}</p>
         </div>
         {issues.length > 0 && (
-          <ul className="max-h-[50vh] space-y-2 overflow-auto" aria-label="Problems">
+          <ul className="max-h-[50vh] space-y-2 overflow-auto" aria-label={t("problems")}>
             {issues.map((issue) => (
               <li key={issue.id} className="flex items-start justify-between gap-3 rounded-lg bg-fill px-3 py-2">
                 <div className="min-w-0">

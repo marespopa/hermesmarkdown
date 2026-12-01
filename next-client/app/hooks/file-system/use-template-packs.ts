@@ -13,6 +13,7 @@ import { useDialog } from "../use-dialog";
 import { useFileSystem } from "../use-file-system";
 import { withRetry } from "./shared";
 import { ensureVaultFolder } from "./unique-file";
+import { appT } from "@/app/i18n/app-translator";
 
 export { sanitizePackName };
 
@@ -50,12 +51,12 @@ export function useTemplatePacks() {
   const askPackName = useCallback(async (title: string, suggested: string): Promise<string | null> => {
     const vaultHandle = store.get(atom_vaultHandle);
     if (!vaultHandle) return null;
-    const answer = await dialog.prompt("Pack name:", suggested, title);
+    const answer = await dialog.prompt(appT("files")("templates.packNamePrompt"), suggested, title);
     if (answer === null || answer === undefined) return null;
     const name = sanitizePackName(String(answer));
     if (!name) return null;
     if (await folderExists(vaultHandle, `${store.get(atom_templatesFolder).folder}/${name}`)) {
-      toast.error(`There's already a pack named ${name}`);
+      toast.error(appT("files")("templates.packExists", { name }));
       return null;
     }
     return name;
@@ -64,7 +65,7 @@ export function useTemplatePacks() {
   // Copies the pack's templates (as saved on disk) into a new pack folder.
   const duplicatePack = useCallback(async (pack: TemplatePack): Promise<string | null> => {
     const vaultHandle = store.get(atom_vaultHandle);
-    const name = await askPackName("Duplicate pack", `${pack.name || "Templates"} copy`);
+    const name = await askPackName(appT("files")("templates.duplicatePack"), appT("files")("templates.packCopy", { name: pack.name || appT("files")("templates.defaultPack") }));
     if (!vaultHandle || !name) return null;
     try {
       const dir = await ensureVaultFolder(vaultHandle, `${store.get(atom_templatesFolder).folder}/${name}`);
@@ -74,11 +75,11 @@ export function useTemplatePacks() {
         await withRetry(() => writeFileContent(handle, text || "\n"));
       }
       await refresh(vaultHandle);
-      toast.success(`Duplicated as ${name}`);
+      toast.success(appT("files")("templates.duplicated", { name }));
       return name;
     } catch (err) {
       console.warn("Couldn't duplicate template pack:", err);
-      toast.error("Couldn't duplicate the pack");
+      toast.error(appT("files")("templates.duplicateFailed"));
       return null;
     }
   }, [store, askPackName, refresh]);
@@ -89,10 +90,12 @@ export function useTemplatePacks() {
     if (!vaultHandle || !pack.name) return false;
     const count = pack.templates.length;
     const ok = await dialog.confirm(
-      `Move the ${pack.name} pack${count ? ` and its ${count} template${count === 1 ? "" : "s"}` : ""} to the Trash?`,
-      "Delete pack",
-      "Delete",
-      "Cancel",
+      count
+        ? appT("files")("templates.deletePackWithTemplatesConfirm", { name: pack.name, count })
+        : appT("files")("templates.deletePackConfirm", { name: pack.name }),
+      appT("files")("templates.deletePack"),
+      appT("files")("templates.delete"),
+      appT("files")("templates.cancel"),
     );
     if (!ok) return false;
     try {
@@ -100,7 +103,7 @@ export function useTemplatePacks() {
       return true;
     } catch (err) {
       console.warn("Couldn't delete template pack:", err);
-      toast.error("Couldn't delete the pack");
+      toast.error(appT("files")("templates.deletePackFailed"));
       return false;
     }
   }, [store, dialog, trashItems]);
@@ -109,14 +112,14 @@ export function useTemplatePacks() {
   const deleteTemplate = useCallback(async (template: TemplateEntry): Promise<boolean> => {
     const vaultHandle = store.get(atom_vaultHandle);
     if (!vaultHandle) return false;
-    const ok = await dialog.confirm(`Move the ${template.name} template to the Trash?`, "Delete template", "Delete", "Cancel");
+    const ok = await dialog.confirm(appT("files")("templates.deleteTemplateConfirm", { name: template.name }), appT("files")("templates.deleteTemplate"), appT("files")("templates.delete"), appT("files")("templates.cancel"));
     if (!ok) return false;
     try {
       await trashItems([{ handle: await resolveFileHandleAtPath(vaultHandle, template.path), path: template.path }]);
       return true;
     } catch (err) {
       console.warn("Couldn't delete template:", err);
-      toast.error("Couldn't delete the template");
+      toast.error(appT("files")("templates.deleteTemplateFailed"));
       return false;
     }
   }, [store, dialog, trashItems]);
@@ -126,14 +129,14 @@ export function useTemplatePacks() {
     const vaultHandle = store.get(atom_vaultHandle);
     if (!vaultHandle) return false;
     const name = folderTemplateDisplayName(template.name, new Date());
-    const ok = await dialog.confirm(`Move the ${name} folder template to the Trash?`, "Delete folder template", "Delete", "Cancel");
+    const ok = await dialog.confirm(appT("files")("templates.deleteFolderTemplateConfirm", { name }), appT("files")("templates.deleteFolderTemplate"), appT("files")("templates.delete"), appT("files")("templates.cancel"));
     if (!ok) return false;
     try {
       await trashItems([{ handle: await folderHandle(vaultHandle, template.folder), path: template.folder }]);
       return true;
     } catch (err) {
       console.warn("Couldn't delete folder template:", err);
-      toast.error("Couldn't delete the folder template");
+      toast.error(appT("files")("templates.deleteFolderTemplateFailed"));
       return false;
     }
   }, [store, dialog, trashItems]);

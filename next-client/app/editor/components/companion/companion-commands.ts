@@ -8,13 +8,14 @@ export const NEW_CHAT_COMMANDS = ["/new", "/clear"] as const;
 export const COMPACT_COMMANDS = ["/compact", "/summarize", "/summarise"] as const;
 export const COMPANION_COMMANDS: readonly string[] = [...NEW_CHAT_COMMANDS, ...COMPACT_COMMANDS];
 
-// What the composer's / menu lists for the companion's own commands.
-export const COMPANION_COMMAND_LIST: readonly { command: string; description: string }[] = [
-  { command: "/new", description: "Start a new chat" },
-  { command: "/clear", description: "Clear the chat" },
-  { command: "/compact", description: "Summarize the chat and go on from it" },
-  { command: "/summarize", description: "Summarize the chat and go on from it" },
-  { command: "/summarise", description: "Summarize the chat and go on from it" },
+// What the composer's / menu lists for the companion's own commands, each
+// described by `ai.slash.<description>`.
+export const COMPANION_COMMAND_LIST: readonly { command: string; description: "new" | "clear" | "compact" }[] = [
+  { command: "/new", description: "new" },
+  { command: "/clear", description: "clear" },
+  { command: "/compact", description: "compact" },
+  { command: "/summarize", description: "compact" },
+  { command: "/summarise", description: "compact" },
 ];
 
 export type CompanionCommand = { kind: "new" } | { kind: "compact"; focus: string };

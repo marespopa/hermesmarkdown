@@ -17,14 +17,15 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
     supportsFolderImport,
     vaultDescriptor,
     vaultHandle,
+    t,
   } = context;
 
   return [
     ...(isBrowserVaultSupported
       ? [{
           id: "browser-vaults",
-          label: "Browser vaults…",
-          description: "Create, open, or delete vaults stored in this browser",
+          label: t("commands.browserVaults"),
+          description: t("commands.browserVaultsDescription"),
           category: "Vault" as const,
           keywords: "vault offline storage opfs safari firefox mobile new open",
           action: () => setBrowserVaultDialogOpen(true),
@@ -34,8 +35,8 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
       ? [
           {
             id: "export-vault-zip",
-            label: "Export vault as zip",
-            description: "Download every file in the vault as a backup",
+            label: t("commands.exportZip"),
+            description: t("commands.exportZipDescription"),
             category: "Vault" as const,
             keywords: "backup download archive zip export vault",
             action: () => { void exportVaultZip(); },
@@ -43,8 +44,8 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
           ...(isVaultSupported
             ? [{
                 id: "export-vault-folder",
-                label: "Export vault to folder…",
-                description: "Copy every file in the vault into a folder on disk",
+                label: t("commands.exportFolder"),
+                description: t("commands.exportFolderDescription"),
                 category: "Vault" as const,
                 keywords: "backup copy folder disk export vault",
                 action: () => { void exportVaultToFolder(); },
@@ -52,8 +53,8 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
             : []),
           {
             id: "import-into-vault",
-            label: "Import files into vault…",
-            description: "Add files or a zip to this vault without overwriting",
+            label: t("commands.importFiles"),
+            description: t("commands.importFilesDescription"),
             category: "Vault" as const,
             keywords: "restore upload zip import files vault",
             action: () => { void importIntoVault("files"); },
@@ -61,8 +62,8 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
           ...(supportsFolderImport
             ? [{
                 id: "import-folder-into-vault",
-                label: "Import folder into vault…",
-                description: "Add a folder of files to this vault without overwriting",
+                label: t("commands.importFolder"),
+                description: t("commands.importFolderDescription"),
                 category: "Vault" as const,
                 keywords: "restore upload folder import vault",
                 action: () => { void importIntoVault("folder"); },
@@ -73,27 +74,27 @@ export function buildVaultStorageCommands(context: EditorCommandContext): Comman
     ...(vaultDescriptor?.kind === "browser"
       ? [{
           id: "rename-browser-vault",
-          label: "Rename vault…",
-          description: "Change this browser vault's name; its files stay as they are",
+          label: t("commands.renameVault"),
+          description: t("commands.renameVaultDescription"),
           category: "Vault" as const,
           keywords: "rename name title browser vault",
           action: async () => {
-            const next = await dialog.prompt("Vault name", vaultDescriptor.displayName, "Rename vault");
+            const next = await dialog.prompt(t("commands.vaultName"), vaultDescriptor.displayName, t("commands.renameVaultTitle"));
             if (typeof next === "string") await renameBrowserVault(vaultDescriptor, next);
           },
         }, {
           id: "delete-browser-vault",
-          label: "Delete browser vault",
-          description: "Permanently remove this vault from browser storage",
+          label: t("commands.deleteBrowserVault"),
+          description: t("commands.deleteBrowserVaultDescription"),
           category: "Vault" as const,
           keywords: "remove delete browser vault storage",
           danger: true,
           action: async () => {
             const confirmed = await dialog.confirm(
-              `All files in "${vaultDescriptor.displayName}" will be removed from this browser. Export the vault first if you want a copy.`,
-              "Delete this browser vault?",
-              "Delete Vault",
-              "Cancel",
+              t("commands.deleteBrowserVaultBody", { name: vaultDescriptor.displayName }),
+              t("commands.deleteBrowserVaultTitle"),
+              t("commands.deleteVault"),
+              t("commands.cancel"),
             );
             if (confirmed) await deleteBrowserVault(vaultDescriptor);
           },

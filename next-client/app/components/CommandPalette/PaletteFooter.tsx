@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import Button from "@/app/components/Button";
 import { version } from "../../../package.json";
 import { type Scope, SCOPES } from "./palette-model";
@@ -23,22 +24,24 @@ interface PaletteFooterProps {
 // Regex chip, lit while on, reads the query as a regular expression, and a
 // Replace… chip opens Replace in Files with the query.
 export default function PaletteFooter({ scope, onScope, regex, replace }: PaletteFooterProps) {
+  const t = useTranslations("palette.footer");
   return (
     <footer className="flex shrink-0 items-center gap-2 border-t border-edge-subtle py-1.5 pl-2 pr-3 font-sans text-ui-caption text-fg-muted">
       <div
         role="group"
-        aria-label="Search modes"
+        aria-label={t("modes")}
         className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5"
       >
-        {SCOPES.map(({ id, prefix, label }) => {
+        {SCOPES.map(({ id, prefix }) => {
           const active = scope === id;
+          const label = t(`scopes.${id}`);
           return (
             <Button
               key={id}
               variant="unstyled"
               aria-label={label}
               aria-pressed={active}
-              title={`${label} (type ${prefix})`}
+              title={t("scopeTitle", { label, prefix })}
               onClick={() => onScope(id)}
               className={`flex h-7 items-center gap-1.5 rounded-lg px-1.5 transition-colors ${active ? "bg-accent/15 text-fg" : "hover:bg-fill hover:text-fg"}`}
             >
@@ -55,33 +58,33 @@ export default function PaletteFooter({ scope, onScope, regex, replace }: Palett
       {regex && (
         <Button
           variant="unstyled"
-          aria-label="Regex"
+          aria-label={t("regex")}
           aria-pressed={regex.on}
-          title="Search with a regular expression (Alt+R)"
+          title={t("regexTitle")}
           onClick={regex.onToggle}
           className={`flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-1.5 transition-colors ${regex.on ? "bg-accent/15 text-fg" : "hover:bg-fill hover:text-fg"}`}
         >
           <kbd
             className={`flex h-[18px] min-w-[18px] items-center justify-center rounded border px-0.5 font-mono text-[11px] ${regex.on ? "border-transparent bg-accent text-white dark:text-surface" : "border-edge-subtle"}`}
           >
-            .*
+            {".*"}
           </kbd>
-          Regex
+          {t("regex")}
         </Button>
       )}
       {replace && (
         <Button
           variant="unstyled"
-          aria-label="Replace in files"
-          title="Replace this search across files"
+          aria-label={t("replaceLabel")}
+          title={t("replaceTitle")}
           onClick={replace.onReplace}
           className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-1.5 transition-colors hover:bg-fill hover:text-fg"
         >
-          <kbd className="flex h-[18px] min-w-[18px] items-center justify-center rounded border border-edge-subtle px-0.5 font-mono text-[11px]">⇄</kbd>
-          Replace…
+          <kbd className="flex h-[18px] min-w-[18px] items-center justify-center rounded border border-edge-subtle px-0.5 font-mono text-[11px]">{"⇄"}</kbd>
+          {t("replace")}
         </Button>
       )}
-      <span className="shrink-0 text-fg-faint">v{version}</span>
+      <span className="shrink-0 text-fg-faint">{`v${version}`}</span>
     </footer>
   );
 }

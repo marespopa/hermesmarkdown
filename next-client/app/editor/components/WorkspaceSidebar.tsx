@@ -2,6 +2,7 @@
 
 import React, { Suspense, useEffect, useRef } from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_workspaceLayout } from "@/app/atoms/atoms";
 import { atom_filesFocusRequested, atom_filesRevealPath, atom_sidebarOpen, atom_sidebarWidth, SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from "@/app/atoms/ui-atoms";
 import { atom_vaultHandle } from "@/app/atoms/vault-atoms";
@@ -33,6 +34,7 @@ const NO_TAGS: string[] = [];
 // toolbar's); typing in a note doesn't close it. Resizes by dragging its trailing edge
 // (`atom_sidebarWidth`, which keeps it within its bounds; double-click to reset).
 export default function WorkspaceSidebar() {
+  const t = useTranslations("shell.sidebar");
   const [open, setOpen] = useAtom(atom_sidebarOpen);
   const [width, setWidth] = useAtom(atom_sidebarWidth);
   const workspaceLayout = useAtomValue(atom_workspaceLayout);
@@ -77,7 +79,7 @@ export default function WorkspaceSidebar() {
 
   return (
     <nav
-      aria-label="Sidebar"
+      aria-label={t("label")}
       inert={!open}
       // Escape that nothing inside handled (a menu, the tree's selection)
       // hides the sidebar.
@@ -140,7 +142,7 @@ export default function WorkspaceSidebar() {
           setWidth(width + delta);
         }}
         aria-orientation="vertical"
-        aria-label="Resize sidebar"
+        aria-label={t("resize")}
         aria-valuemin={SIDEBAR_MIN_WIDTH}
         aria-valuemax={SIDEBAR_MAX_WIDTH}
         aria-valuenow={width}

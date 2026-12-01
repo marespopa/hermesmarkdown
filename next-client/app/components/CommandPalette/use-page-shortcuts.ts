@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { useCommandPalette } from "./CommandPaletteContext";
 import { matchPageShortcut, pageCommand, runPageCommand } from "./page-shortcuts";
 
@@ -7,6 +8,7 @@ import { matchPageShortcut, pageCommand, runPageCommand } from "./page-shortcuts
 // unsaved-changes guard applies; on the page already it does nothing.
 export function usePageShortcuts(enabled = true) {
   const { commands, isOpen, close } = useCommandPalette();
+  const t = useTranslations("palette.errors");
 
   useEffect(() => {
     if (!enabled) return;
@@ -18,11 +20,11 @@ export function usePageShortcuts(enabled = true) {
       event.preventDefault();
       if (command.disabledReason) return;
       if (isOpen) close();
-      runPageCommand(command);
+      runPageCommand(command, t("runFailed", { label: command.label }));
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [enabled, commands, isOpen, close]);
+  }, [enabled, commands, isOpen, close, t]);
 }
 
 // The hook as a component that draws nothing, so the palette context's

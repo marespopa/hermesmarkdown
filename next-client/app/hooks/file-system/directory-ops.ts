@@ -1,8 +1,7 @@
 import { writeFileContent } from "@/app/services/file-writer";
 import { isMountRoot, realHandle, sameLibraryFolder } from "@/app/services/library-roots";
 import { withRetry } from "./shared";
-
-export const CROSS_FOLDER_MOVE_MESSAGE = "Moving between library folders isn't supported yet.";
+import { appT } from "@/app/i18n/app-translator";
 
 // Empties a directory bottom-up, one entry at a time, so every removeEntry
 // call targets either a plain file or an already-empty directory — never a
@@ -167,7 +166,7 @@ export async function relocateEntry(
   // A library folder is removed from the library, never moved, renamed or
   // trashed; and nothing moves between library folders yet.
   if (isMountRoot(fromPath) || isMountRoot(toPath)) throw new Error(`“${fromPath}” is a library folder`);
-  if (!sameLibraryFolder(fromPath, toPath)) throw new Error(CROSS_FOLDER_MOVE_MESSAGE);
+  if (!sameLibraryFolder(fromPath, toPath)) throw new Error(appT("files")("move.crossFolder"));
   // Only the letter case changes (undoing "Draft.md" → "draft.md"): storage
   // that ignores case sees the new name as taken, so it goes through an
   // unused name first, and back to the old name if the second step fails.

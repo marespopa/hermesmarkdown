@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useAtom, useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineDatabase, HiOutlineEmojiHappy, HiOutlineGlobeAlt, HiOutlineTrash } from "react-icons/hi";
 import { TbPinned, TbPinnedOff } from "react-icons/tb";
 import Button from "@/app/components/Button";
@@ -27,6 +28,7 @@ const DRAG_TYPE = "application/x-hermes-recent-vault";
 // listed too, so it can be pinned. Each change is saved at once, on this
 // device (services/recent-vaults.ts).
 export default function RecentVaultsDialog() {
+  const t = useTranslations("shell");
   const [isOpen, setIsOpen] = useAtom(atom_recentVaultsDialogOpen);
   const vaultKey = useAtomValue(atom_vaultKey);
   const { allRecentVaults: list, openRecentVault, forgetRecentVault, pinRecentVault, moveRecentVault, setRecentVaultIcon } = useRecentVaults();
@@ -60,25 +62,25 @@ export default function RecentVaultsDialog() {
 
   const menuItems = (entry: RecentVault): TabContextMenuItem[] => [
     {
-      label: "Open Vault",
+      label: t("recentVaults.open"),
       icon: <HiOutlineDatabase {...MENU_ICON} />,
       disabled: entry.key === vaultKey,
       onClick: () => void open(entry),
     },
     {
-      label: entry.pinned ? "Unpin" : "Pin",
+      label: entry.pinned ? t("tree.unpin") : t("tree.pin"),
       icon: entry.pinned ? <TbPinnedOff {...MENU_ICON} /> : <TbPinned {...MENU_ICON} />,
       onClick: () => pinRecentVault(entry.key, !entry.pinned),
     },
     {
-      label: entry.icon ? "Change Icon…" : "Set Icon…",
+      label: entry.icon ? t("pinned.changeIconMenu") : t("pinned.setIconMenu"),
       icon: <HiOutlineEmojiHappy {...MENU_ICON} />,
       onClick: () => {
         const rect = rowRefs.current.get(entry.key)?.getBoundingClientRect();
         if (rect) setPicker({ key: entry.key, anchor: rect });
       },
     },
-    { label: "Remove from Recents", icon: <HiOutlineTrash {...MENU_ICON} />, divider: true, onClick: () => forgetRecentVault(entry.key) },
+    { label: t("recentVaults.remove"), icon: <HiOutlineTrash {...MENU_ICON} />, divider: true, onClick: () => forgetRecentVault(entry.key) },
   ];
 
   const indexAt = (clientY: number) => {
@@ -130,8 +132,8 @@ export default function RecentVaultsDialog() {
         {/* The vault's emoji, else its pin or where it lives; a click picks the emoji. */}
         <Button
           variant="icon"
-          aria-label={entry.icon ? `Change icon of ${entry.name}` : `Add icon to ${entry.name}`}
-          title={entry.icon ? "Change icon" : "Add icon"}
+          aria-label={entry.icon ? t("pinned.changeIconOf", { name: entry.name }) : t("pinned.addIconTo", { name: entry.name })}
+          title={entry.icon ? t("pinned.changeIcon") : t("pinned.addIcon")}
           aria-haspopup="dialog"
           aria-expanded={picker?.key === entry.key}
           onClick={(event) => {
@@ -159,13 +161,13 @@ export default function RecentVaultsDialog() {
           onKeyDown={moveByKey(entry.key)}
           aria-haspopup="menu"
           aria-expanded={menu?.key === entry.key}
-          title={`${entry.name}: Open, Pin…`}
+          title={t("recentVaults.rowTitle", { name: entry.name })}
         >
           <span className="min-w-0">
             <span className="block truncate">{entry.name}</span>
             <span className="block text-ui-caption text-fg-faint">
-              {entry.kind === "local" ? "Folder on disk" : "In this browser"}
-              {isOpenVault ? " · Open" : ""}
+              {entry.kind === "local" ? t("recentVaults.onDisk") : t("recentVaults.inBrowser")}
+              {isOpenVault ? t("recentVaults.isOpen") : ""}
             </span>
           </span>
         </Button>
@@ -177,15 +179,12 @@ export default function RecentVaultsDialog() {
     <DialogModal isOpened={isOpen} onClose={close} styles="!max-w-md" ariaLabelledBy="recent-vaults-title" mobileSheet>
       <div className="space-y-4">
         <div>
-          <h2 id="recent-vaults-title" className="text-ui-title-3 font-bold">Recent Vaults</h2>
-          <p className="mt-1 text-ui-footnote text-fg-muted">
-            Click a vault for its menu: Open, Pin or Unpin, Set Icon, Remove. Pinned vaults are listed in the Vault menu.
-            Drag to reorder, or press Alt+↑/↓. Removing a vault only takes it off this list; its notes are untouched.
-          </p>
+          <h2 id="recent-vaults-title" className="text-ui-title-3 font-bold">{t("recentVaults.title")}</h2>
+          <p className="mt-1 text-ui-footnote text-fg-muted">{t("recentVaults.intro")}</p>
         </div>
         <div
           role="list"
-          aria-label="Recent vaults"
+          aria-label={t("recentVaults.list")}
           className="max-h-80 overflow-y-auto rounded-xl border border-edge"
           onDragOver={(event) => {
             if (!dragging) return;
@@ -206,7 +205,7 @@ export default function RecentVaultsDialog() {
           }}
         >
           {list.length === 0
-            ? <p className="p-4 text-ui-footnote text-fg-muted">No recent vaults.</p>
+            ? <p className="p-4 text-ui-footnote text-fg-muted">{t("recentVaults.none")}</p>
             : list.map(row)}
         </div>
       </div>
@@ -215,7 +214,7 @@ export default function RecentVaultsDialog() {
           x={menu.x}
           y={menu.y}
           items={menuItems(menuEntry)}
-          label={`${menuEntry.name} menu`}
+          label={t("recentVaults.menu", { name: menuEntry.name })}
           onClose={() => setMenu(null)}
           overDialog
         />
@@ -230,7 +229,7 @@ export default function RecentVaultsDialog() {
           }}
           onClose={() => setPicker(null)}
           anchorRef={iconRef}
-          label="Vault icon"
+          label={t("sidebar.vaultIcon")}
           overDialog
         />
       )}

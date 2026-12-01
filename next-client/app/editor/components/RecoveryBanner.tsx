@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { atom, useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineExclamation } from "react-icons/hi";
 import { IoClose } from "react-icons/io5";
 import { atom_activeFilePath, atom_content, atom_vaultName } from "@/app/atoms/atoms";
@@ -25,16 +26,17 @@ function percent(issue: Extract<RecoveryIssue, { kind: "storage-low" }>): number
 // a note over LARGE_NOTE_CHARS gets a quiet, dismissible word that typing
 // may lag. Otherwise nothing shows.
 export default function RecoveryBanner() {
+  const t = useTranslations("shell.recovery");
   const issue = useAtomValue(atom_recoveryIssue);
   const setIssue = useSetAtom(atom_recoveryIssue);
-  const vaultName = useAtomValue(atom_vaultName) ?? "the vault";
+  const vaultName = useAtomValue(atom_vaultName) ?? t("theVault");
   const isLarge = useAtomValue(atom_isActiveNoteLarge);
   const activePath = useAtomValue(atom_activeFilePath) ?? "draft";
   const [dismissedLarge, setDismissedLarge] = useState<string[]>([]);
   const { exportNote, regrantAccess, chooseVault, freeUpSpace } = useRecoveryActions();
 
-  const exportAction: Action = { label: "Export file as .md", onClick: exportNote };
-  const clearCache: Action = { label: "Clear cache", onClick: () => void freeUpSpace() };
+  const exportAction: Action = { label: t("export"), onClick: exportNote };
+  const clearCache: Action = { label: t("clearCache"), onClick: () => void freeUpSpace() };
 
   let message: string;
   let actions: Action[];
@@ -42,22 +44,22 @@ export default function RecoveryBanner() {
   let onDismiss: (() => void) | undefined;
 
   if (issue?.kind === "access-lost") {
-    message = `Hermes lost access to ${vaultName}. Your edits are held in memory.`;
-    actions = [{ label: "Grant access again", onClick: () => void regrantAccess() }, exportAction];
+    message = t("accessLost", { vault: vaultName });
+    actions = [{ label: t("grantAgain"), onClick: () => void regrantAccess() }, exportAction];
   } else if (issue?.kind === "vault-missing") {
-    message = `${vaultName} was moved or deleted. Your open files are held in memory.`;
-    actions = [exportAction, { label: "Choose folder", onClick: () => void chooseVault() }];
+    message = t("vaultMissing", { vault: vaultName });
+    actions = [exportAction, { label: t("chooseFolder"), onClick: () => void chooseVault() }];
     tone = "text-danger";
   } else if (issue?.kind === "storage-full") {
-    message = "Browser storage is full: changes may not survive a reload.";
+    message = t("storageFull");
     actions = [exportAction, clearCache];
     tone = "text-danger";
   } else if (issue?.kind === "storage-low") {
-    message = `Browser storage is ${percent(issue)}% full.`;
+    message = t("storageLow", { percent: percent(issue) });
     actions = [exportAction, clearCache];
     onDismiss = () => setIssue(null);
   } else if (isLarge && !dismissedLarge.includes(activePath)) {
-    message = "This file is very large, so typing may lag.";
+    message = t("largeFile");
     actions = [];
     tone = "text-fg-faint";
     onDismiss = () => setDismissedLarge((paths) => [...paths, activePath]);
@@ -79,7 +81,7 @@ export default function RecoveryBanner() {
           </Button>
         ))}
         {onDismiss && (
-          <Button variant="close" aria-label="Dismiss" className="!w-6 !h-6 -mr-1" onClick={onDismiss}>
+          <Button variant="close" aria-label={t("dismiss")} className="!w-6 !h-6 -mr-1" onClick={onDismiss}>
             <IoClose size={16} aria-hidden="true" />
           </Button>
         )}

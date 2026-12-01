@@ -4,6 +4,7 @@ import { atom_indexerState } from "@/app/atoms/ui-atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileRow } from "./vault-tree/FileRow";
 import { ListHeader } from "./vault-tree/list-columns";
@@ -24,6 +25,7 @@ import { useLibrarySections } from "./vault-tree/use-library-sections";
 import { recordSidebarTreePainted } from "@/app/utils/perf/perf-metrics";
 
 export default function VaultFileTree(props: VaultFileTreeProps) {
+  const t = useTranslations("shell");
   const {
     processedFiles,
     activeFilePath,
@@ -312,7 +314,7 @@ export default function VaultFileTree(props: VaultFileTreeProps) {
           rootDragOver || touchDropTarget === "" ? "bg-sage/5" : ""
         }`}
       >
-        {showColumns && <ListHeader />}
+        {showColumns && <ListHeader t={t} />}
         {treeView ? (
           // Stripes fill the view below the last row too (under the header).
           <div className={`list-rows ${showColumns ? "min-h-[calc(100%-1.75rem)]" : ""}`}>
@@ -380,8 +382,8 @@ export default function VaultFileTree(props: VaultFileTreeProps) {
         <TreeContextMenu
           x={actions.menu.x}
           y={actions.menu.y}
-          label={actions.menu.target.type === "background" ? "Files" : actions.menu.target.kind === "folder" ? "Folder actions" : "File actions"}
-          items={treeMenuItems(actions.menu.target, props, actions)}
+          label={actions.menu.target.type === "background" ? t("tree.filesMenu") : actions.menu.target.kind === "folder" ? t("tree.folderActions") : t("tree.fileActions")}
+          items={treeMenuItems(actions.menu.target, props, actions, t)}
           onClose={actions.closeMenu}
         />
       )}

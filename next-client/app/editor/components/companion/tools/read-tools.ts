@@ -2,6 +2,7 @@ import type { FileMetadata } from "@/app/atoms/metadata";
 import { boardTextForReading } from "@/app/utils/board/board-format";
 import { isPrivateContent, isPrivateFrontmatter } from "@/app/utils/note-privacy";
 import { isMarkdownPath } from "@/app/utils/file-kinds";
+import { appT } from "@/app/i18n/app-translator";
 import { toolActivity } from "../../ai-chat/chat-tool-runners";
 
 // The pure half of the companion's vault and editor read tools (list_folder,
@@ -149,24 +150,63 @@ export function activeNoteOutput({ path, selection, codeBlock, isPrivate }: Acti
 // "Roadmap.md" for one path, "3 items" for more.
 const itemsLabel = (paths: unknown) => {
   const list = Array.isArray(paths) ? paths.map(String) : [];
-  return list.length === 1 ? list[0] : `${list.length} items`;
+  return list.length === 1 ? list[0] : appT("ai")("tool.items", { count: list.length });
 };
 
-// The quiet line a tool chip shows for a call.
+// A tool's detail ("refused", "3 found", "1 edit") in the app's language.
+// The tools write it in English, as the model and the tests see it.
+const DETAIL_KEYS = {
+  "refused": "refused",
+  "private": "private",
+  "not found": "notFound",
+  "no vault": "noVault",
+  "exists": "exists",
+  "failed": "failed",
+  "kept": "kept",
+  "needs fixes": "needsFixes",
+  "not changed": "notChanged",
+  "nothing accepted": "nothingAccepted",
+  "proposed": "proposed",
+  "read failed": "readFailed",
+  "save failed": "saveFailed",
+  "stale": "stale",
+  "rewritten": "rewritten",
+} as const;
+
+export function activityDetail(detail: string): string {
+  const t = appT("ai");
+  const key = DETAIL_KEYS[detail as keyof typeof DETAIL_KEYS];
+  if (key) return t(`detail.${key}`);
+  let match = /^(\d+) found$/.exec(detail);
+  if (match) return t("detail.found", { count: Number(match[1]) });
+  match = /^(\d+) of (\d+)$/.exec(detail);
+  if (match) return t("detail.partOf", { done: Number(match[1]), total: Number(match[2]) });
+  match = /^(\d+) edits?$/.exec(detail);
+  if (match) return t("detail.edits", { count: Number(match[1]) });
+  return detail;
+}
+
+// The quiet line a tool chip shows for a call, in the app's language.
 export function companionToolActivity(name: string, input: Record<string, unknown>, detail = ""): string {
-  const suffix = detail ? ` · ${detail}` : "";
-  if (name === "list_folder") return `Listed ${String(input.path ?? "") || "the vault"}${suffix}`;
-  if (name === "read_file") return `Read ${String(input.path ?? "a file")}${suffix}`;
-  if (name === "search_files") return `Searched files for “${String(input.query ?? "")}”${suffix}`;
-  if (name === "find_files") return `Found files named ${String(input.pattern ?? "")}${suffix}`;
-  if (name === "get_active_note") return `Looked at the open file${suffix}`;
-  if (name === "edit_file") return `Edited ${String(input.path ?? "a file")}${suffix}`;
-  if (name === "create_file") return `Created ${String(input.path ?? "a file")}${suffix}`;
-  if (name === "create_folder") return `Created the folder ${String(input.path ?? "")}${suffix}`;
-  if (name === "rename") return `Renamed ${String(input.path ?? "an item")} to ${String(input.newName ?? "…")}${suffix}`;
-  if (name === "move") return `Moved ${itemsLabel(input.paths)} to ${String(input.folder ?? "") || "the vault"}${suffix}`;
-  if (name === "trash") return `Moved ${itemsLabel(input.paths)} to Trash${suffix}`;
-  if (name === "web_search") return `Searched the web for “${String(input.query ?? "")}”${suffix}`;
-  if (name === "create_template") return `Saved the template ${String(input.name ?? "")}${suffix}`;
-  return toolActivity(name, input, detail);
+  const t = appT("ai");
+  const str = (value: unknown, fallback = "") => String(value ?? "") || fallback;
+  let line: string | null = null;
+  if (name === "list_folder") line = str(input.path) ? t("tool.listFolder", { path: str(input.path) }) : t("tool.listVault");
+  else if (name === "read_file") line = t("tool.readFile", { path: str(input.path, t("tool.aFile")) });
+  else if (name === "search_files") line = t("tool.searchFiles", { query: str(input.query) });
+  else if (name === "find_files") line = t("tool.findFiles", { pattern: str(input.pattern) });
+  else if (name === "get_active_note") line = t("tool.activeNote");
+  else if (name === "edit_file") line = t("tool.editFile", { path: str(input.path, t("tool.aFile")) });
+  else if (name === "create_file") line = t("tool.createFile", { path: str(input.path, t("tool.aFile")) });
+  else if (name === "create_folder") line = t("tool.createFolder", { path: str(input.path) });
+  else if (name === "rename") line = t("tool.rename", { path: str(input.path, t("tool.anItem")), name: str(input.newName, "…") });
+  else if (name === "move") {
+    line = str(input.folder)
+      ? t("tool.move", { items: itemsLabel(input.paths), folder: str(input.folder) })
+      : t("tool.moveVault", { items: itemsLabel(input.paths) });
+  } else if (name === "trash") line = t("tool.trash", { items: itemsLabel(input.paths) });
+  else if (name === "web_search") line = t("tool.webSearch", { query: str(input.query) });
+  else if (name === "create_template") line = t("tool.createTemplate", { name: str(input.name) });
+  if (line === null) return toolActivity(name, input, detail && activityDetail(detail));
+  return detail ? t("tool.withDetail", { activity: line, detail: activityDetail(detail) }) : line;
 }

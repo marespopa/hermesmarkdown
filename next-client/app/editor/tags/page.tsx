@@ -3,6 +3,7 @@
 import React, { Suspense, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAtomValue } from "jotai";
+import { useLocale, useTranslations } from "next-intl";
 import { HiOutlineDocumentText } from "react-icons/hi";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { atom_noteDisplayItems } from "@/app/atoms/privacy-atoms";
@@ -14,7 +15,7 @@ import { SIDEBAR_ICON_CLASS, sidebarItemClass } from "../components/sidebar/side
 import { formatModified } from "../components/vault-tree/list-columns";
 import { editorFileHref, FILTER_PARAM, replaceUrlParam, TAG_PARAM } from "../utils/editor-url";
 import TagHeading from "./TagHeading";
-import { NOTE_FILTER_LABELS, NOTE_FILTERS, noteHasTag, noteMatchesFilter } from "./tag-index";
+import { NOTE_FILTERS, noteHasTag, noteMatchesFilter } from "./tag-index";
 import { useTagIndex } from "./use-tag-index";
 
 // Tags: every tag in the vault with how many notes carry it, and the notes
@@ -34,6 +35,9 @@ export default function TagsPage() {
 }
 
 function TagsView() {
+  const t = useTranslations("pages.tags");
+  const tShell = useTranslations("shell");
+  const locale = useLocale();
   const router = useRouter();
   const { openFile, vaultHandle } = useFileSystem();
   const metadata = useAtomValue(atom_fileMetadata);
@@ -75,18 +79,18 @@ function TagsView() {
   };
 
   return (
-    <ShellPage title="Tags" help={{ href: "/documentation/tags-page", label: "How to use tags" }}>
+    <ShellPage title={t("title")} help={{ href: "/documentation/tags-page", label: t("help") }}>
       {!vaultHandle ? (
         <p className="m-8 rounded-xl border border-edge-subtle bg-surface px-4 py-3 text-ui-footnote text-fg-muted">
-          Open a vault to see its tags.
+          {t("noVault")}
         </p>
       ) : tags.length === 0 && !filter ? (
         <p className="m-8 text-ui-footnote text-fg-muted">
-          No tags yet. Add one anywhere in a note, like <code>#idea</code>, or in its frontmatter.
+          {t.rich("none", { code: (chunks) => <code>{chunks}</code> })}
         </p>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-          <nav aria-label="Tags" className="shrink-0 overflow-y-auto custom-scrollbar border-b border-edge-subtle p-2 md:w-60 md:border-b-0 md:border-r max-md:max-h-48">
+          <nav aria-label={t("title")} className="shrink-0 overflow-y-auto custom-scrollbar border-b border-edge-subtle p-2 md:w-60 md:border-b-0 md:border-r max-md:max-h-48">
             {tags.map(({ tag, count }) => (
               <Button
                 key={tag}
@@ -95,7 +99,7 @@ function TagsView() {
                 aria-current={tag === selected ? "page" : undefined}
                 className={`w-full ${sidebarItemClass(tag === selected)}`}
               >
-                <span aria-hidden="true" className={`${SIDEBAR_ICON_CLASS} w-[15px] text-center`}>#</span>
+                <span aria-hidden="true" className={`${SIDEBAR_ICON_CLASS} w-[15px] text-center`}>{"#"}</span>
                 <span className="flex-1 min-w-0 truncate">{tag}</span>
                 <CountBadge count={count} />
               </Button>
@@ -104,18 +108,18 @@ function TagsView() {
           <main className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
             <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-8">
               {!selected && !filter ? (
-                <p className="text-ui-footnote text-fg-muted">Pick a tag to see its files.</p>
+                <p className="text-ui-footnote text-fg-muted">{t("pick")}</p>
               ) : (
                 <>
                   {selected ? (
                     <TagHeading tag={selected} hasVault={!!vaultHandle} />
                   ) : (
-                    <h1 className="mb-4 text-ui-title-3 font-semibold">{NOTE_FILTER_LABELS[filter!]}</h1>
+                    <h1 className="mb-4 text-ui-title-3 font-semibold">{t(`filters.${filter!}`)}</h1>
                   )}
                   {notes.length === 0 ? (
-                    <p className="text-ui-footnote text-fg-muted">{selected ? "No files carry this tag." : "No files here."}</p>
+                    <p className="text-ui-footnote text-fg-muted">{selected ? t("noTagged") : t("noFiles")}</p>
                   ) : (
-                    <ul aria-label={selected ? `Files tagged ${selected}` : NOTE_FILTER_LABELS[filter!]} className="divide-y divide-edge-subtle overflow-hidden rounded-xl border border-edge-subtle bg-surface">
+                    <ul aria-label={selected ? t("taggedFiles", { tag: selected }) : t(`filters.${filter!}`)} className="divide-y divide-edge-subtle overflow-hidden rounded-xl border border-edge-subtle bg-surface">
                       {notes.map((meta) => {
                         const display = displayItems.get(meta.path)!;
                         const folder = meta.path.split("/").slice(0, -1).join("/");
@@ -130,7 +134,7 @@ function TagsView() {
                               <span className="min-w-0 flex-1">
                                 <span className="block truncate text-ui-subhead">{display.title}</span>
                                 <span className="block truncate text-ui-caption text-fg-faint">
-                                  {[folder, formatModified(meta.modifiedAt)].filter(Boolean).join(" · ")}
+                                  {[folder, formatModified(meta.modifiedAt, tShell, locale)].filter(Boolean).join(" · ")}
                                 </span>
                               </span>
                             </Button>

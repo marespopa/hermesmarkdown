@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/app/components/Button";
+import { useLocale, useTranslations } from "next-intl";
 import { HiOutlineDotsVertical } from "react-icons/hi";
 import FileIcon from "./FileIcon";
 import { InlineNameField } from "./InlineNameField";
@@ -34,10 +35,11 @@ export function selectionClass(isSelected: boolean, treeFocused: boolean): strin
 // In place of a busy row's ⋯ button, after a moment (a quick rename or
 // move shows only its result).
 export function RowBusySpinner() {
+  const t = useTranslations("shell.tree");
   return (
     <span
       role="status"
-      aria-label="Working…"
+      aria-label={t("working")}
       className="loading-bar-appear absolute right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center"
     >
       <span className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-fg-faint border-t-transparent motion-reduce:animate-none" />
@@ -119,6 +121,8 @@ export function FileRow({
   busy = false,
   pendingName,
 }: FileRowProps) {
+  const t = useTranslations("shell");
+  const locale = useLocale();
   const isListRow = depth !== undefined;
   // The whole file name, extension included, so notes and other files read alike.
   const displayName = pendingName ?? entry.name;
@@ -197,13 +201,13 @@ export function FileRow({
             <span className="w-3 shrink-0" />
             <FileIcon path={entryPath ?? entry.name} />
             {editing ? (
-              <InlineNameField label="File name" {...editing} />
+              <InlineNameField label={t("tree.fileName")} {...editing} />
             ) : (
               <span title={displayName} className={`min-w-0 flex-1 truncate ${busy ? "text-fg-muted" : ""}`}>
                 <HighlightedName name={displayName} query={highlightQuery} />
               </span>
             )}
-            {showColumns && <ListColumns modified={formatModified(modifiedAt)} kind={kindLabel(entry.name)} />}
+            {showColumns && <ListColumns modified={formatModified(modifiedAt, t, locale)} kind={kindLabel(entry.name, t)} />}
           </>
         ) : (
         <div
@@ -233,7 +237,7 @@ export function FileRow({
           <Button
             variant="icon"
             className="w-7 h-7"
-            aria-label="File options"
+            aria-label={t("tree.fileOptions")}
             aria-haspopup="menu"
             onClick={(e) => {
               e.stopPropagation();

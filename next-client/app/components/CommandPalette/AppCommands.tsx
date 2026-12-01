@@ -2,6 +2,7 @@
 
 import { useAtom } from "jotai";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   atom_darkTheme,
   atom_keyboardShortcutsOpen,
@@ -11,20 +12,31 @@ import {
 } from "@/app/atoms/ui-atoms";
 import { DARK_THEMES, LIGHT_THEMES, resolveDarkTheme, resolveLightTheme } from "@/app/theme-palettes";
 import RegisteredCommands from "@/app/editor/components/editor-commands/RegisteredCommands";
+import { englishCommon, englishPalette, withEnglishLabel } from "@/app/i18n/english";
+import { FEEDBACK_EMAIL } from "@/app/utils/feedback-mail";
 import { sendFeedback } from "@/app/utils/send-feedback";
 import { type Command, useRegisterCommand } from "./CommandPaletteContext";
 import { pageShortcutFor } from "./page-shortcuts";
 
-const THEME_COMMANDS: { value: Theme; label: string }[] = [
-  { value: "light", label: "Theme: Light" },
-  { value: "dark", label: "Theme: Dark" },
-  { value: "system", label: "Theme: System" },
-];
+const THEME_MODES: Theme[] = ["light", "dark", "system"];
+
+// The commands named by a single message (`palette.commands.*`).
+type CommandKey = `commands.${
+  | "openWebsite" | "openEditor" | "openDocumentation" | "sendFeedback" | "openTools" | "openAllFiles" | "openTags"
+  | "replaceInFiles" | "openTrash" | "openTasks" | "openTemplates" | "openSettings" | "showShortcuts"}`;
 
 // The app-wide commands, registered once for every route (the editor adds
 // its own on top): navigation, Settings, theme, keyboard shortcuts.
-// Editor preferences live in SettingsCommands.
+// Editor preferences live in SettingsCommands. Labels are in the app's
+// language; each also matches its English label (withEnglishLabel).
 export default function AppCommands() {
+  const t = useTranslations("palette");
+  const tTheme = useTranslations("common.theme");
+  // A label in the app's language, and keywords that add its English one.
+  const named = (key: CommandKey, keywords: string) => {
+    const label = t(key);
+    return { label, keywords: withEnglishLabel(keywords, label, englishPalette(key)) };
+  };
   const pathname = usePathname() ?? "";
   const router = useRouter();
   const [theme, setTheme] = useAtom(atom_theme);
@@ -40,45 +52,41 @@ export default function AppCommands() {
       ? null
       : {
           id: "open-website",
-          label: "Open HermesMarkdown Website",
-          description: "The HermesMarkdown landing page",
+          ...named("commands.openWebsite", "home start landing website site"),
+          description: t("commands.websiteDescription"),
           category: "Navigation",
           opens: "page",
-          keywords: "home start landing website site",
-          disabledReason: pathname === "/" ? "Already on the website" : undefined,
+          disabledReason: pathname === "/" ? t("commands.alreadyWebsite") : undefined,
           action: () => router.push("/"),
         },
   );
 
   useRegisterCommand({
     id: "go-editor",
-    label: "Open Editor",
-    description: "Return to the Markdown editor",
+    ...named("commands.openEditor", "write notes vault"),
+    description: t("commands.editorDescription"),
     category: "Navigation",
     opens: "page",
-    keywords: "write notes vault",
-    disabledReason: pathname === "/editor" ? "Already in editor" : undefined,
+    disabledReason: pathname === "/editor" ? t("commands.alreadyEditor") : undefined,
     action: () => router.push("/editor"),
   });
 
   useRegisterCommand({
     id: "open-documentation",
-    label: "Open Documentation",
+    ...named("commands.openDocumentation", "docs help guide manual"),
     category: "Help",
     // A new tab, so the note you're writing stays where it is.
     opens: "tab",
-    keywords: "docs help guide manual",
-    disabledReason: pathname === "/documentation" ? "Already viewing documentation" : undefined,
+    disabledReason: pathname === "/documentation" ? t("commands.alreadyDocumentation") : undefined,
     action: () => { window.open("/documentation", "_blank", "noopener"); },
   });
 
   // The user's own mail app, as the sidebar's Help menu does.
   useRegisterCommand({
     id: "send-feedback",
-    label: "Send Feedback…",
-    description: "Email office@marespopa.com from your mail app",
+    ...named("commands.sendFeedback", "feedback contact email mail bug report idea suggestion support"),
+    description: t("commands.feedbackDescription", { email: FEEDBACK_EMAIL }),
     category: "Help",
-    keywords: "feedback contact email mail bug report idea suggestion support",
     action: sendFeedback,
   });
 
@@ -89,12 +97,11 @@ export default function AppCommands() {
       ? null
       : {
           id: "open-tools",
-          label: "Open Free Tools",
-          description: "Table generator, Mermaid, tokenizer, token cost and more",
+          ...named("commands.openTools", "tools markdown table generator mermaid tokenizer token cost calculator price cleaner converter html"),
+          description: t("commands.toolsDescription"),
           category: "Navigation",
           opens: "page",
-          keywords: "tools markdown table generator mermaid tokenizer token cost calculator price cleaner converter html",
-          disabledReason: pathname === "/tools" ? "Already viewing the tools" : undefined,
+          disabledReason: pathname === "/tools" ? t("commands.alreadyTools") : undefined,
           action: () => router.push("/tools"),
         },
   );
@@ -103,79 +110,86 @@ export default function AppCommands() {
   // sidebar holds only the vault's files and the note's outline). On the
   // editor itself Tasks and Templates come from its own commands, so they
   // aren't listed twice.
-  const page = (id: string, label: string, href: string, keywords: string, onEditorToo = true): Command | null =>
+  type PageName = "files" | "tags" | "replace" | "trash" | "tasks" | "templates";
+  const page = (id: string, key: CommandKey, name: PageName, href: string, keywords: string, onEditorToo = true): Command | null =>
     !onEditorToo && pathname === "/editor"
       ? null
       : {
           id,
-          label,
+          ...named(key, keywords),
           category: "Navigation",
           opens: "page",
-          keywords,
           shortcut: pageShortcutFor(id),
-          disabledReason: pathname.startsWith(href) ? `Already in ${label.replace(/^(Open|Show) /, "").replace(/…$/, "")}` : undefined,
+          disabledReason: pathname.startsWith(href) ? t("commands.alreadyIn", { page: t(`commands.pages.${name}`) }) : undefined,
           action: () => router.push(href),
         };
   const pageCommands = [
-    page("open-all-notes", "Open All Files", "/editor/files", "files notes list library browse vault"),
-    page("open-tags", "Open Tags", "/editor/tags", "tags hashtags labels topics browse"),
-    page("replace-in-files", "Replace in Files…", "/editor/replace", "replace find rename substitute all files vault regex bulk"),
-    page("open-trash", "Open Trash", "/editor/trash", "trash deleted restore put back recover bin"),
-    page("go-tasks", "Open Tasks", "/editor/tasks", "tasks todos checklist", false),
-    page("go-templates", "Open Templates", "/editor/templates", "templates new template wizard examples manage", false),
+    page("open-all-notes", "commands.openAllFiles", "files", "/editor/files", "files notes list library browse vault"),
+    page("open-tags", "commands.openTags", "tags", "/editor/tags", "tags hashtags labels topics browse"),
+    page("replace-in-files", "commands.replaceInFiles", "replace", "/editor/replace", "replace find rename substitute all files vault regex bulk"),
+    page("open-trash", "commands.openTrash", "trash", "/editor/trash", "trash deleted restore put back recover bin"),
+    page("go-tasks", "commands.openTasks", "tasks", "/editor/tasks", "tasks todos checklist", false),
+    page("go-templates", "commands.openTemplates", "templates", "/editor/templates", "templates new template wizard examples manage", false),
   ].filter((command): command is Command => !!command);
 
   useRegisterCommand({
     id: "open-settings",
-    label: "Open Settings",
+    ...named("commands.openSettings", "preferences configuration config"),
     category: "Settings",
     opens: "page",
-    keywords: "preferences configuration config",
     shortcut: pageShortcutFor("open-settings"),
-    disabledReason: pathname === "/editor/settings" ? "Already in settings" : undefined,
+    disabledReason: pathname === "/editor/settings" ? t("commands.alreadySettings") : undefined,
     action: () => router.push("/editor/settings"),
   });
 
   useRegisterCommand({
     id: "show-keyboard-shortcuts",
-    label: "Show Keyboard Shortcuts",
+    ...named("commands.showShortcuts", "shortcuts hotkeys keybindings help"),
     category: "Help",
-    keywords: "shortcuts hotkeys keybindings help",
     action: () => setKeyboardShortcutsOpen(true),
   });
 
   // One command per theme; the current one is disabled.
-  const themeCommands: Command[] = THEME_COMMANDS.map(({ value, label }) => ({
-    id: `set-theme-${value}`,
-    label,
-    category: "Settings",
-    keywords: "theme appearance color mode dark light system",
-    disabledReason: theme === value ? "Current theme" : undefined,
-    action: () => setTheme(value),
-  }));
+  const themeCommands: Command[] = THEME_MODES.map((value) => {
+    const label = t("commands.theme", { mode: tTheme(value) });
+    return {
+      id: `set-theme-${value}`,
+      label,
+      category: "Settings",
+      keywords: withEnglishLabel("theme appearance color mode dark light system", label, englishPalette("commands.theme", { mode: englishCommon(`theme.${value}`) })),
+      disabledReason: theme === value ? t("commands.currentTheme") : undefined,
+      action: () => setTheme(value),
+    };
+  });
 
   // One command per palette of each mode, e.g. "Light Theme: Paper".
   const currentLight = resolveLightTheme(lightTheme);
   const currentDark = resolveDarkTheme(darkTheme);
   const paletteCommands: Command[] = [
-    ...LIGHT_THEMES.map((t): Command => ({
-      id: `set-light-theme-${t.value}`,
-      label: `Light Theme: ${t.label}`,
-      description: `${t.description}, used in light mode`,
-      category: "Settings",
-      keywords: "theme palette appearance colors light",
-      disabledReason: currentLight === t.value ? "Current light theme" : undefined,
-      action: () => setLightTheme(t.value),
-    })),
-    ...DARK_THEMES.map((t): Command => ({
-      id: `set-dark-theme-${t.value}`,
-      label: `Dark Theme: ${t.label}`,
-      description: `${t.description}, used in dark mode`,
-      category: "Settings",
-      keywords: "theme palette appearance colors dark",
-      disabledReason: currentDark === t.value ? "Current dark theme" : undefined,
-      action: () => setDarkTheme(t.value),
-    })),
+    ...LIGHT_THEMES.map((palette): Command => {
+      const label = t("commands.lightTheme", { name: palette.label });
+      return {
+        id: `set-light-theme-${palette.value}`,
+        label,
+        description: t("commands.lightThemeDescription", { description: tTheme(`palettes.${palette.value}`) }),
+        category: "Settings",
+        keywords: withEnglishLabel("theme palette appearance colors light", label, englishPalette("commands.lightTheme", { name: palette.label })),
+        disabledReason: currentLight === palette.value ? t("commands.currentLightTheme") : undefined,
+        action: () => setLightTheme(palette.value),
+      };
+    }),
+    ...DARK_THEMES.map((palette): Command => {
+      const label = t("commands.darkTheme", { name: palette.label });
+      return {
+        id: `set-dark-theme-${palette.value}`,
+        label,
+        description: t("commands.darkThemeDescription", { description: tTheme(`palettes.${palette.value}`) }),
+        category: "Settings",
+        keywords: withEnglishLabel("theme palette appearance colors dark", label, englishPalette("commands.darkTheme", { name: palette.label })),
+        disabledReason: currentDark === palette.value ? t("commands.currentDarkTheme") : undefined,
+        action: () => setDarkTheme(palette.value),
+      };
+    }),
   ];
 
   return <RegisteredCommands commands={[...pageCommands, ...themeCommands, ...paletteCommands]} />;

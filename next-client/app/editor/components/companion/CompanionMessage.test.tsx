@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { Provider } from "jotai";
 import CompanionMessage from "./CompanionMessage";
 import type { CompanionMessage as Message } from "./companion-messages";

@@ -2,9 +2,9 @@
 
 import { useAtom, useAtomValue } from "jotai";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { atom_isVaultPending } from "@/app/atoms/atoms";
 import { atom_lastReplace, atom_replacePrefs } from "@/app/atoms/replace-atoms";
-import { formatCount } from "@/app/components/CountBadge";
 import LoadingBar from "@/app/components/LoadingBar";
 import { useFileSystem } from "@/app/hooks/use-file-system";
 import { isReplaceAvailable } from "@/app/services/replace-client";
@@ -24,6 +24,7 @@ const NOTE = "text-ui-footnote text-fg-muted";
 type FileStates = Record<string, { state: FileState; count: number }>;
 
 export default function ReplacePage() {
+  const t = useTranslations("pages.replace");
   const { vaultHandle } = useFileSystem();
   const isPending = useAtomValue(atom_isVaultPending);
   const [prefs, setPrefs] = useAtom(atom_replacePrefs);
@@ -68,10 +69,10 @@ export default function ReplacePage() {
   const count = selection.includedMatches;
   const blocked = applying || !preview.done || preview.capped || preview.invalid || preview.stalled || count === 0;
   const label = progress
-    ? `Replacing… ${formatCount(progress.done)} of ${formatCount(progress.total)}`
+    ? t("progress", { done: progress.done, total: progress.total })
     : count === 0
-      ? "Replace"
-      : `Replace ${formatCount(count, ["match", "matches"])} in ${formatCount(selection.includedFiles, ["file", "files"])}`;
+      ? t("replace")
+      : t("replaceCount", { matches: count, files: selection.includedFiles });
 
   const onReplace = async () => {
     const plan = sorted
@@ -102,10 +103,10 @@ export default function ReplacePage() {
   };
 
   let body;
-  if (!vaultHandle) body = <p className={NOTE}>Open a vault to replace text in its files.</p>;
-  else if (isPending) body = <p className={NOTE}>Allow access to the vault&apos;s folder to replace text in it.</p>;
-  else if (!available) body = <p className={NOTE}>Replace in Files isn&apos;t available in this browser.</p>;
-  else if (files.length === 0) body = <p className={NOTE}>No files to search.</p>;
+  if (!vaultHandle) body = <p className={NOTE}>{t("noVault")}</p>;
+  else if (isPending) body = <p className={NOTE}>{t("pending")}</p>;
+  else if (!available) body = <p className={NOTE}>{t("unavailable")}</p>;
+  else if (files.length === 0) body = <p className={NOTE}>{t("noFiles")}</p>;
   else {
     body = (
       <>
@@ -136,7 +137,7 @@ export default function ReplacePage() {
           onUndo={() => void onUndo()}
           undoing={undoing}
         />
-        {find !== "" && preview.done && sorted.length === 0 && !preview.invalid && !preview.stalled && <p className={NOTE}>No matches.</p>}
+        {find !== "" && preview.done && sorted.length === 0 && !preview.invalid && !preview.stalled && <p className={NOTE}>{t("noMatches")}</p>}
         {!preview.invalid &&
           sorted.map((file) => (
             <ReplaceFileSection
@@ -157,8 +158,8 @@ export default function ReplacePage() {
   }
 
   return (
-    <ShellPage title="Replace in Files" help={{ href: "/documentation/command-palette", label: "How to replace across files" }}>
-      <LoadingBar isVisible={applying} label="Replacing" />
+    <ShellPage title={t("title")} help={{ href: "/documentation/command-palette", label: t("help") }}>
+      <LoadingBar isVisible={applying} label={t("replacing")} />
       <main className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
         <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-8 sm:px-8">{body}</div>
       </main>

@@ -4,6 +4,7 @@ import Button from "@/app/components/Button";
 import TagPill from "@/app/components/TagPill";
 import PrivateBadge from "@/app/components/PrivateBadge";
 import React from "react";
+import { useTranslations } from "next-intl";
 import type { IconType } from "react-icons";
 import {
   HiOutlineArrowSmRight, HiOutlineBookOpen, HiOutlineCheckCircle, HiOutlineChevronRight, HiOutlineExternalLink, HiOutlineCog, HiOutlineDocumentAdd, HiOutlineDocumentText, HiOutlineEye,
@@ -61,6 +62,7 @@ function rowIcon(row: Row): IconType {
 // One option in the palette's result list. Content (`/`) rows take two
 // lines: the highlighted snippet, then `name:line` with the folder.
 export default function PaletteRow({ row, index, selected, scope, inMenu = false, runningId, isMobileChrome, onExecute, onHover, onContextMenu }: PaletteRowProps) {
+  const t = useTranslations("palette.rows");
   const context = resultContext(row, scope, inMenu);
   // Right-aligned: a note's folder.
   const folder = row.kind === "file" || row.kind === "content" ? parentFolder(row.file.path) : "";
@@ -68,12 +70,12 @@ export default function PaletteRow({ row, index, selected, scope, inMenu = false
   const isPrivate = isMaskedTask || (row.kind === "file" && row.file.isPrivate);
   const opens = row.kind === "command" ? row.command.opens : undefined;
   const accessibleLabel = [
-    isMaskedTask ? "Private task" : row.label,
-    isPrivate && !isMaskedTask ? "(private)" : null,
+    isMaskedTask ? t("privateTask") : row.label,
+    isPrivate && !isMaskedTask ? t("private") : null,
     context,
     row.kind === "content" ? row.detail : null,
     folder,
-    opens === "tab" ? "(opens in a new tab)" : null,
+    opens === "tab" ? t("opensTab") : null,
   ].filter(Boolean).join(" ");
   const rowHeight = isMobileChrome ? "min-h-11" : "min-h-10";
   const stateClass = selected
@@ -100,7 +102,7 @@ export default function PaletteRow({ row, index, selected, scope, inMenu = false
       </span>}</span>
       {folder && <span title={folder} className="max-w-[45%] shrink-0 truncate text-right text-ui-footnote text-fg-muted"><HighlightedText text={folder} indices={scope === "tag" ? [] : row.detailIndices} /></span>}
       {runningId === row.id
-        ? <HiOutlineRefresh aria-label="Running" size={14} className="shrink-0 animate-spin text-fg-muted motion-reduce:animate-none" />
+        ? <HiOutlineRefresh aria-label={t("running")} size={14} className="shrink-0 animate-spin text-fg-muted motion-reduce:animate-none" />
         : row.kind === "command" && row.command.shortcut && <kbd className={SEARCH_KBD_CLASS}>{row.command.shortcut}</kbd>}
       {row.kind === "command" && row.command.subcommands && <HiOutlineChevronRight aria-hidden="true" size={14} className="-ml-1.5 shrink-0 text-fg-muted" />}
       {/* Leaves the note: an arrow for another page, the external mark for a new tab. */}

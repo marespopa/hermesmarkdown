@@ -1,13 +1,16 @@
 import React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, renderHook } from "@testing-library/react";
+import { act } from "@testing-library/react";
+import { renderHookWithIntl as renderHook } from "@/app/i18n/intl.test-utils";
 import { createStore, Provider } from "jotai";
 import { atom_openFiles } from "@/app/atoms/file-atoms";
 import { atom_revealedPrivatePaths } from "@/app/atoms/privacy-atoms";
 import { atom_workspaceLayout } from "@/app/atoms/workspace-atoms";
 import type { Command } from "@/app/components/CommandPalette/CommandPaletteContext";
 import { exportActivePdf } from "../utils/open-helper-dialogs";
-import { useExportPdf, VEILED_REASON, vaultImagePath } from "./use-export-pdf";
+import { useExportPdf, vaultImagePath } from "./use-export-pdf";
+
+const VEILED_REASON = "Show the file first: it's marked private";
 import { atom_pdfSettings } from "@/app/atoms/print-atoms";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));

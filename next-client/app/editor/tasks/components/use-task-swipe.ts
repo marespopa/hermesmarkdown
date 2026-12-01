@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { appT } from "@/app/i18n/app-translator";
 import type { TaskStatus } from "@/app/utils/task-status";
 
 // Swipe actions on a Tasks page row (touch and pen only; a mouse drags
@@ -22,13 +23,13 @@ const SLOP = 8;
 export function taskSwipeActions(status: TaskStatus): { right: SwipeAction; left?: SwipeAction } {
   switch (status) {
     case "todo":
-      return { right: { status: "prog", label: "Start" }, left: { status: "hold", label: "Hold" } };
+      return { right: { status: "prog", label: appT("pages")("tasks.swipe.start") }, left: { status: "hold", label: appT("pages")("tasks.swipe.hold") } };
     case "prog":
-      return { right: { status: "done", label: "Complete" }, left: { status: "hold", label: "Hold" } };
+      return { right: { status: "done", label: appT("pages")("tasks.swipe.complete") }, left: { status: "hold", label: appT("pages")("tasks.swipe.hold") } };
     case "hold":
-      return { right: { status: "prog", label: "Resume" }, left: { status: "cancelled", label: "Cancel" } };
+      return { right: { status: "prog", label: appT("pages")("tasks.swipe.resume") }, left: { status: "cancelled", label: appT("pages")("tasks.swipe.cancel") } };
     default:
-      return { right: { status: "todo", label: "Reopen" } };
+      return { right: { status: "todo", label: appT("pages")("tasks.swipe.reopen") } };
   }
 }
 

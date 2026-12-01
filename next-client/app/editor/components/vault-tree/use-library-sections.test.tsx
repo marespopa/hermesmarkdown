@@ -1,5 +1,6 @@
 import React from "react";
-import { act, renderHook } from "@testing-library/react";
+import { act } from "@testing-library/react";
+import { renderHookWithIntl as renderHook } from "@/app/i18n/intl.test-utils";
 import { createStore, Provider } from "jotai";
 import { afterEach, describe, expect, it } from "vitest";
 import { atom_vaultHandle } from "@/app/atoms/vault-atoms";

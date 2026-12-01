@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import type { EditorView } from "@codemirror/view";
+import { useTranslations } from "next-intl";
 import { countWords } from "@/app/editor/utils/count-words";
 import CountBadge from "@/app/components/CountBadge";
 
@@ -13,6 +14,7 @@ export const WORD_COUNT_PAUSE = 1500;
 // it never moves while you're writing. The count is only worked out while the
 // pill shows, so typing in a long note costs nothing.
 export default function WordCountPill({ view, text }: { view: EditorView | null; text: string }) {
+  const t = useTranslations("editor.markdown");
   const [typing, setTyping] = useState(false);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export default function WordCountPill({ view, text }: { view: EditorView | null;
         role="status"
         aria-hidden={!visible}
         count={shown}
-        unit={["word", "words"]}
+        label={t("wordCount", { count: shown })}
         variant="floating"
         className={`absolute bottom-4 left-4 transition-opacity duration-300 ${visible ? "opacity-70" : "opacity-0"}`}
       />

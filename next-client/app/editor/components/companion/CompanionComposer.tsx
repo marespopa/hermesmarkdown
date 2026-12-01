@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useAtomValue } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlinePaperAirplane, HiOutlinePaperClip, HiOutlineStop } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import { Textarea } from "@/app/components/Input";
@@ -36,6 +37,8 @@ const BUTTON_SLOT = "flex h-11 shrink-0 items-center justify-center";
 // (Shift+Enter: new line) and clears the field and chips at once; while a
 // turn runs, the send button stops it.
 export default function CompanionComposer({ request, isBusy, onSend, onStop }: CompanionComposerProps) {
+  const t = useTranslations("ai.composer");
+  const tSlash = useTranslations("ai.slash");
   const fileMetadata = useAtomValue(atom_fileMetadata);
   const vaultHandle = useAtomValue(atom_vaultHandle);
   const [input, setInput] = useState("");
@@ -75,7 +78,9 @@ export default function CompanionComposer({ request, isBusy, onSend, onStop }: C
   const slashQuery = /^\/(\S*)$/.exec(input)?.[1]?.toLowerCase();
   const slashOptions: SlashOption[] = slashQuery === undefined || slashDismissed || mention
     ? []
-    : COMPANION_COMMAND_LIST.filter((option) => option.command.startsWith(`/${slashQuery}`));
+    : COMPANION_COMMAND_LIST
+        .filter((option) => option.command.startsWith(`/${slashQuery}`))
+        .map((option) => ({ command: option.command, description: tSlash(option.description) }));
   const activeSlash = slashOptions[Math.min(slashIndex, slashOptions.length - 1)];
 
   const selectSlash = (option: SlashOption) => {
@@ -144,7 +149,7 @@ export default function CompanionComposer({ request, isBusy, onSend, onStop }: C
           they stay level with its last line (touch sizes included). */}
       <div className="flex items-end gap-1.5">
         <div className={BUTTON_SLOT}>
-          <Button variant="icon-small" onClick={() => fileInputRef.current?.click()} title="Attach file" aria-label="Attach file">
+          <Button variant="icon-small" onClick={() => fileInputRef.current?.click()} title={t("attach")} aria-label={t("attach")}>
             <HiOutlinePaperClip size={16} />
           </Button>
         </div>
@@ -166,7 +171,7 @@ export default function CompanionComposer({ request, isBusy, onSend, onStop }: C
         <Textarea
           ref={inputRef}
           name="companion-message"
-          aria-label="Message the AI"
+          aria-label={t("message")}
           value={input}
           handleChange={(e) => {
             setInput(e.target.value);
@@ -175,7 +180,7 @@ export default function CompanionComposer({ request, isBusy, onSend, onStop }: C
             detectMention(e.target.value, e.target.selectionStart ?? e.target.value.length);
           }}
           onKeyDown={handleKeyDown}
-          placeholder="Ask about your files…"
+          placeholder={t("placeholder")}
           rows={1}
           className="!my-0 min-w-0 flex-1"
           textareaClassName="!min-h-11 !resize-none custom-scrollbar"
@@ -183,12 +188,12 @@ export default function CompanionComposer({ request, isBusy, onSend, onStop }: C
         />
         <div className={BUTTON_SLOT}>
           {isBusy ? (
-            <Button variant="unstyled" onClick={onStop} aria-label="Stop" title="Stop"
+            <Button variant="unstyled" onClick={onStop} aria-label={t("stop")} title={t("stop")}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-fg text-surface hover:bg-[color-mix(in_srgb,var(--fg)_80%,var(--surface))]">
               <HiOutlineStop size={16} />
             </Button>
           ) : (
-            <Button variant="unstyled" onClick={() => void send()} disabled={!canSend} aria-label="Send" title="Send"
+            <Button variant="unstyled" onClick={() => void send()} disabled={!canSend} aria-label={t("send")} title={t("send")}
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                 canSend ? "bg-fg text-surface hover:bg-[color-mix(in_srgb,var(--fg)_80%,var(--surface))]" : "bg-fill text-fg-faint cursor-not-allowed"
               }`}>

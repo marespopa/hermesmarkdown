@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { HiOutlineClipboardCopy, HiOutlineCode, HiOutlineDocumentText, HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { TbPinned, TbPinnedFilled } from "react-icons/tb";
@@ -37,24 +38,24 @@ export function useNoteMenuItems(leaf: PanelLeaf | null) {
     const content = store.get(atom_openFiles)[path]?.content ?? "";
     const items: TabContextMenuItem[] = [
       {
-        label: "Copy Contents",
+        label: appT("editor")("hooks.copyContents"),
         icon: <HiOutlineClipboardCopy size={15} />,
         onClick: () => {
           navigator.clipboard.writeText(content).then(
-            () => showCopyToast("Copied to clipboard!"),
-            () => showErrorToast("Failed to copy"),
+            () => showCopyToast(appT("editor")("hooks.copied")),
+            () => showErrorToast(appT("editor")("hooks.copyFailed")),
           );
         },
       },
     ];
     if (path !== "draft" && isBoard(path, content)) {
       items.push({
-        label: boardMarkdownPaths.has(path) ? "Open as Board" : "Edit as Markdown",
+        label: boardMarkdownPaths.has(path) ? appT("editor")("hooks.openAsBoard") : appT("editor")("hooks.editAsMarkdown"),
         icon: <HiOutlineCode size={15} />,
         onClick: () => toggleBoardMarkdown(path),
       });
       items.push({
-        label: "Convert to Note",
+        label: appT("editor")("hooks.convertToNote"),
         icon: <HiOutlineDocumentText size={15} />,
         onClick: () => void convertBoardToNote(path),
       });
@@ -65,7 +66,7 @@ export function useNoteMenuItems(leaf: PanelLeaf | null) {
     if (hasVault && path !== "draft") {
       const isPinned = isPinnedAs("note", path);
       items.push({
-        label: isPinned ? "Unpin File" : "Pin File",
+        label: isPinned ? appT("editor")("hooks.unpinFile") : appT("editor")("hooks.pinFile"),
         icon: isPinned ? <TbPinnedFilled size={15} /> : <TbPinned size={15} />,
         onClick: () => void togglePin("note", path),
       });
@@ -74,7 +75,7 @@ export function useNoteMenuItems(leaf: PanelLeaf | null) {
       const unavailable = !handle || !!busyEntry(store.get(atom_busyPaths), path);
       items.push(
         {
-          label: options.onRename ? "Rename" : "Rename…",
+          label: options.onRename ? appT("editor")("hooks.rename") : appT("editor")("hooks.renameDots"),
           icon: <HiOutlinePencil size={15} />,
           disabled: unavailable,
           divider: true,
@@ -85,7 +86,7 @@ export function useNoteMenuItems(leaf: PanelLeaf | null) {
           },
         },
         {
-          label: "Move to Trash",
+          label: appT("editor")("hooks.moveToTrash"),
           icon: <HiOutlineTrash size={15} />,
           disabled: unavailable,
           onClick: () => { if (handle && !unavailable) void deleteFile(handle, path); },

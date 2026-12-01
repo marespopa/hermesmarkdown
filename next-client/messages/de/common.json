@@ -12,7 +12,16 @@
     "label": "Design: {mode}",
     "light": "Hell",
     "dark": "Dunkel",
-    "system": "System"
+    "system": "System",
+    "palette": "Design {name}",
+    "palettes": {
+      "quartz": "Neutrale Seite, blauer Cursor",
+      "paper": "Grauweißes Papier, blaue Tinte",
+      "sepia": "Warmes Creme, zum Lesen",
+      "onyx": "Neutral dunkel, blauer Cursor",
+      "ink": "Dunkles Papier, Tintenblau",
+      "nord": "Arktisches Blau"
+    }
   },
   "language": {
     "label": "Sprache: {name}",

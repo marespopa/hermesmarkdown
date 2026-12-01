@@ -25,4 +25,4 @@ import WikiLinkDialog from "./components/WikiLinkDialog";
 | onConfirm | `(fileName: string) => void` |  | Chosen target |
 | onCreateAndConfirm? | `(fileName: string) => Promise<string \| null>` |  | Creates a missing note |
 | initialValue? | `string` | `""` | Prefill |
-| title? | `string` | `"Edit WikiLink"` | Dialog title |
+| title? | `string` | `editor.wiki.title` ("Edit WikiLink") | Dialog title, in the app's language |

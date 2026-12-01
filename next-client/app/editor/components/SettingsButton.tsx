@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { HiOutlineCog } from "react-icons/hi";
 import CornerButton from "./CornerButton";
@@ -10,11 +11,12 @@ import CornerButton from "./CornerButton";
 // (EditorShell) and in every page's title bar (ShellPage), in the pill's look.
 export default function SettingsButton({ className = "" }: { className?: string }) {
   const router = useRouter();
+  const t = useTranslations("shell.corner");
 
   return (
     <CornerButton
       icon={<HiOutlineCog size={14} aria-hidden="true" />}
-      label="Settings"
+      label={t("settings")}
       onClick={() => router.push("/editor/settings")}
       className={className}
     />

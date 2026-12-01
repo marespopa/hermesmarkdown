@@ -19,9 +19,7 @@ export type NoteFilter = "all" | "untagged" | "todo" | "today" | "archive";
 
 export const NOTE_FILTERS: NoteFilter[] = ["all", "untagged", "todo", "today", "archive"];
 
-export const NOTE_FILTER_LABELS: Record<NoteFilter, string> = {
-  all: "All Files", untagged: "Untagged", todo: "Todo", today: "Today", archive: "Archive",
-};
+// Each named by `pages.tags.filters.<filter>`.
 
 export interface TagIndex {
   tags: TagEntry[];

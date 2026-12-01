@@ -21,6 +21,7 @@ import {
 } from "@/app/utils/templates/template-registry";
 import { offsetToLineColumn, type ExpandedTemplate } from "@/app/utils/templates/template-tokens";
 import { NEW_BOARD_MARKDOWN } from "@/app/utils/board/board-format";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseTemplateCreateProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -48,7 +49,7 @@ export async function findExisting(vaultHandle: FileSystemDirectoryHandle, path:
 function reportCreateError(err: any) {
   console.warn("File System Error:", err?.message || err);
   const isInvalidState = err?.name === "InvalidStateError" || err?.message?.includes("state cached");
-  toast.error(isInvalidState ? "Google Drive is syncing. Please wait a moment and try again." : "Failed to create file");
+  toast.error(isInvalidState ? appT("files")("create.driveSyncing") : appT("files")("create.failed"));
 }
 
 // Note creation from links (a missing [[link]], the WikiLink dialog), with or
@@ -106,7 +107,7 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
           store.set(atom_pendingScrollTarget, { path, ...offsetToLineColumn(expanded.text, expanded.cursor) });
         }
       }
-      toast.success(`Created: ${path}`);
+      toast.success(appT("files")("create.created", { path }));
       return { path, handle };
     } catch (err) {
       reportCreateError(err);
@@ -120,7 +121,7 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
       return await readTemplate(entry);
     } catch (err: any) {
       console.warn("Failed to read template:", err?.message || err);
-      toast.error(`Couldn't read template ${entry.name}`);
+      toast.error(appT("files")("create.templateReadFailed", { name: entry.name }));
       return null;
     }
   }, [readTemplate]);
@@ -142,12 +143,12 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
     const vaultHandle = store.get(atom_vaultHandle);
     const shown = link.split("|")[0].trim();
     if (!vaultHandle) {
-      toast.error(`File not found: ${shown}`);
+      toast.error(appT("files")("create.notFound", { name: shown }));
       return;
     }
     const parsed = parseMissingLink(link);
     if (!parsed) {
-      toast.error(`Can't create a file named "${shown}"`);
+      toast.error(appT("files")("create.badName", { name: shown }));
       return;
     }
     const folder = await folderFor(parsed);
@@ -185,12 +186,12 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
   const createTemplate = useCallback(async (pack?: string, from?: { name: string; body: string }): Promise<boolean> => {
     const vaultHandle = store.get(atom_vaultHandle);
     if (!vaultHandle) return false;
-    const name = (from?.name ?? String((await dialog.prompt("Template name:", "", "New template")) ?? "")).trim();
+    const name = (from?.name ?? String((await dialog.prompt(appT("files")("templates.namePrompt"), "", appT("files")("create.newTemplate"))) ?? "")).trim();
     if (!name) return false;
     const baseName = sanitizeTemplateFileName(name).slice(0, -".md".length);
     const root = store.get(atom_templatesFolder).folder;
     const folder = pack ? `${root}/${pack}` : root;
-    const openedExisting = (path: string) => toast.success(`Opened existing template: ${path}`);
+    const openedExisting = (path: string) => toast.success(appT("files")("create.openedExistingTemplate", { path }));
     // The registry check catches `RFC` vs `rfc.md` on case-sensitive backends (OPFS).
     const indexed = store.get(atom_templates)
       .find((t) => (t.pack ?? "") === (pack ?? "") && t.name.toLowerCase() === baseName.toLowerCase());
@@ -222,7 +223,7 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
     if (!vaultHandle) return null;
     const parsed = parseMissingLink(name);
     if (!parsed) {
-      toast.error(`Can't create a file named "${name.trim()}"`);
+      toast.error(appT("files")("create.badName", { name: name.trim() }));
       return null;
     }
     const folder = await folderFor(parsed);
@@ -230,7 +231,7 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
     const path = joinPath(folder, `${parsed.baseName}.md`);
     try {
       if (await findExisting(vaultHandle, path)) {
-        toast.success(`Linked existing note: ${path}`);
+        toast.success(appT("files")("create.linkedExisting", { path }));
         return path.replace(/\.md$/, "");
       }
     } catch (err) {
@@ -253,11 +254,11 @@ export function useTemplateCreate({ scanVault, indexVaultTags, openFile }: UseTe
   // name's own folder (else the one the user picks) and opens it. A note of that
   // name already there opens unchanged. Resolves to its path, or null.
   const createNoteFromTemplate = useCallback(async (entry: TemplateEntry): Promise<string | null> => {
-    const name = await dialog.prompt("Name the new file", entry.name, "New file from template");
+    const name = await dialog.prompt(appT("files")("create.nameNewFile"), entry.name, appT("files")("create.newFromTemplate"));
     if (typeof name !== "string" || !name.trim()) return null;
     const parsed = parseMissingLink(name);
     if (!parsed) {
-      toast.error(`Can't create a file named "${name.trim()}"`);
+      toast.error(appT("files")("create.badName", { name: name.trim() }));
       return null;
     }
     const folder = await folderFor(parsed);

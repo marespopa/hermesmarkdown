@@ -13,12 +13,13 @@ import {
 import { setHeading, toggleCodeBlock, wrapAsLink } from "../../codemirror/format-shortcuts";
 import { gotoLine, openSearchPanel } from "@codemirror/search";
 import type { Command } from "@/app/components/CommandPalette/CommandPaletteContext";
-import { formatShortcut, isMacPlatform } from "@/app/utils/platform";
+import { formatShortcut, isMacPlatform, localizeKeys } from "@/app/utils/platform";
 import { isPlainTextPath } from "@/app/utils/file-kinds";
 import { runFormatCode } from "../../codemirror/format-code-command";
 import { runTidyNote } from "../../codemirror/tidy-note-command";
 import toast from "react-hot-toast";
 import { TEMPLATES } from "../constants";
+import { slashText } from "../../codemirror/slash-text";
 import type { EditorCommandContext } from "./use-editor-command-context";
 
 export function buildEditorAiCommandGroups(context: EditorCommandContext) {
@@ -32,20 +33,21 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
     setAiBuilderRequest,
     openCompanion,
     requestCompanionAction,
+    t,
   } = context;
 
   const focusAndHistory: Command[] = [
     {
       id: "focus-editor",
-      label: "Focus editor",
+      label: t("commands.focusEditor"),
       keywords: "writing surface",
-      disabledReason: activeEditorView ? undefined : "Open a file first",
+      disabledReason: activeEditorView ? undefined : t("commands.openFileFirst"),
       action: () => activeEditorView?.focus(),
     },
     ...(activeEditorView
       ? [{
           id: "undo-edit",
-          label: "Undo",
+          label: t("commands.undo"),
           keywords: "undo revert history",
           action: () => undo(activeEditorView),
         }]
@@ -53,7 +55,7 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
     ...(activeEditorView
       ? [{
           id: "redo-edit",
-          label: "Redo",
+          label: t("commands.redo"),
           keywords: "redo history",
           action: () => redo(activeEditorView),
         }]
@@ -61,32 +63,32 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
   ];
 
   const editor: Command[] = [
-    { id: "format-bold", label: "Format: Bold", category: "Editor" as const, shortcut: formatShortcut("B"), keywords: "strong markdown", action: () => runEditorCommand(toggleBold) },
-    { id: "format-italic", label: "Format: Italic", category: "Editor" as const, shortcut: formatShortcut("I"), keywords: "emphasis markdown", action: () => runEditorCommand(toggleItalic) },
-    { id: "format-strikethrough", label: "Format: Strikethrough", category: "Editor" as const, shortcut: formatShortcut("X", { shift: true }), keywords: "delete markdown", action: () => runEditorCommand(toggleStrikethrough) },
-    { id: "format-inline-code", label: "Format: Inline code", category: "Editor" as const, shortcut: formatShortcut("E"), keywords: "code markdown", action: () => runEditorCommand(toggleInlineCode) },
-    ...[1, 2, 3, 4, 5, 6].map((level) => ({ id: `format-heading-${level}`, label: `Format: Heading ${level}`, category: "Editor" as const, shortcut: formatShortcut(String(level), { alt: true }), keywords: `h${level} title markdown`, action: () => runEditorCommand(setHeading(level)) })),
-    { id: "format-link", label: "Format: Link", category: "Editor" as const, shortcut: formatShortcut("K", { alt: true }), keywords: "url href markdown", action: () => runEditorCommand(wrapAsLink) },
-    { id: "format-code-block", label: "Format: Code block", category: "Editor" as const, shortcut: formatShortcut("C", { alt: true }), keywords: "fence snippet markdown", action: () => runEditorCommand(toggleCodeBlock) },
-    { id: "format-code", label: "Format Code", category: "Editor" as const, shortcut: isMacPlatform() ? "⇧⌥F" : "Shift+Alt+F", keywords: "prettier beautify pretty print code block fence json typescript javascript css html yaml", action: () => runEditorCommand((view) => runFormatCode(view, !isPlainTextPath(activeFilePath ?? ""))) },
-    { id: "find-in-note", label: "Find and replace in file", category: "Editor" as const, shortcut: formatShortcut("F"), keywords: "search replace regex", action: () => runEditorCommand(openSearchPanel) },
-    { id: "go-to-line", label: "Go to Line…", category: "Editor" as const, shortcut: formatShortcut("G", { alt: true }), keywords: "jump line number goto", action: () => runEditorCommand(gotoLine) },
-    { id: "check-document", label: "Check document", category: "Editor" as const, keywords: "lint problems broken links missing images skipped headings validate fix", action: () => setDocumentCheckOpen(true) },
-    { id: "tidy-note", label: "Tidy note", category: "Editor" as const, keywords: "clean up format align tables space headings renumber ordered lists", action: () => runEditorCommand((view) => { if (!runTidyNote(view)) toast("Nothing to tidy"); }) },
-    { id: "indent-subtree", label: "Indent current item", category: "Editor" as const, keywords: "nest list task", action: () => runEditorCommand(indentCurrentSubtree) },
-    { id: "outdent-subtree", label: "Outdent current item", category: "Editor" as const, keywords: "unnest list task", action: () => runEditorCommand(outdentCurrentSubtree) },
-    { id: "toggle-checkbox", label: "Toggle checkbox", category: "Tasks" as const, keywords: "task done todo", action: () => runEditorCommand(toggleCheckboxOnLine) },
-    { id: "cycle-task-status", label: "Cycle task status", category: "Tasks" as const, shortcut: formatShortcut("Enter"), keywords: "todo progress done", action: () => runEditorCommand(cycleTaskStatusOnCurrentLine) },
-    { id: "task-status-prog", label: "Task: Start", category: "Tasks" as const, keywords: "in progress doing [/]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("prog")) },
-    { id: "task-status-hold", label: "Task: Put on hold", category: "Tasks" as const, keywords: "blocked waiting pause [!]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("hold")) },
-    { id: "task-status-cancelled", label: "Task: Cancel", category: "Tasks" as const, keywords: "drop won't do [-]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("cancelled")) },
-    { id: "task-status-todo", label: "Task: Reset to To Do", category: "Tasks" as const, keywords: "reopen open [ ]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("todo")) },
+    { id: "format-bold", label: t("commands.formatBold"), category: "Editor" as const, shortcut: formatShortcut("B"), keywords: "strong markdown", action: () => runEditorCommand(toggleBold) },
+    { id: "format-italic", label: t("commands.formatItalic"), category: "Editor" as const, shortcut: formatShortcut("I"), keywords: "emphasis markdown", action: () => runEditorCommand(toggleItalic) },
+    { id: "format-strikethrough", label: t("commands.formatStrikethrough"), category: "Editor" as const, shortcut: formatShortcut("X", { shift: true }), keywords: "delete markdown", action: () => runEditorCommand(toggleStrikethrough) },
+    { id: "format-inline-code", label: t("commands.formatInlineCode"), category: "Editor" as const, shortcut: formatShortcut("E"), keywords: "code markdown", action: () => runEditorCommand(toggleInlineCode) },
+    ...[1, 2, 3, 4, 5, 6].map((level) => ({ id: `format-heading-${level}`, label: t("commands.formatHeading", { level }), category: "Editor" as const, shortcut: formatShortcut(String(level), { alt: true }), keywords: `h${level} title markdown`, action: () => runEditorCommand(setHeading(level)) })),
+    { id: "format-link", label: t("commands.formatLink"), category: "Editor" as const, shortcut: formatShortcut("K", { alt: true }), keywords: "url href markdown", action: () => runEditorCommand(wrapAsLink) },
+    { id: "format-code-block", label: t("commands.formatCodeBlock"), category: "Editor" as const, shortcut: formatShortcut("C", { alt: true }), keywords: "fence snippet markdown", action: () => runEditorCommand(toggleCodeBlock) },
+    { id: "format-code", label: t("commands.formatCode"), category: "Editor" as const, shortcut: isMacPlatform() ? "⇧⌥F" : localizeKeys("Shift+Alt+F"), keywords: "prettier beautify pretty print code block fence json typescript javascript css html yaml", action: () => runEditorCommand((view) => runFormatCode(view, !isPlainTextPath(activeFilePath ?? ""))) },
+    { id: "find-in-note", label: t("commands.findReplace"), category: "Editor" as const, shortcut: formatShortcut("F"), keywords: "search replace regex", action: () => runEditorCommand(openSearchPanel) },
+    { id: "go-to-line", label: t("commands.goToLine"), category: "Editor" as const, shortcut: formatShortcut("G", { alt: true }), keywords: "jump line number goto", action: () => runEditorCommand(gotoLine) },
+    { id: "check-document", label: t("commands.checkDocument"), category: "Editor" as const, keywords: "lint problems broken links missing images skipped headings validate fix", action: () => setDocumentCheckOpen(true) },
+    { id: "tidy-note", label: t("commands.tidyNote"), category: "Editor" as const, keywords: "clean up format align tables space headings renumber ordered lists", action: () => runEditorCommand((view) => { if (!runTidyNote(view)) toast(t("commands.nothingToTidy")); }) },
+    { id: "indent-subtree", label: t("commands.indent"), category: "Editor" as const, keywords: "nest list task", action: () => runEditorCommand(indentCurrentSubtree) },
+    { id: "outdent-subtree", label: t("commands.outdent"), category: "Editor" as const, keywords: "unnest list task", action: () => runEditorCommand(outdentCurrentSubtree) },
+    { id: "toggle-checkbox", label: t("commands.toggleCheckbox"), category: "Tasks" as const, keywords: "task done todo", action: () => runEditorCommand(toggleCheckboxOnLine) },
+    { id: "cycle-task-status", label: t("commands.cycleTask"), category: "Tasks" as const, shortcut: formatShortcut("Enter"), keywords: "todo progress done", action: () => runEditorCommand(cycleTaskStatusOnCurrentLine) },
+    { id: "task-status-prog", label: t("commands.taskStart"), category: "Tasks" as const, keywords: "in progress doing [/]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("prog")) },
+    { id: "task-status-hold", label: t("commands.taskHold"), category: "Tasks" as const, keywords: "blocked waiting pause [!]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("hold")) },
+    { id: "task-status-cancelled", label: t("commands.taskCancel"), category: "Tasks" as const, keywords: "drop won't do [-]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("cancelled")) },
+    { id: "task-status-todo", label: t("commands.taskTodo"), category: "Tasks" as const, keywords: "reopen open [ ]", action: () => runEditorCommand(setTaskStatusOnCurrentLine("todo")) },
   ].map((command) => ({
     ...command,
     disabledReason: !activeEditorView
-      ? "Open and focus a file first"
+      ? t("commands.focusFileFirst")
       : (command.id === "check-document" || command.id === "tidy-note") && isPlainTextPath(activeFilePath ?? "")
-        ? "Markdown notes only"
+        ? t("commands.markdownOnly")
         : undefined,
   }));
 
@@ -97,12 +99,12 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
     .filter((template) => !template.aiOnly && !template.vaultOnly && !template.templateOnly && !template.saveTemplateOnly)
     .map((template) => ({
       id: `insert-${template.label.toLowerCase().replace(/\s+/g, "-")}`,
-      label: `Insert: ${template.label}`,
-      description: template.description,
+      label: t("commands.insert", { name: slashText(template).label }),
+      description: slashText(template).description,
       category: "Editor",
       keywords: `template markdown ${template.label}`,
       closeFirst: true,
-      disabledReason: activeEditorView ? undefined : "Open and focus a file first",
+      disabledReason: activeEditorView ? undefined : t("commands.focusFileFirst"),
       action: () => {
         document.dispatchEvent(new CustomEvent("hermes:insert-template", {
           detail: { label: template.label },
@@ -114,12 +116,12 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
   // its selection; New AI chat and Summarize AI chat open it and start over
   // or replace the thread with its summary (as /new and /compact). With AI
   // Features off, there are none.
-  const noKey = isAiConfigured ? undefined : "Add an API key in Settings → AI Features";
+  const noKey = isAiConfigured ? undefined : t("commands.needApiKey");
   const hasSelection = !!activeEditorView && activeEditorView.state.selection.main.from !== activeEditorView.state.selection.main.to;
   const aiMenu: Command[] = !isAiEnabled ? [] : [{
     id: "ai-menu",
-    label: "Ask AI",
-    description: "Open the AI panel",
+    label: t("commands.askAi"),
+    description: t("commands.askAiDescription"),
     category: "AI",
     shortcut: formatShortcut("J"),
     keywords: "ai assistant chat prompt ask companion rewrite improve summarize edit",
@@ -127,27 +129,27 @@ export function buildEditorAiCommandGroups(context: EditorCommandContext) {
     action: () => setAiBuilderRequest((value) => value + 1),
   }, {
     id: "ai-rewrite-selection",
-    label: "Rewrite selected text with AI",
-    description: "Creates a reviewable proposal; it does not edit the note immediately",
+    label: t("commands.rewrite"),
+    description: t("commands.rewriteDescription"),
     category: "AI",
     keywords: "ai rewrite transform improve selection proposal review",
-    disabledReason: noKey ?? (hasSelection ? undefined : "Select text in the editor first"),
+    disabledReason: noKey ?? (hasSelection ? undefined : t("commands.selectFirst")),
     action: () => openCompanion({
       prompt: "Rewrite the selected text for clarity. Use edit_file to propose the change for review; do not make any direct write.",
       autoSend: true,
     }),
   }, {
     id: "ai-new-chat",
-    label: "New AI chat",
-    description: "Clear the AI conversation and start over",
+    label: t("commands.newChat"),
+    description: t("commands.newChatDescription"),
     category: "AI",
     keywords: "ai companion chat clear reset start over new conversation /new /clear",
     disabledReason: noKey,
     action: () => requestCompanionAction("new"),
   }, {
     id: "ai-compact-chat",
-    label: "Summarize AI chat",
-    description: "Replace the AI conversation with a summary of it",
+    label: t("commands.summarize"),
+    description: t("commands.summarizeDescription"),
     category: "AI",
     keywords: "ai companion chat compact summarize condense shorten conversation context /compact",
     disabledReason: noKey,

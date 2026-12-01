@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineExternalLink, HiOutlinePencil } from "react-icons/hi";
 import Button from "../../components/Button";
 import Input from "../../components/Input";
@@ -27,6 +28,7 @@ export function LinkPill({
   onSave,
   onDismiss,
 }: LinkPillProps) {
+  const t = useTranslations("editor");
   const [isEditing, setIsEditing] = useState(false);
   const [editLabel, setEditLabel] = useState(label);
   const [editUrl, setEditUrl] = useState(url);
@@ -57,14 +59,14 @@ export function LinkPill({
         >
           {/* A wikilink's text is just `[[Note name]]`, edited in place; only Markdown links get a dialog. */}
           {type !== "wiki" && (
-            <Button variant="pill-icon" onClick={() => setIsEditing(true)} title="Edit link">
+            <Button variant="pill-icon" onClick={() => setIsEditing(true)} title={t("linkPill.edit")}>
               <HiOutlinePencil size={16} />
             </Button>
           )}
           <Button
             variant="pill-icon"
             onClick={onOpen}
-            title={type === "url" ? "Open link (Ctrl/Cmd+Shift+Enter)" : "Open file (Ctrl/Cmd+Shift+Enter)"}
+            title={type === "url" ? t("linkPill.openLink") : t("linkPill.openFile")}
           >
             <HiOutlineExternalLink size={16} />
           </Button>
@@ -80,12 +82,12 @@ export function LinkPill({
         >
           <div className="flex flex-col gap-5">
             <h2 id="link-edit-heading" className="text-ui-body font-semibold text-zinc-900 dark:text-zinc-100">
-              Edit Link
+              {t("linkPill.title")}
             </h2>
 
             <Input
               name="edit-label"
-              label="Text"
+              label={t("link.text")}
               value={editLabel}
               handleChange={(e) => setEditLabel(e.target.value)}
               onKeyDown={(e) => {
@@ -99,7 +101,7 @@ export function LinkPill({
             <Input
               ref={urlInputRef}
               name="edit-url"
-              label="URL"
+              label={t("link.url")}
               type="text"
               value={editUrl}
               handleChange={(e) => setEditUrl(e.target.value)}

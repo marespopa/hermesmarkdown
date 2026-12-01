@@ -6,10 +6,9 @@ import toast from "react-hot-toast";
 import { atom_pins, atom_updatePins, type PinsEdit, type PinsWriteResult } from "@/app/atoms/pin-atoms";
 import { addPins, movePin, pinKey, PINS_MAX, pinsOverLimit, removePin, setPinIcon, type Pin, type PinKind } from "@/app/services/pins-model";
 import { normalizeTag } from "@/app/utils/tag-normalize";
+import { appT } from "@/app/i18n/app-translator";
 
 const targetOf = (kind: PinKind, target: string) => (kind === "tag" ? normalizeTag(target) : target);
-
-export const PINS_FULL_MESSAGE = `You can pin up to ${PINS_MAX} items. Unpin one to make room.`;
 
 // The open vault's pins (pin-atoms.ts) for components: what's pinned, and
 // each change, saved at once through atom_updatePins. Everything resolves to
@@ -40,7 +39,7 @@ export function usePins(): {
       full = pinsOverLimit(doc, items);
       return edit(doc, current);
     });
-    if (full) toast.error(PINS_FULL_MESSAGE);
+    if (full) toast.error(appT("files")("pins.full", { max: PINS_MAX }));
     return result;
   }, [update]);
 

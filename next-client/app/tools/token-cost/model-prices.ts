@@ -59,13 +59,15 @@ export function modelCost(model: ModelPrice, inputTokens: number, outputTokens: 
 
 // Dollars with enough precision to tell small amounts apart: two decimals
 // from a cent up, otherwise two significant digits, so a short note doesn't
-// read as $0.00.
-export function formatUsd(amount: number): string {
-  if (amount === 0) return "$0";
-  if (amount >= 0.01) {
-    return `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }
-  return `$${amount.toLocaleString("en-US", { maximumSignificantDigits: 2 })}`;
+// read as $0.00. In `locale`'s style: "$1,234.50" in English, "1.234,50 $" in German.
+export function formatUsd(amount: number, locale = "en"): string {
+  const tag = locale === "de" ? "de-DE" : "en-US";
+  const digits = amount === 0
+    ? { maximumFractionDigits: 0 }
+    : amount >= 0.01
+      ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+      : { maximumSignificantDigits: 2 };
+  return amount.toLocaleString(tag, { style: "currency", currency: "USD", ...digits });
 }
 
 export const MAX_OUTPUT_TOKENS = 10_000_000;

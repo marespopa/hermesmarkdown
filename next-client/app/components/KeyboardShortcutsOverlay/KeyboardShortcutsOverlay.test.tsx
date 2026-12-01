@@ -1,5 +1,6 @@
 import React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Provider, createStore } from "jotai";
 import { atom_keyboardShortcutsOpen } from "@/app/atoms/ui-atoms";
@@ -7,13 +8,14 @@ import KeyboardShortcutsOverlay from "./KeyboardShortcutsOverlay";
 
 vi.mock("@/app/hooks/use-mobile-chrome", () => ({ default: () => false }));
 
-function renderOpen() {
+function renderOpen(locale: "en" | "de" = "en") {
   const store = createStore();
   store.set(atom_keyboardShortcutsOpen, true);
   render(
     <Provider store={store}>
       <KeyboardShortcutsOverlay />
-    </Provider>
+    </Provider>,
+    { locale },
   );
 }
 
@@ -33,5 +35,17 @@ describe("KeyboardShortcutsOverlay", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Formatting" }));
     expect(screen.getByText("Bold")).toBeTruthy();
     expect(screen.getByText("Inline code")).toBeTruthy();
+  });
+
+  it("speaks German: title, tabs, labels, page names and the words in key captions", () => {
+    renderOpen("de");
+    expect(screen.getByRole("heading", { name: "Tastenkürzel" })).toBeTruthy();
+    expect(screen.getByText("Speichern")).toBeTruthy();
+    expect(screen.getByText("Aufgaben öffnen")).toBeTruthy();
+    // jsdom isn't a Mac: key names in German.
+    expect(screen.getByText("Strg+S")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Tabellen" }));
+    expect(screen.getByText("Pfeiltasten")).toBeTruthy();
+    expect(screen.getByText("Rechtsklick")).toBeTruthy();
   });
 });

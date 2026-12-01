@@ -44,6 +44,7 @@ import { useLibraryFolders } from "./use-library-folders";
 import { readVaultHint, writeVaultHint } from "@/app/services/vault-hint";
 import { showActionToast } from "@/app/components/Toastr";
 import { markStartup } from "@/app/utils/startup-trace";
+import { appT } from "@/app/i18n/app-translator";
 
 // Each scan and each indexing run takes a number; an older one drops its
 // results once a newer one starts, or once another vault is open. Module
@@ -80,7 +81,7 @@ export function useVaultManager() {
       if (isCloud) {
         setIsCloudVault(true);
         console.info(`Cloud folder detected: ${handle.name}. Enabling enhanced error recovery.`);
-        toast.success("Cloud sync detected. Enhanced recovery enabled.", {
+        toast.success(appT("files")("vault.cloudDetected"), {
           icon: "☁️",
           id: "cloud-detect-toast",
         });

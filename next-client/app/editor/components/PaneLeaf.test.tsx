@@ -1,4 +1,5 @@
-import { act, render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { act, screen, cleanup, fireEvent } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import PaneLeaf from "./PaneLeaf";
 import { Provider } from "jotai";

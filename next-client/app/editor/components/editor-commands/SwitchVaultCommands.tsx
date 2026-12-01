@@ -1,6 +1,8 @@
 "use client";
 
 import { useAtomValue, useSetAtom } from "jotai";
+import { useTranslations } from "next-intl";
+import { englishShell } from "@/app/i18n/english";
 import { atom_vaultKey } from "@/app/atoms/vault-atoms";
 import { atom_recentVaultsDialogOpen } from "@/app/atoms/ui-atoms";
 import type { Command } from "@/app/components/CommandPalette/CommandPaletteContext";
@@ -11,6 +13,7 @@ import RegisteredCommands from "./RegisteredCommands";
 // recently accessed) and opens the chosen one. Mounted by EditorShell, so
 // it's offered on every /editor route.
 export default function SwitchVaultCommands() {
+  const t = useTranslations("shell.commands");
   const vaultKey = useAtomValue(atom_vaultKey);
   const { allRecentVaults, openRecentVault } = useRecentVaults();
   const setRecentVaultsDialogOpen = useSetAtom(atom_recentVaultsDialogOpen);
@@ -33,8 +36,7 @@ export default function SwitchVaultCommands() {
 
   const labelFor = (entry: (typeof allRecentVaults)[number]) => {
     if ((nameCounts.get(entry.name) ?? 0) > 1) {
-      const context = entry.kind === "browser" ? "Browser" : "Local";
-      return `${entry.name} (${context})`;
+      return t(entry.kind === "browser" ? "vaultInBrowser" : "vaultLocal", { name: entry.name });
     }
     return entry.name;
   };
@@ -43,14 +45,15 @@ export default function SwitchVaultCommands() {
     id: `switch-vault:${entry.key}`,
     label: labelFor(entry),
     category: "Vault",
-    disabledReason: entry.key === vaultKey ? "Current vault" : undefined,
+    disabledReason: entry.key === vaultKey ? t("currentVault") : undefined,
     action: () => openRecentVault(entry),
   }));
 
   if (allRecentVaults.length > 6) {
     subcommands.push({
       id: "switch-vault:view-all",
-      label: "View All Recent Vaults…",
+      label: t("allRecentVaults"),
+      keywords: englishShell("commands.allRecentVaults"),
       category: "Vault",
       action: () => setRecentVaultsDialogOpen(true),
     });
@@ -58,9 +61,9 @@ export default function SwitchVaultCommands() {
 
   const command: Command = {
     id: "switch-vault",
-    label: "Switch Vault…",
+    label: t("switchVault"),
     category: "Vault",
-    keywords: ["switch", "vault", "workspace", "change", "open", "recent"],
+    keywords: ["switch", "vault", "workspace", "change", "open", "recent", englishShell("commands.switchVault")],
     subcommands,
     action: () => {},
   };

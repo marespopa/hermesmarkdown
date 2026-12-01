@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import { resolveFileHandleAtPath } from "@/app/atoms/atoms";
 import { atom_lastReplace, type LastReplace } from "@/app/atoms/replace-atoms";
 import { useFileSystem } from "@/app/hooks/use-file-system";
+import { appT } from "@/app/i18n/app-translator";
 import { showUndoToast } from "@/app/hooks/file-system/undo-toast";
 import { useNoteBuffer } from "@/app/hooks/file-system/use-note-buffer";
 import { indexNoteContent } from "@/app/services/content-search-client";
@@ -59,7 +60,6 @@ async function canWrite(vault: FileSystemDirectoryHandle): Promise<boolean> {
   }
 }
 
-const plural = (count: number, one: string, many: string) => `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
 // Writes a Replace in Files plan, one file at a time, and takes it back. Each
 // file goes through the note buffer (an open tab gets the new text, disk
@@ -93,7 +93,7 @@ export function useApplyReplace() {
       return;
     }
     if (!(await canWrite(vault))) {
-      toast.error("Write permission denied. Re-open the vault to restore access.");
+      toast.error(appT("pages")("replace.denied"));
       return;
     }
     setLastReplace(null);
@@ -118,10 +118,10 @@ export function useApplyReplace() {
     }
     await refreshIndexes(vault, written);
     const notes = [
-      changedSince > 0 ? `${plural(changedSince, "file", "files")} changed since and ${changedSince === 1 ? "was" : "were"} left as is` : "",
-      failed > 0 ? `${plural(failed, "file", "files")} couldn't be restored` : "",
+      changedSince > 0 ? appT("pages")("replace.changedSince", { count: changedSince }) : "",
+      failed > 0 ? appT("pages")("replace.notRestored", { count: failed }) : "",
     ].filter(Boolean);
-    const message = `Restored ${plural(restored, "file", "files")}${notes.length ? ` · ${notes.join(" · ")}` : ""}`;
+    const message = [appT("pages")("replace.restored", { count: restored }), ...notes].join(" · ");
     if (restored === 0 && notes.length > 0) toast.error(message);
     else toast.success(message);
   }, [vaultHandle, writeThrough, setLastReplace, refreshIndexes]);
@@ -131,7 +131,7 @@ export function useApplyReplace() {
     const pattern = buildReplacePattern(plan.query);
     if (!vaultHandle || !pattern) return outcome;
     if (!(await canWrite(vaultHandle))) {
-      toast.error("Write permission denied. Re-open the vault to restore access.");
+      toast.error(appT("pages")("replace.denied"));
       return { ...outcome, denied: true };
     }
     const written: Written[] = [];
@@ -179,14 +179,14 @@ export function useApplyReplace() {
     }
     // Skipped and failed files are counted after the replaced ones.
     const extras = [
-      outcome.skipped > 0 ? `${plural(outcome.skipped, "file", "files")} skipped` : "",
-      outcome.failed > 0 ? `${plural(outcome.failed, "file", "files")} failed` : "",
+      outcome.skipped > 0 ? appT("pages")("replace.filesSkipped", { count: outcome.skipped }) : "",
+      outcome.failed > 0 ? appT("pages")("replace.filesFailed", { count: outcome.failed }) : "",
     ].filter(Boolean).join(" · ");
     if (written.length === 0) {
-      toast.error(outcome.skipped > 0 && outcome.failed === 0 ? "Nothing replaced: files changed since the preview" : "Couldn't replace anything");
+      toast.error(outcome.skipped > 0 && outcome.failed === 0 ? appT("pages")("replace.nothingStale") : appT("pages")("replace.nothing"));
     } else if (last) {
       const undoable = last;
-      const message = `Replaced ${plural(outcome.matches, "match", "matches")} in ${plural(outcome.files, "file", "files")}${extras ? ` · ${extras}` : ""}`;
+      const message = [appT("pages")("replace.replaced", { matches: outcome.matches, files: outcome.files }), extras].filter(Boolean).join(" · ");
       showUndoToast(message, () => void undo(undoable), { id: "replace-in-files" });
     }
     return outcome;

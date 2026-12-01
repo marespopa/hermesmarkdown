@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { PanelLeaf } from "@/app/types/workspace";
 import ImageViewer from "./ImageViewer";
 import PdfViewerLoader from "./PdfViewerLoader";
@@ -44,13 +45,14 @@ interface PaneLeafProps {
 const AUTOSAVE_GRACE = 1000;
 
 export default function PaneLeaf({ leaf }: PaneLeafProps) {
+  const t = useTranslations("editor.pane");
   const saveStatus = useAtomValue(atom_saveStatus);
   const isMobileChrome = useIsMobileChrome();
 
   const { openOrCreateLink, openFileLink, renameFile, openFile, closeVault } = useFileSystem();
   const dialog = useDialog();
   const hasVault = !!useAtomValue(atom_vaultHandle);
-  const vaultName = useAtomValue(atom_vaultName) ?? "Vault";
+  const vaultName = useAtomValue(atom_vaultName) ?? t("vault");
   const showFolderInFiles = useSetAtom(atom_showFolderInFiles);
   // The breadcrumb's folder popover: which folder, under which crumb.
   const [folderMenu, setFolderMenu] = React.useState<{ folder: string; anchor: DOMRect } | null>(null);
@@ -128,7 +130,7 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
     ? busy.newName.replace(/\.md$/i, "")
     : pendingPath
     ? (pendingPath.split("/").pop() ?? pendingPath).replace(/\.md$/i, "")
-    : ((leaf.activeFilePath ? activeFileName : undefined) || leaf.activeFilePath?.split("/").pop() || "Untitled").replace(/\.md$/i, "");
+    : ((leaf.activeFilePath ? activeFileName : undefined) || leaf.activeFilePath?.split("/").pop() || t("untitled")).replace(/\.md$/i, "");
   const titlePath = pendingPath ?? leaf.activeFilePath;
   const activeFolder = titlePath && titlePath !== "draft" ? titlePath.split("/").slice(0, -1).join("/") : "";
   // A vault note renames in place from its title; the draft has no file yet.
@@ -258,7 +260,7 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
                 filePath={leaf.activeFilePath || "draft"}
                 onWikiLinkClick={openOrCreateLink}
                 onFileLinkClick={(href) => void openFileLink(href, leaf.activeFilePath)}
-                placeholder="Type / for commands..."
+                placeholder={t("placeholder")}
               />
             )}
           </PrivateNoteGate>
@@ -278,10 +280,10 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
           // Confirmed, as the palette's Close Vault is.
           onCloseVault={async () => {
             const confirmed = await dialog.confirm(
-              "You can reopen it later — this just disconnects the current vault.",
-              "Close this vault?",
-              "Close Vault",
-              "Cancel",
+              t("closeVaultBody"),
+              t("closeVaultTitle"),
+              t("closeVault"),
+              t("cancel"),
             );
             if (confirmed) closeVault();
           }}
@@ -294,7 +296,7 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
           x={vaultMenu.x}
           y={vaultMenu.y}
           items={vaultMenuItems}
-          label="Open a vault"
+          label={t("openVault")}
           anchorRef={vaultButtonRef}
           onClose={() => setVaultMenu(null)}
         />
@@ -307,12 +309,12 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
           // The title's menu always belongs to the note in front, so it
           // starts with Save (Ctrl/Cmd+S); the shared note menu follows.
           items={[
-            { label: "Save", icon: <HiOutlineSave size={15} />, shortcut: formatShortcut("S"), disabled: activeSaveState === "saving", onClick: saveActive },
+            { label: t("save"), icon: <HiOutlineSave size={15} />, shortcut: formatShortcut("S"), disabled: activeSaveState === "saving", onClick: saveActive },
             ...noteMenuItems(tabMenu.path, {
               onRename: canRename && tabMenu.path === filePath ? () => setRenameRequest((n) => n + 1) : undefined,
             }).map((item, i) => (i === 0 ? { ...item, divider: true } : item)),
           ]}
-          label="File actions"
+          label={t("fileActions")}
           anchorRef={tabMenu.fromButton ? menuButtonRef : undefined}
           onClose={() => setTabMenu(null)}
         />

@@ -1,6 +1,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { createStore, Provider } from "jotai";
 import { atom_content } from "@/app/atoms/atoms";
 import { atom_recoveryIssue, LARGE_NOTE_CHARS, type RecoveryIssue } from "@/app/atoms/recovery-atoms";

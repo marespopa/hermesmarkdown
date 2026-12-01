@@ -1,4 +1,5 @@
 import { isFormulaCell } from "./formula/addressing";
+import { appT } from "@/app/i18n/app-translator";
 import { type ReferenceShift, shiftFormulaReferences } from "./formula/shift-references";
 import type { TableData } from "./tableParser";
 import { serializeTable } from "./tableSerializer";
@@ -323,7 +324,7 @@ export function createEmptyTable(cols: number, rows: number): string {
   const colCount = Math.max(1, Math.floor(cols));
   const rowCount = Math.max(1, Math.floor(rows));
   return serializeTable({
-    headers: Array.from({ length: colCount }, (_, i) => `Header ${i + 1}`),
+    headers: Array.from({ length: colCount }, (_, i) => appT("editor")("cm.tableHeader", { n: i + 1 })),
     rows: Array.from({ length: rowCount }, () => Array<string>(colCount).fill("")),
     alignments: Array(colCount).fill("left"),
   });

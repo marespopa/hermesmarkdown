@@ -1,16 +1,18 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import type { VimStatus } from "@/app/editor/hooks/use-vim-status";
 
-const MODE_LABEL: Record<string, string> = {
-  normal: "Normal",
-  insert: "Insert",
-  visual: "Visual",
-  "visual line": "Visual line",
-  "visual block": "Visual block",
-  replace: "Replace",
-};
+// Vim's modes, each named by `editor.vim.<key>`.
+const MODE_KEY = {
+  normal: "normal",
+  insert: "insert",
+  visual: "visual",
+  "visual line": "visualLine",
+  "visual block": "visualBlock",
+  replace: "replace",
+} as const;
 
 // Vim's mode, pending keys and `:` / `/` prompt, floating over the bottom of
 // the pane: the mode is plain faint text on the page's colour, and only the
@@ -26,7 +28,9 @@ export default function VimStatusPill({ status, hostRef, besideOutline = false }
   hostRef: React.RefObject<HTMLDivElement | null>;
   besideOutline?: boolean;
 }) {
+  const t = useTranslations("editor.vim");
   const { mode, prompting } = status;
+  const modeKey = MODE_KEY[mode as keyof typeof MODE_KEY];
   const visible = prompting || mode !== "insert";
   const dot = mode.startsWith("visual") ? "bg-sage" : "bg-accent";
 
@@ -43,7 +47,7 @@ export default function VimStatusPill({ status, hostRef, besideOutline = false }
         {!prompting && (
           <span role="status" className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
-            {MODE_LABEL[mode] ?? mode}
+            {modeKey ? t(modeKey) : mode}
           </span>
         )}
         {/* Owned by the Vim library, not React: see useVimStatus. */}

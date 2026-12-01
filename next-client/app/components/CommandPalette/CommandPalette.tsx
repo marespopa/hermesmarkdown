@@ -15,6 +15,7 @@ import { formatShortcut } from "@/app/utils/platform";
 import { EditorView } from "@codemirror/view";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiOutlineChevronLeft } from "react-icons/hi";
 import { IoClose } from "react-icons/io5";
@@ -27,8 +28,9 @@ import PaletteRow from "./PaletteRow";
 import { usePaletteContentSearch } from "./use-palette-content-search";
 import { usePaletteFiles } from "./use-palette-files";
 import { usePalettePins } from "./use-palette-pins";
-import { buildCreateRow, buildMenuRows, buildTagRows, buildTaskRows, commandRow, SEARCH_OR_CREATE_PLACEHOLDER, MAX_VISIBLE_ROWS, pinnedKey, rowGroup, type Row, type Scope, scopeFromPrefix, scopePrefix, TOP_LEVEL_MENU } from "./palette-model";
+import { buildCreateRow, buildMenuRows, buildTagRows, buildTaskRows, commandRow, MAX_VISIBLE_ROWS, pinnedKey, rowGroup, type Row, type Scope, scopeFromPrefix, scopePrefix, TOP_LEVEL_MENU } from "./palette-model";
 import { finishPerfAfterPaint } from "@/app/utils/perf/perf-metrics";
+import { englishPalette, withEnglishLabel } from "@/app/i18n/english";
 import { usePalettePrefetch } from "./use-palette-prefetch";
 
 
@@ -38,6 +40,7 @@ const EXIT_MS = 170;
 
 export default function CommandPalette() {
   const { isOpen, initialQuery, initialMenuId, close, commands, markUsed, createNote } = useCommandPalette();
+  const t = useTranslations("palette");
   const tasks = useAtomValue(atom_visibleTasks);
   const activeEditorView = useAtomValue(atom_activeEditorView);
   const showHiddenFiles = useAtomValue(atom_showHiddenFiles);
@@ -64,22 +67,22 @@ export default function CommandPalette() {
   const showFilesAction = useShowFiles();
   const filesCommand = useMemo<Command>(() => ({
     id: "show-files",
-    label: "Show Files",
+    label: t("commands.showFiles"),
     category: "Navigation",
     shortcut: formatShortcut("E", { shift: true }),
-    keywords: "files navigator tree browse explorer folders",
+    keywords: withEnglishLabel("files navigator tree browse explorer folders", t("commands.showFiles"), englishPalette("commands.showFiles")),
     action: showFilesAction,
-  }), [showFilesAction]);
+  }), [showFilesAction, t]);
   // Search in Files…: the `/` scope (note text), from the palette's menu.
   const searchNotesCommand = useMemo<Command>(() => ({
     id: "search-notes",
-    label: "Search in Files…",
+    label: t("commands.searchInFiles"),
     category: "Navigation",
     shortcut: formatShortcut("F", { shift: true }),
-    keywords: "search find file note text content full text grep regex",
+    keywords: withEnglishLabel("search find file note text content full text grep regex", t("commands.searchInFiles"), englishPalette("commands.searchInFiles")),
     closeOnRun: false,
     action: () => { setScope("content"); setQuery(""); inputRef.current?.focus(); },
-  }), []);
+  }), [t]);
   const paletteCommands = useMemo(
     () => [filesCommand, searchNotesCommand, ...commands.filter((command) => command.id !== filesCommand.id && command.id !== searchNotesCommand.id)],
     [commands, filesCommand, searchNotesCommand],
@@ -151,7 +154,7 @@ export default function CommandPalette() {
     }
     if (scope === "tag") return buildTagRows(query, filesByTag);
     if (scope === "task") {
-      return buildTaskRows(query, tasks);
+      return buildTaskRows(query, tasks, t("rows.emptyTask"));
     }
     if (!activeEditorView) return [];
     const mentions: Extract<Row, { kind: "mention" }>[] = [];
@@ -159,13 +162,13 @@ export default function CommandPalette() {
       const match = fuzzyMatch(query, mention.label.slice(1));
       if (match) {
         mentions.push({
-          kind: "mention", id: `${mention.from}`, label: mention.label, detail: `${mention.count} ${mention.count === 1 ? "mention" : "mentions"}`,
+          kind: "mention", id: `${mention.from}`, label: mention.label, detail: t("rows.mentions", { count: mention.count }),
           from: mention.from, titleIndices: match.indices.map((index) => index + 1), detailIndices: [], score: match.score,
         });
       }
     }
     return mentions.sort((a, b) => b.score - a.score || a.from - b.from);
-  }, [activeEditorView, commandUseCounts, filesByTag, paletteCommands, query, scope, tasks]);
+  }, [activeEditorView, commandUseCounts, filesByTag, paletteCommands, query, scope, tasks, t]);
 
   const fileRows = useMemo<Row[]>(() => {
     if (scope || !query) return [];
@@ -187,8 +190,8 @@ export default function CommandPalette() {
   }, [files, paletteCommands]);
 
   const createRow = useMemo(
-    () => (scope || !createNote ? null : buildCreateRow(query, existingFiles)),
-    [createNote, existingFiles, query, scope],
+    () => (scope || !createNote ? null : buildCreateRow(query, existingFiles, { label: (title) => t("rows.create", { title }), detail: t("rows.newFile") })),
+    [createNote, existingFiles, query, scope, t],
   );
 
   const rows = useMemo(() => {
@@ -226,7 +229,7 @@ export default function CommandPalette() {
         if (row.kind === "content") setPendingScrollTarget({ path: row.file.path, line: row.line, column: row.column });
         if (!pathname.startsWith("/editor")) router.push("/editor");
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : "Failed to open file");
+        showErrorToast(error instanceof Error ? error.message : t("errors.openFailed"));
       }
       return;
     }
@@ -236,7 +239,7 @@ export default function CommandPalette() {
       try {
         await createNote?.(row.title);
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : "Failed to create file");
+        showErrorToast(error instanceof Error ? error.message : t("errors.createFailed"));
       }
       return;
     }
@@ -263,7 +266,7 @@ export default function CommandPalette() {
       try {
         await row.command.action();
       } catch (error) {
-        showErrorToast(error instanceof Error ? error.message : `Failed to run ${row.label}`);
+        showErrorToast(error instanceof Error ? error.message : t("errors.runFailed", { label: row.label }));
       }
       return;
     }
@@ -272,7 +275,7 @@ export default function CommandPalette() {
       await row.command.action();
       if (row.command.closeOnRun !== false) close();
     } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : `Failed to run ${row.label}`);
+      showErrorToast(error instanceof Error ? error.message : t("errors.runFailed", { label: row.label }));
     } finally {
       setRunningId(null);
     }
@@ -312,14 +315,14 @@ export default function CommandPalette() {
   const displayQuery = scope ? `${scopePrefix(scope)}${query}` : query;
   const menuTitle = menuStack.map((command) => command.label.replace(/…$/, "")).join(" › ");
   const scopeMessage = scope !== "content" ? null
-    : contentSearch.status === "unavailable" ? "Text search isn't available in this browser."
-      : contentSearch.status === "short" ? "Type at least 2 characters to search file text."
-        : contentSearch.invalid ? "Not a valid regular expression yet." : null;
+    : contentSearch.status === "unavailable" ? t("status.unavailable")
+      : contentSearch.status === "short" ? t("status.short")
+        : contentSearch.invalid ? t("status.invalid") : null;
   const contentFootnote = scope !== "content" || contentSearch.status === "unavailable" ? null
-    : contentSearch.stalled ? "Search stopped: this pattern takes too long. Try a simpler one."
-      : contentSearch.capped ? "Text search covers part of this vault (size limit reached)."
-        : contentSearch.pending > 0 ? `Indexing file text… ${contentSearch.pending} file${contentSearch.pending === 1 ? "" : "s"} left`
-          : contentSearch.fileScan ? `Searching files… ${contentSearch.fileScan.scanned} of ${contentSearch.fileScan.total}` : null;
+    : contentSearch.stalled ? t("status.stalled")
+      : contentSearch.capped ? t("status.capped")
+        : contentSearch.pending > 0 ? t("status.indexing", { count: contentSearch.pending })
+          : contentSearch.fileScan ? t("status.scanning", { scanned: contentSearch.fileScan.scanned, total: contentSearch.fileScan.total }) : null;
   const showsEmptyState = rows.length === 0 && !!(query || scope) && !scopeMessage
     && !(scope === "content" && (contentSearch.status === "searching" || contentSearch.fileScan));
 
@@ -340,27 +343,27 @@ export default function CommandPalette() {
       inputRef={inputRef}
       isOpen={isOpen}
       value={displayQuery}
-      placeholder={menu ? `${menuTitle}…` : createNote ? SEARCH_OR_CREATE_PLACEHOLDER : "Search files or type a command..."}
+      placeholder={menu ? t("menuPlaceholder", { title: menuTitle }) : createNote ? t("searchOrCreate") : t("searchOrCommand")}
       hasQuery={!!query}
       activeDescendant={rows[selectedIndex] ? `command-palette-option-${selectedIndex}` : undefined}
       onChange={(value) => { if (menu) { setQuery(value); return; } const parsed = scopeFromPrefix(value); setScope(parsed?.scope ?? null); setQuery(parsed?.query ?? value); }}
       onClear={() => { setQuery(""); inputRef.current?.focus(); }}
     >
-      {menu && <Button variant="icon" onClick={() => { setMenuPath((path) => path.slice(0, -1)); inputRef.current?.focus(); }} aria-label="Back" title="Back (Backspace)" className="!h-7 !w-7 shrink-0 -order-1 -ml-2 -mr-1"><HiOutlineChevronLeft size={16} /></Button>}
-      {isMobileChrome && <Button variant="close" onClick={close} aria-label="Close" className="shrink-0"><IoClose size={20} aria-hidden="true" /></Button>}
+      {menu && <Button variant="icon" onClick={() => { setMenuPath((path) => path.slice(0, -1)); inputRef.current?.focus(); }} aria-label={t("back")} title={t("backTitle")} className="!h-7 !w-7 shrink-0 -order-1 -ml-2 -mr-1"><HiOutlineChevronLeft size={16} /></Button>}
+      {isMobileChrome && <Button variant="close" onClick={close} aria-label={t("close")} className="shrink-0"><IoClose size={20} aria-hidden="true" /></Button>}
     </PaletteSearchBar>
-    <div id="command-palette-results" role="listbox" aria-label="Command palette results" className="flex-1 min-h-0 overflow-x-hidden overflow-y-auto" style={{ fontFamily }}>
+    <div id="command-palette-results" role="listbox" aria-label={t("results")} className="flex-1 min-h-0 overflow-x-hidden overflow-y-auto" style={{ fontFamily }}>
       {rows.length === 0 && !query && !scope && (
         <div className="animate-in fade-in slide-in-from-top-1 px-6 py-8 text-center text-ui-footnote text-fg-muted duration-200 motion-reduce:animate-none">
-          <p className="font-medium text-fg">Start typing to find a file or action.</p>
+          <p className="font-medium text-fg">{t("startTyping")}</p>
         </div>
       )}
       {scopeMessage && <p className="px-6 py-8 text-center text-ui-footnote text-fg-muted">{scopeMessage}</p>}
       {showsEmptyState && (
         <div className="animate-in fade-in slide-in-from-top-1 px-6 py-8 text-center duration-200 motion-reduce:animate-none">
-          <span aria-hidden="true" className="text-lg">🪴</span>
-          <p className="mt-2 text-ui-footnote text-fg">No matches found</p>
-          <p className="mt-1 text-ui-footnote text-fg-muted">Try a file name, or a mode below: #tag, !task, @mention, /text, &gt;command.</p>
+          <span aria-hidden="true" className="text-lg">{"🪴"}</span>
+          <p className="mt-2 text-ui-footnote text-fg">{t("noMatches")}</p>
+          <p className="mt-1 text-ui-footnote text-fg-muted">{t("noMatchesHint")}</p>
         </div>
       )}
       <div className="py-1.5">{rows.map((row, index) => (
@@ -380,7 +383,7 @@ export default function CommandPalette() {
       regex={!menu && scope === "content" ? { on: contentSearch.regex, onToggle: () => { setSearchRegex((on) => !on); inputRef.current?.focus(); } } : undefined}
       replace={!menu && scope === "content" && query.trim() ? { onReplace: async () => { close(); await nextPaint(); router.push(editorReplaceHref(query, contentSearch.regex)); } } : undefined}
       onScope={(next) => { setMenuPath([]); setScope((current) => (current === next ? null : next)); setQuery(""); inputRef.current?.focus(); }} />
-    {contextRow && <div role="menu" aria-label="Palette item actions" className="absolute right-3 top-28 z-10 animate-in fade-in zoom-in-95 slide-in-from-top-1 rounded-lg glass-panel p-1 duration-150 motion-reduce:animate-none"><Button variant="menu-item" role="menuitem" onClick={() => togglePin(contextRow)}>{isPinned(contextRow) ? "Unpin item" : "Pin item"} <span className="ml-auto text-fg-faint">Ctrl+D</span></Button></div>}
+    {contextRow && <div role="menu" aria-label={t("itemActions")} className="absolute right-3 top-28 z-10 animate-in fade-in zoom-in-95 slide-in-from-top-1 rounded-lg glass-panel p-1 duration-150 motion-reduce:animate-none"><Button variant="menu-item" role="menuitem" onClick={() => togglePin(contextRow)}>{isPinned(contextRow) ? t("unpin") : t("pin")} <span className="ml-auto text-fg-faint">{formatShortcut("D")}</span></Button></div>}
     </div>
   </OverlayPanel>;
 }

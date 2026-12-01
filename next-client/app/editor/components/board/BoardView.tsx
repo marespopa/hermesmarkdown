@@ -8,6 +8,7 @@ import "@excalidraw/excalidraw/index.css";
 import "./BoardView.css";
 import { useCallback, useRef } from "react";
 import { Excalidraw, MainMenu, hashElementsVersion } from "@excalidraw/excalidraw";
+import { useLocale } from "next-intl";
 import { useResolvedTheme } from "@/app/hooks/use-resolved-theme";
 import { pickBoardAppState } from "@/app/utils/board/board-serialize";
 import type { BoardScene } from "@/app/utils/board/board-format";
@@ -23,6 +24,8 @@ interface SceneApi {
 
 export default function BoardView({ path, content, onEditAsMarkdown }: BoardViewProps) {
   const theme = useResolvedTheme();
+  // Excalidraw's own menus and tools in the app's language.
+  const langCode = useLocale() === "de" ? "de-DE" : "en";
   const apiRef = useRef<SceneApi | null>(null);
   const viewport = useBoardViewport(path);
 
@@ -79,6 +82,7 @@ export default function BoardView({ path, content, onEditAsMarkdown }: BoardView
         <ExcalidrawAny
           initialData={initialRef.current}
           theme={theme}
+          langCode={langCode}
           excalidrawAPI={(api: SceneApi) => {
             apiRef.current = api;
           }}

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { atom_vimMode } from "@/app/atoms/atoms";
 import { atom_focusMode, atom_showOutline, atom_showWordCount, atom_typewriterLevel, type FocusMode, type TypewriterLevel } from "@/app/atoms/ui-atoms";
 import { formatShortcut } from "@/app/utils/platform";
@@ -14,6 +15,8 @@ import { TYPEWRITER_OPTIONS } from "../typewriter-options";
 // Typewriter Sound) and the View group (Outline). Word wrap, line numbers,
 // and invisibles are command-palette toggles only (SettingsCommands).
 export default function EditorSettings() {
+  const t = useTranslations("settings.editor");
+  const tOptions = useTranslations("settings.options");
   const [vimMode, setVimMode] = useAtom(atom_vimMode);
   const [focusMode, setFocusMode] = useAtom(atom_focusMode);
   const [showWordCount, setShowWordCount] = useAtom(atom_showWordCount);
@@ -22,45 +25,45 @@ export default function EditorSettings() {
 
   return (
     <>
-      <SettingGroup title="Writing">
+      <SettingGroup title={t("writingGroup")}>
         <SettingItem
-          label="Vim Mode"
-          description="Use Vim motions and editing modes in the source editor."
+          label={t("vimMode")}
+          description={t("vimModeDescription")}
           control={<Toggle variant="soft" active={vimMode} onChange={setVimMode} />}
         />
         <SettingItem
-          label="Focus Dimming"
-          description="While Focus is on, dim every paragraph (or sentence) but the one you're in, and keep your line centered."
+          label={t("focusDimming")}
+          description={t("focusDimmingDescription")}
           control={
-            <SelectControl value={focusMode} onChange={(value) => setFocusMode(value as FocusMode)} ariaLabel="Focus Dimming">
+            <SelectControl value={focusMode} onChange={(value) => setFocusMode(value as FocusMode)} ariaLabel={t("focusDimming")}>
               {FOCUS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>{tOptions(`focus.${option.value}`)}</option>
               ))}
             </SelectControl>
           }
         />
         <SettingItem
-          label="Word Count"
-          description="Show the file's word count faintly in the corner of the editor. It steps aside while you type."
-          control={<Toggle variant="soft" active={showWordCount} onChange={setShowWordCount} label="Word count" />}
+          label={t("wordCount")}
+          description={t("wordCountDescription")}
+          control={<Toggle variant="soft" active={showWordCount} onChange={setShowWordCount} label={t("wordCountToggle")} />}
         />
         <SettingItem
-          label="Typewriter Sound"
-          description="Play a typewriter click as you type in a note, with a carriage return on Enter, at the volume you choose. It's generated on your device, so it works offline."
+          label={t("typewriterSound")}
+          description={t("typewriterSoundDescription")}
           control={
-            <SelectControl value={typewriterLevel} onChange={(value) => setTypewriterLevel(value as TypewriterLevel)} ariaLabel="Typewriter sound">
+            <SelectControl value={typewriterLevel} onChange={(value) => setTypewriterLevel(value as TypewriterLevel)} ariaLabel={t("typewriterSound")}>
               {TYPEWRITER_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
+                <option key={option.value} value={option.value}>{tOptions(`typewriter.${option.value}`)}</option>
               ))}
             </SelectControl>
           }
         />
       </SettingGroup>
-      <SettingGroup title="View">
+      <SettingGroup title={t("viewGroup")}>
         <SettingItem
-          label="Outline"
-          description={`Show the file's headings in the editor's bottom-right corner, the section you're reading marked; click one to jump there. ${formatShortcut("M", { shift: true })} turns it on or off.`}
-          control={<Toggle variant="soft" active={showOutline} onChange={setShowOutline} label="Outline" />}
+          label={t("outline")}
+          description={t("outlineDescription", { shortcut: formatShortcut("M", { shift: true }) })}
+          control={<Toggle variant="soft" active={showOutline} onChange={setShowOutline} label={t("outline")} />}
         />
       </SettingGroup>
     </>

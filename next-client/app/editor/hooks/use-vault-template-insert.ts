@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import type { EditorView } from "@codemirror/view";
 import toast from "react-hot-toast";
@@ -43,18 +44,18 @@ export function useVaultTemplateInsert({ viewRef, filePath }: UseVaultTemplateIn
     // Selected text fills `{{selection}}` and is replaced by the template.
     const before = viewRef.current;
     const selection = before ? before.state.sliceDoc(before.state.selection.main.from, before.state.selection.main.to) : "";
-    const chosen = source ?? await pickTemplate({ includeBlank: false, title: "Insert template" });
+    const chosen = source ?? await pickTemplate({ includeBlank: false, title: appT("editor")("hooks.insertTemplate") });
     if (!chosen || typeof chosen === "string") return;
     // A read that takes a moment (a slow disk) says so, rather than leaving
     // the note looking as if nothing happened.
     let notice: string | undefined;
-    const noticeTimer = setTimeout(() => { notice = toast.loading(`Inserting ${chosen.name}…`); }, 200);
+    const noticeTimer = setTimeout(() => { notice = toast.loading(appT("editor")("hooks.inserting", { name: chosen.name })); }, 200);
     let raw: string;
     try {
       raw = await readTemplate(chosen);
     } catch (err: any) {
       console.warn("Failed to read template:", err?.message || err);
-      toast.error(`Couldn't read template ${chosen.name}`);
+      toast.error(appT("files")("create.templateReadFailed", { name: chosen.name }));
       return;
     } finally {
       clearTimeout(noticeTimer);
@@ -64,7 +65,7 @@ export function useVaultTemplateInsert({ viewRef, filePath }: UseVaultTemplateIn
     // A draft has no name yet: `{{title}}` takes the template's, so the note
     // starts with a real heading ("# Meeting notes"), not a bare `#`.
     const title = meta ? noteDisplayTitle(meta, false) : chosen.name;
-    const result = await instantiate(raw, title, "Insert", selection);
+    const result = await instantiate(raw, title, appT("editor")("hooks.insert"), selection);
     if (!result) return;
     // The tab may have been switched or closed while the dialogs were open.
     const view = viewRef.current;

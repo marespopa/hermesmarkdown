@@ -1,6 +1,7 @@
 import { Chat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { getAIConfig, isLocalBaseUrl, isWebSearchEnabled } from "@/app/services/ai";
+import { appT } from "@/app/i18n/app-translator";
 import { withLocalOllama } from "@/app/services/ollama-direct";
 import { forModel, shouldContinue, WEB_TOOL_NAMES, type CompanionMessage } from "./companion-messages";
 
@@ -75,14 +76,15 @@ export function withReadableErrors(fetchImpl?: typeof globalThis.fetch): typeof 
     if (response.ok) return response;
     const text = await response.text();
     if (!/^\s*<(!doctype|html)/i.test(text)) return new Response(text, { status: response.status });
-    const title = text.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || "error page";
+    const t = appT("ai");
+    const title = text.match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || t("errors.errorPage");
     if (response.status === 413) {
-      return new Response("The request is too large for the server. Type /compact to shrink this chat, or /new to start a fresh one, and avoid attaching very large files.", { status: 413 });
+      return new Response(t("errors.tooLarge"), { status: 413 });
     }
     const timedOut = response.status === 504 || /timeout/i.test(title);
     const message = timedOut
-      ? `The server stopped waiting for the AI's answer (${title}, ${response.status}). Send the message again, or ask for a smaller step.`
-      : `The AI request failed (${title}, ${response.status}). Try again; if it keeps failing, type /new to start a fresh chat.`;
+      ? t("errors.serverTimeout", { title, status: response.status })
+      : t("errors.serverFailed", { title, status: response.status });
     return new Response(message, { status: response.status });
   };
 }

@@ -7,6 +7,7 @@ import { atom_activeFilePath, atom_activePaneId, atom_workspaceLayout, getWorksp
 import { atom_openingFilePath } from "@/app/atoms/ui-atoms";
 import { atom_vaultHandle, resolveFileHandleAtPath } from "@/app/atoms/vault-atoms";
 import { FILE_PARAM, readUrlParam, replaceUrlParam } from "../utils/editor-url";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseActiveFileUrlOptions {
   /** The saved vault isn't readable yet: the URL is left alone until it is. */
@@ -49,7 +50,7 @@ export function useActiveFileUrlSync({ isVaultLocked, openFile }: UseActiveFileU
     }
     resolveFileHandleAtPath(vaultHandle, target)
       .then((handle) => openFile(handle, target))
-      .catch(() => toast.error(`“${target}” isn't in this vault.`))
+      .catch(() => toast.error(appT("files")("open.notInThisVault", { name: target })))
       .finally(() => setIsRestored(true));
   }, [isVaultLocked, vaultHandle, openFile, store]);
 

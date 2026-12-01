@@ -1,4 +1,5 @@
 import { syntaxTree } from "@codemirror/language";
+import { appT } from "@/app/i18n/app-translator";
 import { EditorState, Extension, Range, StateEffect, StateField, type Transaction } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate, WidgetType } from "@codemirror/view";
 import {
@@ -114,10 +115,10 @@ function fill(body: HTMLElement, kind: RenderedBlockKind, source: string, result
   }
   const message = document.createElement("div");
   message.className = "cm-rendered-block-error";
-  message.textContent = `${kind === "mermaid" ? "Diagram" : "Formula"} error: ${result.error}`;
+  message.textContent = appT("editor")(kind === "mermaid" ? "cm.rendered.diagramError" : "cm.rendered.formulaError", { error: String(result.error) });
   const code = document.createElement("pre");
   code.className = "cm-rendered-block-source";
-  code.textContent = source || "(empty)";
+  code.textContent = source || appT("editor")("cm.rendered.empty");
   body.append(message, code);
 }
 
@@ -144,8 +145,8 @@ class RenderedBlockWidget extends WidgetType {
     const wrapper = document.createElement("div");
     wrapper.className = `cm-rendered-block cm-rendered-block-${kind}`;
     wrapper.setAttribute("contenteditable", "false");
-    wrapper.title = "Double-click to edit the source";
-    wrapper.setAttribute("aria-label", kind === "mermaid" ? "Mermaid diagram" : "Math formula");
+    wrapper.title = appT("editor")("cm.rendered.doubleClick");
+    wrapper.setAttribute("aria-label", appT("editor")(kind === "mermaid" ? "cm.rendered.mermaid" : "cm.rendered.math"));
 
     // The outer element only spaces the block (padding, never margin, which
     // CodeMirror leaves out of its height map); the frame draws the border.
@@ -160,16 +161,16 @@ class RenderedBlockWidget extends WidgetType {
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "cm-rendered-block-edit";
-    edit.textContent = "Edit";
-    edit.setAttribute("aria-label", kind === "mermaid" ? "Edit Mermaid source" : "Edit LaTeX source");
+    edit.textContent = appT("editor")("cm.rendered.edit");
+    edit.setAttribute("aria-label", appT("editor")(kind === "mermaid" ? "cm.rendered.editMermaid" : "cm.rendered.editLatex"));
     frame.appendChild(edit);
 
     if (kind === "mermaid") {
       const viewButton = document.createElement("button");
       viewButton.type = "button";
       viewButton.className = "cm-rendered-block-edit cm-rendered-block-view";
-      viewButton.textContent = "View";
-      viewButton.setAttribute("aria-label", "View diagram full size");
+      viewButton.textContent = appT("editor")("cm.rendered.view");
+      viewButton.setAttribute("aria-label", appT("editor")("cm.rendered.viewFull"));
       viewButton.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -198,7 +199,7 @@ class RenderedBlockWidget extends WidgetType {
       fill(body, kind, source, cached);
       measure();
     } else {
-      body.textContent = kind === "mermaid" ? "Rendering diagram…" : "Rendering formula…";
+      body.textContent = appT("editor")(kind === "mermaid" ? "cm.rendered.renderingDiagram" : "cm.rendered.renderingFormula");
       body.classList.add("cm-rendered-block-pending");
       void renderBlock(kind, this.theme, source).then((result) => {
         body.classList.remove("cm-rendered-block-pending");

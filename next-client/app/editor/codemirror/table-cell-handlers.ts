@@ -1,4 +1,5 @@
 import { formatShortcut } from "@/app/utils/platform";
+import { appT } from "@/app/i18n/app-translator";
 import { redo, undo } from "@codemirror/commands";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
@@ -86,32 +87,32 @@ export function attachCellHandlers(wrapper: HTMLElement, view: EditorView) {
       ...(isHeader
         ? []
         : ([
-            { heading: "Row" },
-            { label: "Insert row above", hint: formatShortcut("↑", { alt: true }), run: run((info) => insertRowAboveAction(view, info)) },
-            { label: "Insert row below", hint: formatShortcut("↵"), run: run((info) => addRowAction(view, info)) },
-            { label: "Move row up", hint: altHint("↑"), disabled: row <= 2, run: run((info) => moveRowAction(view, info, -1)) },
-            { label: "Move row down", hint: altHint("↓"), disabled: row >= rowCount, run: run((info) => moveRowAction(view, info, 1)) },
-            { label: "Delete row", hint: formatShortcut("⌫", { shift: true }), danger: true, run: run((info) => removeRowAction(view, info)) },
+            { heading: appT("editor")("cm.table.row") },
+            { label: appT("editor")("cm.table.rowAbove"), hint: formatShortcut("↑", { alt: true }), run: run((info) => insertRowAboveAction(view, info)) },
+            { label: appT("editor")("cm.table.rowBelow"), hint: formatShortcut("↵"), run: run((info) => addRowAction(view, info)) },
+            { label: appT("editor")("cm.table.rowUp"), hint: altHint("↑"), disabled: row <= 2, run: run((info) => moveRowAction(view, info, -1)) },
+            { label: appT("editor")("cm.table.rowDown"), hint: altHint("↓"), disabled: row >= rowCount, run: run((info) => moveRowAction(view, info, 1)) },
+            { label: appT("editor")("cm.table.deleteRow"), hint: formatShortcut("⌫", { shift: true }), danger: true, run: run((info) => removeRowAction(view, info)) },
             { separator: true },
           ] as TableMenuEntry[])),
-      { heading: "Column" },
-      { label: "Insert column left", hint: formatShortcut("←", { alt: true }), run: run((info) => insertColumnLeftAction(view, info)) },
-      { label: "Insert column right", hint: formatShortcut("→", { alt: true }), run: run((info) => addColumnAction(view, info)) },
-      { label: "Move column left", hint: formatShortcut("←", { shift: true, alt: true }), disabled: col === 0, run: run((info) => moveColumnAction(view, info, -1)) },
-      { label: "Move column right", hint: formatShortcut("→", { shift: true, alt: true }), disabled: col >= colCount - 1, run: run((info) => moveColumnAction(view, info, 1)) },
-      { label: "Sum column", run: run((info) => sumColumnAction(view, info)) },
-      { label: "Sort A → Z", run: run((info) => sortColumnAction(view, info, "asc")) },
-      { label: "Sort Z → A", run: run((info) => sortColumnAction(view, info, "desc")) },
-      { label: alignLabel("left", "Align left"), run: run((info) => setAlignmentAction(view, info, "left")) },
-      { label: alignLabel("center", "Align center"), run: run((info) => setAlignmentAction(view, info, "center")) },
-      { label: alignLabel("right", "Align right"), run: run((info) => setAlignmentAction(view, info, "right")) },
-      { label: "Delete column", danger: true, disabled: colCount <= 1, run: run((info) => removeColumnAction(view, info)) },
+      { heading: appT("editor")("cm.table.column") },
+      { label: appT("editor")("cm.table.colLeft"), hint: formatShortcut("←", { alt: true }), run: run((info) => insertColumnLeftAction(view, info)) },
+      { label: appT("editor")("cm.table.colRight"), hint: formatShortcut("→", { alt: true }), run: run((info) => addColumnAction(view, info)) },
+      { label: appT("editor")("cm.table.colMoveLeft"), hint: formatShortcut("←", { shift: true, alt: true }), disabled: col === 0, run: run((info) => moveColumnAction(view, info, -1)) },
+      { label: appT("editor")("cm.table.colMoveRight"), hint: formatShortcut("→", { shift: true, alt: true }), disabled: col >= colCount - 1, run: run((info) => moveColumnAction(view, info, 1)) },
+      { label: appT("editor")("cm.table.sum"), run: run((info) => sumColumnAction(view, info)) },
+      { label: appT("editor")("cm.table.sortAsc"), run: run((info) => sortColumnAction(view, info, "asc")) },
+      { label: appT("editor")("cm.table.sortDesc"), run: run((info) => sortColumnAction(view, info, "desc")) },
+      { label: alignLabel("left", appT("editor")("cm.table.alignLeft")), run: run((info) => setAlignmentAction(view, info, "left")) },
+      { label: alignLabel("center", appT("editor")("cm.table.alignCenter")), run: run((info) => setAlignmentAction(view, info, "center")) },
+      { label: alignLabel("right", appT("editor")("cm.table.alignRight")), run: run((info) => setAlignmentAction(view, info, "right")) },
+      { label: appT("editor")("cm.table.deleteColumn"), danger: true, disabled: colCount <= 1, run: run((info) => removeColumnAction(view, info)) },
       { separator: true },
-      { heading: "Table" },
-      { label: "Edit as Markdown", hint: formatShortcut("↵", { shift: true }), run: () => editSource(el) },
-      { label: "Copy as CSV", run: run((info) => copyCSVAction(info)) },
-      { label: "Copy as JSON", run: run((info) => copyJSONAction(info)) },
-      { label: "Delete table", confirmLabel: "Click again to delete", danger: true, run: run((info) => removeTableAction(view, info)) },
+      { heading: appT("editor")("cm.table.table") },
+      { label: appT("editor")("cm.table.editMarkdown"), hint: formatShortcut("↵", { shift: true }), run: () => editSource(el) },
+      { label: appT("editor")("cm.table.copyCsv"), run: run((info) => copyCSVAction(info)) },
+      { label: appT("editor")("cm.table.copyJson"), run: run((info) => copyJSONAction(info)) },
+      { label: appT("editor")("cm.table.deleteTable"), confirmLabel: appT("editor")("cm.table.confirmDelete"), danger: true, run: run((info) => removeTableAction(view, info)) },
     ];
   };
 
@@ -143,7 +144,7 @@ export function attachCellHandlers(wrapper: HTMLElement, view: EditorView) {
     if (!el) return;
     event.preventDefault();
     if (el.ownerDocument.activeElement !== el) focusCellElement(el);
-    showTableMenu({ x: event.clientX, y: event.clientY, doc: el.ownerDocument }, menuFor(el), "Table options");
+    showTableMenu({ x: event.clientX, y: event.clientY, doc: el.ownerDocument }, menuFor(el), appT("editor")("cm.table.options"));
   });
 
   wrapper.addEventListener("focusin", (event) => {

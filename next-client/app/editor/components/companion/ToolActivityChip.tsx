@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineCheck, HiOutlineExclamation } from "react-icons/hi";
 import type { ToolPartView } from "./companion-messages";
 import { companionToolActivity } from "./tools/read-tools";
@@ -28,6 +29,7 @@ export function DelayedSpinner() {
 // it is running, done or failed. Shown the moment the call arrives; the
 // spinner waits SPINNER_DELAY_MS so quick reads never flash it.
 export default function ToolActivityChip({ view, activity }: { view: ToolPartView; activity?: string }) {
+  const t = useTranslations("ai.tool");
   const running = view.state === "running";
   const label = activity ?? companionToolActivity(view.toolName, view.input);
   return (
@@ -43,7 +45,7 @@ export default function ToolActivityChip({ view, activity }: { view: ToolPartVie
         </span>
       )}
       <span className="min-w-0 truncate">{label}</span>
-      {view.state === "failed" && <span className="sr-only">(failed)</span>}
+      {view.state === "failed" && <span className="sr-only">{t("failed")}</span>}
     </p>
   );
 }

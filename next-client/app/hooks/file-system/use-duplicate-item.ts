@@ -7,6 +7,7 @@ import { atom_vaultHandle } from "@/app/atoms/atoms";
 import { useDialog } from "../use-dialog";
 import { withRetry } from "./shared";
 import { writeFileContent } from "@/app/services/file-writer";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseDuplicateItemProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -39,23 +40,23 @@ export function useDuplicateItem({ scanVault, indexVaultTags, openFile }: UseDup
       subDirs.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
       const options = [
-        { label: `/ ${vaultHandle.name} (root)`, value: "__root__" },
+        { label: appT("files")("duplicate.root", { name: vaultHandle.name }), value: "__root__" },
         ...subDirs.map((d) => ({ label: d.name, value: d.name })),
-        { label: "+ New Folder", value: "__new_folder__" },
+        { label: appT("files")("duplicate.newFolderOption"), value: "__new_folder__" },
       ];
-      const chosen = await dialog.select("Choose a folder for the duplicate:", options, "Duplicate File");
+      const chosen = await dialog.select(appT("files")("duplicate.chooseFolder"), options, appT("files")("duplicate.title"));
       if (!chosen) return;
 
       let parentDir: FileSystemDirectoryHandle = vaultHandle;
       if (chosen === "__new_folder__") {
-        const folderName = await dialog.prompt("Enter folder name:", "", "New Folder");
+        const folderName = await dialog.prompt(appT("files")("items.folderNamePrompt"), "", appT("files")("items.newFolder"));
         if (!folderName) return;
         try {
           parentDir = await withRetry(() => vaultHandle.getDirectoryHandle(folderName, { create: true }));
           await scanVault(vaultHandle);
         } catch (err: any) {
           console.error("File System Error:", err?.message || err);
-          toast.error("Failed to create folder");
+          toast.error(appT("files")("items.createFolderFailed"));
           return;
         }
       } else if (chosen !== "__root__") {
@@ -64,9 +65,9 @@ export function useDuplicateItem({ scanVault, indexVaultTags, openFile }: UseDup
       }
 
       const enteredName = await dialog.prompt(
-        "Enter name for duplicate:",
-        `${currentBaseName} copy`,
-        "Duplicate File",
+        appT("files")("duplicate.namePrompt"),
+        appT("files")("duplicate.copyName", { name: currentBaseName }),
+        appT("files")("duplicate.title"),
       );
       if (!enteredName) return;
 
@@ -111,7 +112,7 @@ export function useDuplicateItem({ scanVault, indexVaultTags, openFile }: UseDup
         await openFile(newFileHandle, path, true);
       } catch (err: any) {
         console.error("File System Error:", err?.message || err);
-        toast.error(err.message || "Failed to duplicate file");
+        toast.error(err.message || appT("files")("duplicate.failed"));
       }
     },
     [vaultHandle, scanVault, indexVaultTags, openFile, dialog],

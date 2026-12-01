@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useAtomValue, useStore } from "jotai";
 import toast from "react-hot-toast";
 import { atom_pendingVaultIcon } from "@/app/atoms/ui-atoms";
@@ -106,14 +107,14 @@ export function useRecentVaults() {
     try {
       if (entry.kind === "local") {
         if (!isVaultSupported) {
-          toast.error("This browser can't open folders on disk.");
+          toast.error(appT("editor")("hooks.noFolders"));
           return false;
         }
         // Asks for access again if the browser has dropped it (needs this
         // click, so it asks before anything else: a permission check ahead of
         // it can hang, and the click is then too old to open the prompt).
         if (!(await requestPermissionFirst(entry.handle))) {
-          toast.error(`Access to "${entry.name}" wasn't granted.`);
+          toast.error(appT("editor")("hooks.accessDenied", { name: entry.name }));
           return false;
         }
         await initVaultFromHandle(entry.handle);
@@ -122,14 +123,14 @@ export function useRecentVaults() {
       // Opening a missing browser vault would quietly create an empty one.
       if (!(await listBrowserVaultIds()).includes(entry.descriptor.id)) {
         forgetRecentVault(entry.key);
-        toast.error(`"${entry.name}" no longer exists in this browser.`);
+        toast.error(appT("files")("vault.goneFromBrowser", { name: entry.name }));
         return false;
       }
       const registry = await loadBrowserVaultRegistry();
       return openBrowserVault(registry.find((item) => item.id === entry.descriptor.id) ?? entry.descriptor);
     } catch (err) {
       console.error("Failed to open recent vault:", err);
-      toast.error(`Failed to open "${entry.name}".`);
+      toast.error(appT("editor")("hooks.openFailed", { name: entry.name }));
       return false;
     }
   }, [isVaultSupported, initVaultFromHandle, openBrowserVault, forgetRecentVault]);

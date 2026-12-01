@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { screen, fireEvent, cleanup } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import SettingsPage from "./page";
 import "@testing-library/jest-dom";

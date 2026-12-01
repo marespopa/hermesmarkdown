@@ -1,7 +1,9 @@
 import React, { useEffect } from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup } from "@testing-library/react";
+import { renderWithIntl as render } from "@/app/i18n/intl.test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Provider, createStore } from "jotai";
+import { atom_locale } from "@/app/atoms/locale-atoms";
 import { atom_darkTheme, atom_focusMode, atom_lightTheme, atom_theme, atom_wordWrap } from "@/app/atoms/ui-atoms";
 import SettingsCommands from "@/app/editor/settings/components/SettingsCommands";
 import AppCommands from "./AppCommands";
@@ -26,7 +28,7 @@ function Probe() {
   return null;
 }
 
-function renderCommands(store = createStore()) {
+function renderCommands(store = createStore(), locale: "en" | "de" = "en") {
   render(
     <Provider store={store}>
       <CommandPaletteProvider>
@@ -35,6 +37,7 @@ function renderCommands(store = createStore()) {
         <Probe />
       </CommandPaletteProvider>
     </Provider>,
+    { locale },
   );
   return store;
 }
@@ -167,5 +170,38 @@ describe("AppCommands and SettingsCommands", () => {
     expect(command("set-autosave-afterDelay")?.label).toBe("Autosave: After Delay");
     expect(command("set-autosave-manual")?.label).toBe("Autosave: Manual Only");
     expect(command("set-autosave-onFocusChange")).toBeUndefined();
+  });
+
+  it("shows the settings commands in German, still found by their English names", () => {
+    renderCommands(createStore(), "de");
+    const wrap = command("toggle-word-wrap");
+    expect(wrap?.label).toMatch(/^Zeilenumbruch (ein|aus)schalten$/);
+    expect(wrap?.keywords).toMatch(/(Enable|Disable) Word Wrap/);
+    expect(command("set-focus-dim")?.label).toBe("Fokus-Abdunkeln: Andere Absätze");
+    expect(command("set-focus-dim")?.keywords).toContain("Focus Dimming: Other paragraphs");
+  });
+
+  it("switches the app's language from the palette, the current one disabled", () => {
+    pathname = "/editor";
+    const store = renderCommands(createStore(), "en");
+    expect(command("set-language-en")?.disabledReason).toBe("Current setting");
+    expect(command("set-language-de")?.label).toBe("Language: Deutsch");
+    act(() => { void command("set-language-de")?.action(); });
+    expect(store.get(atom_locale)).toBe("de");
+    expect(document.cookie).toContain("locale=de");
+    // The app has no German twin, so it stays put and switches in place.
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("names the app commands in German, still found by their English names", () => {
+    pathname = "/editor/settings";
+    renderCommands(createStore(), "de");
+    const settings = command("open-settings");
+    expect(settings?.label).toBe("Einstellungen öffnen");
+    expect(settings?.keywords).toContain("Open Settings");
+    expect(settings?.disabledReason).toBe("Bereits in den Einstellungen");
+    expect(command("open-trash")?.label).toBe("Papierkorb öffnen");
+    expect(command("set-theme-dark")?.label).toBe("Design: Dunkel");
+    expect(command("set-theme-dark")?.keywords).toContain("Theme: Dark");
   });
 });

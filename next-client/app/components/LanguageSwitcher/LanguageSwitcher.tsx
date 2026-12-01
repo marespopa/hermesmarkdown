@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useSetAtom } from "jotai";
 import { HiCheck } from "react-icons/hi";
 import Button from "@/app/components/Button/Button.component";
-import { atom_locale, setLocaleCookie } from "@/app/atoms/locale-atoms";
-import { LOCALES, LOCALE_NAMES, hasGermanTwin, localizedPath, type Locale } from "@/app/i18n/config";
+import { LOCALES, LOCALE_NAMES, type Locale } from "@/app/i18n/config";
 import { Flag } from "./flags";
+import { useChooseLocale } from "./use-choose-locale";
 
 interface LanguageSwitcherProps {
   /** Which way the menu opens: down from the header, up from the footer. */
@@ -25,9 +23,7 @@ interface LanguageSwitcherProps {
 export default function LanguageSwitcher({ direction = "down", className = "", triggerClassName = "" }: LanguageSwitcherProps) {
   const t = useTranslations("common.language");
   const locale = useLocale() as Locale;
-  const router = useRouter();
-  const pathname = usePathname();
-  const setChoice = useSetAtom(atom_locale);
+  const chooseLocale = useChooseLocale();
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -55,13 +51,8 @@ export default function LanguageSwitcher({ direction = "down", className = "", t
   };
 
   const choose = (next: Locale) => {
-    setChoice(next);
-    setLocaleCookie(next);
     close();
-    // A page with both versions moves to the other one; an English-only page
-    // (docs, tools) stays put, and its header and footer switch with the pick.
-    const path = pathname ?? "/";
-    if (next !== locale && hasGermanTwin(path)) router.push(localizedPath(path, next), { scroll: false });
+    chooseLocale(next);
   };
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

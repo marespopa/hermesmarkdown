@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import toast from "react-hot-toast";
 import { useOpenFile } from "./use-open-file";
+import { appT } from "@/app/i18n/app-translator";
 
 type LaunchParams = { files?: FileSystemHandle[] };
 type LaunchQueue = { setConsumer: (consumer: (params: LaunchParams) => void) => void };
@@ -25,7 +26,7 @@ export function useLaunchFiles() {
         try {
           await openFile(handle, handle.name);
         } catch {
-          toast.error(`Couldn't open ${handle.name}`);
+          toast.error(appT("files")("open.couldNotOpen", { name: handle.name }));
         }
       }
     });

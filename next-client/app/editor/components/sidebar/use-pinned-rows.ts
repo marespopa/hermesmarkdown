@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { atom_busyPaths, busyEntry } from "@/app/atoms/busy-path-atoms";
 import { atom_fileMetadata } from "@/app/atoms/metadata";
 import { atom_pins } from "@/app/atoms/pin-atoms";
@@ -43,6 +44,7 @@ const lastSegment = (path: string) => path.split("/").pop() || path;
 // missing only once the index is idle, so nothing flickers while it runs.
 // `activePath` is the note in front on the editor (null elsewhere).
 export function usePinnedRows(activePath: string | null): PinnedRow[] {
+  const t = useTranslations("shell");
   const pins = useAtomValue(atom_pins);
   const metadata = useAtomValue(atom_fileMetadata);
   const folderPaths = useAtomValue(atom_vaultFolderPaths);
@@ -59,7 +61,7 @@ export function usePinnedRows(activePath: string | null): PinnedRow[] {
   return useMemo(() => {
     const folders = new Set(folderPaths);
     const onTags = pathname === PINNED_PAGES.tags.href;
-    const gone = (label: string) => () => showErrorToast(`“${label}” isn't in this vault any more.`);
+    const gone = (label: string) => () => showErrorToast(t("sidebar.pinGone", { label }));
     const rows: PinnedRow[] = [];
     // Only the first PINS_MAX (a hand-edited file may list more).
     for (const pin of pins.slice(0, PINS_MAX)) {
@@ -115,7 +117,7 @@ export function usePinnedRows(activePath: string | null): PinnedRow[] {
         const page = PINNED_PAGES[pin.target as PinPage];
         const here = pathname === page.href;
         rows.push({
-          key, pin, label: page.label, missing: false,
+          key, pin, label: t(`pages.${pin.target as PinPage}`), missing: false,
           current: here && (pin.target !== "tags" || !urlTag),
           opening: false,
           busy: false,
@@ -128,5 +130,5 @@ export function usePinnedRows(activePath: string | null): PinnedRow[] {
       }
     }
     return rows;
-  }, [pins, metadata, folderPaths, displayItems, indexed, openingPath, busyPaths, pathname, urlTag, activePath, router, openHandle, showFolderInFiles]);
+  }, [pins, metadata, folderPaths, displayItems, indexed, openingPath, busyPaths, pathname, urlTag, activePath, router, openHandle, showFolderInFiles, t]);
 }

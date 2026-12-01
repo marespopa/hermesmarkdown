@@ -2,6 +2,7 @@
 
 import React from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineDesktopComputer, HiOutlineMoon, HiOutlineSun } from "react-icons/hi";
 import {
   atom_codeFontFamily,
@@ -20,16 +21,22 @@ import ThemePicker from "../components/ThemePicker";
 import { SegmentedControl, SettingGroup, SettingItem } from "../components/SettingControls";
 import { CODE_FONTS, FONTS, TEXT_SIZES } from "../font-options";
 
-const THEME_OPTIONS: { label: string; value: Theme; Icon: React.ComponentType<{ size?: number }> }[] = [
-  { label: "Light", value: "light", Icon: HiOutlineSun },
-  { label: "Dark", value: "dark", Icon: HiOutlineMoon },
-  { label: "System", value: "system", Icon: HiOutlineDesktopComputer },
+const THEME_MODES: { value: Theme; Icon: React.ComponentType<{ size?: number }> }[] = [
+  { value: "light", Icon: HiOutlineSun },
+  { value: "dark", Icon: HiOutlineMoon },
+  { value: "system", Icon: HiOutlineDesktopComputer },
 ];
 
 // Settings → Appearance: Theme (mode, then the palette that mode uses — both
 // light and dark palettes only under System, since either may show) and
 // Typography (font, code font, text size, full width) groups.
 export default function AppearanceSettings() {
+  const t = useTranslations("settings.appearance");
+  const tTheme = useTranslations("common.theme");
+  const tOptions = useTranslations("settings.options");
+  const themeOptions = THEME_MODES.map((mode) => ({ ...mode, label: tTheme(mode.value) }));
+  const textSizes = TEXT_SIZES.map(({ value }) => ({ value, label: tOptions(`textSize.${value}`) }));
+  const codeFonts = CODE_FONTS.map((font) => (font.label === "System" ? { ...font, label: tOptions("codeFontSystem") } : font));
   const [theme, setTheme] = useAtom(atom_theme);
   const [lightTheme, setLightTheme] = useAtom(atom_lightTheme);
   const [darkTheme, setDarkTheme] = useAtom(atom_darkTheme);
@@ -40,54 +47,54 @@ export default function AppearanceSettings() {
 
   return (
     <>
-      <SettingGroup title="Theme">
+      <SettingGroup title={t("themeGroup")}>
         <SettingItem
-          label="Theme"
-          description="System follows your OS's light/dark setting and switches automatically when it changes."
-          control={<SegmentedControl options={THEME_OPTIONS} value={theme} onChange={setTheme} />}
+          label={t("theme")}
+          description={t("themeDescription")}
+          control={<SegmentedControl options={themeOptions} value={theme} onChange={setTheme} />}
         />
         {theme !== "dark" && (
           <SettingItem
-            label={theme === "system" ? "Light colors" : "Colors"}
-            description={theme === "system" ? "Used while your system is light." : "The palette for light mode."}
+            label={theme === "system" ? t("lightColors") : t("colors")}
+            description={theme === "system" ? t("lightColorsDescription") : t("lightPaletteDescription")}
             layout="stack"
             control={<ThemePicker themes={LIGHT_THEMES} value={resolveLightTheme(lightTheme)} onChange={setLightTheme} />}
           />
         )}
         {theme !== "light" && (
           <SettingItem
-            label={theme === "system" ? "Dark colors" : "Colors"}
-            description={theme === "system" ? "Used while your system is dark." : "The palette for dark mode."}
+            label={theme === "system" ? t("darkColors") : t("colors")}
+            description={theme === "system" ? t("darkColorsDescription") : t("darkPaletteDescription")}
             layout="stack"
             control={<ThemePicker themes={DARK_THEMES} value={resolveDarkTheme(darkTheme)} onChange={setDarkTheme} />}
           />
         )}
       </SettingGroup>
-      <SettingGroup title="Typography">
+      <SettingGroup title={t("typographyGroup")}>
         <SettingItem
-          label="Font"
-          description="The font you write in."
+          label={t("font")}
+          description={t("fontDescription")}
           layout="stack"
-          control={<FontPicker fonts={FONTS} value={editorFontFamily} onChange={setEditorFontFamily} />}
+          control={<FontPicker fonts={FONTS} value={editorFontFamily} onChange={setEditorFontFamily} previewText={t("fontPreview")} />}
         />
         <SettingItem
-          label="Code font"
-          description="The font for code blocks and inline code."
+          label={t("codeFont")}
+          description={t("codeFontDescription")}
           layout="stack"
           control={
-            <FontPicker fonts={CODE_FONTS} value={codeFontFamily} onChange={setCodeFontFamily} previewText="const x = 0x1F; // =>" />
+            <FontPicker fonts={codeFonts} value={codeFontFamily} onChange={setCodeFontFamily} previewText="const x = 0x1F; // =>" />
           }
         />
         <SettingItem
-          label="Text size"
-          description="The size of the editor's text."
+          label={t("textSize")}
+          description={t("textSizeDescription")}
           layout="stack"
-          control={<SegmentedControl options={TEXT_SIZES} value={textSize} onChange={setTextSize} />}
+          control={<SegmentedControl options={textSizes} value={textSize} onChange={setTextSize} />}
         />
         <SettingItem
-          label="Full Width"
-          description="Let the text fill the whole editor. Turn it off to stop lines at a comfortable reading width."
-          control={<Toggle variant="soft" active={fullWidth} onChange={setFullWidth} label="Full width" />}
+          label={t("fullWidth")}
+          description={t("fullWidthDescription")}
+          control={<Toggle variant="soft" active={fullWidth} onChange={setFullWidth} label={t("fullWidthToggle")} />}
         />
       </SettingGroup>
     </>

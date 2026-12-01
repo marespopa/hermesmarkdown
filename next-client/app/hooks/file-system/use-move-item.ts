@@ -13,11 +13,12 @@ import type { FileUndoGroup } from "@/app/atoms/vault-atoms";
 import type { FileUndoGroupRef } from "./use-file-undo";
 import { useRewriteLinksAfterMove } from "./use-rewrite-links";
 import { writeFileContent } from "@/app/services/file-writer";
-import { moveDirectoryByCopy, CROSS_FOLDER_MOVE_MESSAGE } from "./directory-ops";
+import { moveDirectoryByCopy } from "./directory-ops";
 import { isMountRoot, realHandle, sameLibraryFolder } from "@/app/services/library-roots";
 import { showUndoToast } from "./undo-toast";
 import { withBusyPaths } from "./busy-paths";
 import type { BusyPath } from "@/app/atoms/busy-path-atoms";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseMoveItemProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -109,7 +110,7 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
             }
           }
           if (!found) {
-            toast.error(`Could not find "${handle.name}" — it may have been moved externally.`);
+            toast.error(appT("files")("move.notFound", { name: handle.name }));
             return null;
           }
 
@@ -121,7 +122,7 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
             // Comparison failed
           }
           if (isSameEntry) {
-            toast.error("Cannot move item into itself");
+            toast.error(appT("files")("move.intoItself"));
             return null;
           }
 
@@ -150,11 +151,11 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
           // A library folder stays where it is, and nothing moves between
           // library folders yet (no native move crosses them).
           if (oldPath && isMountRoot(oldPath)) {
-            toast.error(`“${oldPath}” is a library folder. Remove it from the library instead.`);
+            toast.error(appT("files")("move.libraryFolder", { path: oldPath }));
             return null;
           }
           if (oldPath && newPath && !sameLibraryFolder(oldPath, newPath)) {
-            toast.error(CROSS_FOLDER_MOVE_MESSAGE);
+            toast.error(appT("files")("move.crossFolder"));
             return null;
           }
 
@@ -232,7 +233,7 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
             if (outcome.oldPath && outcome.newPath) moves.push({ from: outcome.oldPath, to: outcome.newPath });
           } catch (err: any) {
             console.error("File System Error:", err?.message || err);
-            toast.error(err.message || `Failed to move ${handle.name}`);
+            toast.error(err.message || appT("files")("move.failed", { name: handle.name }));
           }
         }
         if (movedCount === 0) return moves;
@@ -244,11 +245,11 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
           const outcome = await rewriteLinks(before, moves);
           updated = outcome.updated;
           if (outcome.failed > 0) {
-            toast.error(`Couldn't update links in ${outcome.failed} file${outcome.failed === 1 ? "" : "s"}`);
+            toast.error(appT("files")("rename.linksFailedCount", { count: outcome.failed }));
           }
         } catch (err: any) {
           console.error("Link update failed:", err?.message || err);
-          toast.error("Couldn't update links");
+          toast.error(appT("files")("rename.linksFailed"));
         }
 
         await scanVault(vaultHandle);
@@ -256,9 +257,9 @@ export function useMoveItem({ scanVault, indexVaultTags, recordUndo, undoFileOpe
         // In a group (an AI companion turn), its own Undo takes the move back.
         const group = recordUndo("Move", moves, undoGroup);
         const base = movedCount === 1
-          ? `Moved ${handles.length === 1 ? handles[0].name : "1 item"} to ${targetDir.name}`
-          : `Moved ${movedCount} items to ${targetDir.name}`;
-        const message = updated > 0 ? `${base} · updated links in ${updated} file${updated === 1 ? "" : "s"}` : base;
+          ? appT("files")("move.movedOne", { name: handles.length === 1 ? handles[0].name : appT("files")("move.oneItem"), folder: targetDir.name })
+          : appT("files")("move.movedMany", { count: movedCount, folder: targetDir.name });
+        const message = updated > 0 ? appT("files")("move.withLinks", { message: base, count: updated }) : base;
         if (group && !undoGroup) showUndoToast(message, () => void undoFileOperation(group));
         else toast.success(message);
         return moves;

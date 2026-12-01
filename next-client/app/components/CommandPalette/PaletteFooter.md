@@ -14,4 +14,4 @@ Description: The command palette's foot and its legend: one chip per search mode
 - The chips are a `role="group"` named "Search modes"; each chip's name is its mode ("Tags"), its title adds the prefix.
 
 ## Dependencies
-- `Button`, `SCOPES` / `Scope` from `palette-model`.
+- `Button`, `SCOPES` / `Scope` from `palette-model`, `next-intl` (`palette.footer`: chip names, titles, Regex and Replace…).

@@ -10,9 +10,6 @@ import type { Command } from "./CommandPaletteContext";
 
 // Command palette constants, row/scope types, and small pure helpers.
 export const MAX_VISIBLE_ROWS = 12;
-// Shared by the palette input (when notes can be created) and the search
-// button (SearchPill) that opens it.
-export const SEARCH_OR_CREATE_PLACEHOLDER = "Search or create a file…";
 // A key cap: the toolbar pill's ⌘P, row shortcuts and the footer's hints.
 export const SEARCH_KBD_CLASS = "hidden shrink-0 rounded border border-edge px-1.5 py-0.5 font-mono text-ui-micro text-fg-muted sm:inline";
 // The palette's own field: the panel's top edge, not a pill inside it.
@@ -48,13 +45,14 @@ export function rowGroup(row: Row) {
 }
 
 // The search modes, in the footer's order (PaletteFooter shows them as
-// chips); each is also its prefix typed first in the field.
+// chips, named by `palette.footer.scopes`); each is also its prefix typed
+// first in the field.
 export const SCOPES = [
-  { id: "tag", prefix: "#", label: "Tags" },
-  { id: "task", prefix: "!", label: "Tasks" },
-  { id: "mention", prefix: "@", label: "Mentions" },
-  { id: "content", prefix: "/", label: "Text" },
-  { id: "command", prefix: ">", label: "Commands" },
+  { id: "tag", prefix: "#" },
+  { id: "task", prefix: "!" },
+  { id: "mention", prefix: "@" },
+  { id: "content", prefix: "/" },
+  { id: "command", prefix: ">" },
 ] as const;
 
 export type Scope = (typeof SCOPES)[number]["id"];
@@ -98,13 +96,18 @@ export function buildMenuRows(query: string, menu: Command): CommandRow[] {
 }
 
 // The "Create '…'" row for a file query: offered when a create handler is
-// registered and no note already has exactly that title.
-export function buildCreateRow(query: string, files: FileResult[]): Extract<Row, { kind: "create" }> | null {
+// registered and no note already has exactly that title. `text` gives its
+// words in the app's language.
+export function buildCreateRow(
+  query: string,
+  files: FileResult[],
+  text: { label: (title: string) => string; detail: string },
+): Extract<Row, { kind: "create" }> | null {
   const title = query.trim();
   if (!title) return null;
   const wanted = title.toLowerCase();
   if (files.some((file) => file.name.replace(/\.md$/i, "").toLowerCase() === wanted)) return null;
-  return { kind: "create", id: `create:${title}`, label: `Create "${title}"`, detail: "New file", title, titleIndices: [], detailIndices: [], score: 0 };
+  return { kind: "create", id: `create:${title}`, label: text.label(title), detail: text.detail, title, titleIndices: [], detailIndices: [], score: 0 };
 }
 
 // The `#` scope's rows: notes carrying every tag the query names (space-
@@ -151,15 +154,16 @@ export function buildTagRows(query: string, filesByTag: Map<string, FileResult[]
 }
 
 // The `!` scope's rows. A masked task (from a private note) is listed only
-// for the empty query, as bullets, and never matched by its text.
-export function buildTaskRows(query: string, tasks: DisplayTask[]): Extract<Row, { kind: "task" }>[] {
+// for the empty query, as bullets, and never matched by its text. A task
+// with no text is listed as `emptyLabel`.
+export function buildTaskRows(query: string, tasks: DisplayTask[], emptyLabel: string): Extract<Row, { kind: "task" }>[] {
   return tasks.map((task) => {
     const detail = `${task.path}:${task.line + 1}`;
     if (task.isMasked) {
       return query ? null : { kind: "task" as const, id: task.id, label: MASKED_TEXT, detail, isMasked: true, titleIndices: [] as number[], detailIndices: [] as number[], score: 0 };
     }
     const match = fuzzyMatch(query, task.text);
-    return match ? { kind: "task" as const, id: task.id, label: task.text || "(empty task)", detail, isMasked: false, titleIndices: match.indices, detailIndices: [] as number[], score: match.score } : null;
+    return match ? { kind: "task" as const, id: task.id, label: task.text || emptyLabel, detail, isMasked: false, titleIndices: match.indices, detailIndices: [] as number[], score: match.score } : null;
   }).filter((row): row is Extract<Row, { kind: "task" }> => row !== null)
     .sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
 }

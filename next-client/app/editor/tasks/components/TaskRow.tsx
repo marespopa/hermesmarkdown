@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { appT } from "@/app/i18n/app-translator";
+import { useTranslations } from "next-intl";
 import { HiDotsHorizontal, HiOutlineDocumentText } from "react-icons/hi";
 import type { DisplayTask } from "@/app/atoms/task-atoms";
 import Button from "@/app/components/Button";
@@ -14,10 +16,10 @@ import { localISODate, workDateLabel } from "../task-views";
 // `closed`: the task is done or cancelled, so its date no longer warns.
 export function formatDueDate(dueDate: string, closed: boolean): { label: string; className: string } {
   const today = localISODate();
-  if (closed) return { label: `Due: ${dueDate}`, className: "text-ink-muted dark:text-stone" };
-  if (dueDate < today) return { label: `Overdue · ${dueDate}`, className: "text-red-600 dark:text-red-400" };
-  if (dueDate === today) return { label: "Due: Today", className: "text-amber-600 dark:text-amber-400" };
-  return { label: `Due: ${dueDate}`, className: "text-ink-muted dark:text-stone" };
+  if (closed) return { label: appT("pages")("tasks.dueOn", { date: dueDate }), className: "text-ink-muted dark:text-stone" };
+  if (dueDate < today) return { label: appT("pages")("tasks.overdueOn", { date: dueDate }), className: "text-red-600 dark:text-red-400" };
+  if (dueDate === today) return { label: appT("pages")("tasks.dueToday"), className: "text-amber-600 dark:text-amber-400" };
+  return { label: appT("pages")("tasks.dueOn", { date: dueDate }), className: "text-ink-muted dark:text-stone" };
 }
 
 // The color behind a row being swiped, by the status the swipe leads to.
@@ -57,6 +59,7 @@ export default function TaskRow({
   onNavigate: () => void;
 }) {
   const [menuAt, setMenuAt] = React.useState<{ x: number; y: number } | null>(null);
+  const t = useTranslations("pages.tasks");
   const closeMenu = React.useCallback(() => setMenuAt(null), []);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const due = task.dueDate ? formatDueDate(task.dueDate, !isOpenStatus(task.status)) : null;
@@ -64,7 +67,7 @@ export default function TaskRow({
   const tags = task.isMasked ? [] : task.tags;
   const swipe = useTaskSwipe(task.status, onSetStatus);
   const swiping = swipe.offset !== 0;
-  const openItems = [{ label: "Open File", icon: <HiOutlineDocumentText size={14} />, onClick: onNavigate }];
+  const openItems = [{ label: t("openFile"), icon: <HiOutlineDocumentText size={14} />, onClick: onNavigate }];
   return (
     <div className="relative overflow-hidden rounded-xl touch-pan-y" {...swipe.handlers}>
       {swipe.action && (
@@ -102,7 +105,7 @@ export default function TaskRow({
             {task.isMasked ? (
               <>
                 <span aria-hidden="true" className="truncate">{task.text}</span>
-                <span className="sr-only">Private task</span>
+                <span className="sr-only">{t("privateTask")}</span>
                 <PrivateBadge />
               </>
             ) : (
@@ -123,9 +126,9 @@ export default function TaskRow({
         <Button
           ref={menuButtonRef}
           variant="icon-small"
-          aria-label="Change status"
+          aria-label={t("changeStatus")}
           aria-haspopup="menu"
-          title="Change status"
+          title={t("changeStatus")}
           onClick={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
             setMenuAt(menuAt ? null : { x: rect.left, y: rect.bottom + 4 });

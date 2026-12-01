@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { createPortal } from "react-dom";
 import Button from "@/app/components/Button";
 import BareInput from "@/app/components/Input/BareInput";
@@ -43,7 +44,9 @@ interface Tile {
 // write went through (a failed write toasts and leaves it open). Escape or a
 // click outside closes it without writing. Rendered into `document.body` in
 // the shared menu look, kept on screen like FolderPopover.
-export default function PinIconPopover({ anchor, current, onPick, onClose, anchorRef, label = "Pin icon", overDialog = false }: PinIconPopoverProps) {
+export default function PinIconPopover({ anchor, current, onPick, onClose, anchorRef, label: labelProp, overDialog = false }: PinIconPopoverProps) {
+  const t = useTranslations("shell.emoji");
+  const label = labelProp ?? t("pinIcon");
   const [entries, setEntries] = useState<EmojiEntry[] | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -134,17 +137,17 @@ export default function PinIconPopover({ anchor, current, onPick, onClose, ancho
           event.preventDefault();
           if (tiles[0]) void pick(tiles[0].emoji);
         }}
-        placeholder="Search emoji"
-        aria-label="Search emoji"
+        placeholder={t("search")}
+        aria-label={t("search")}
         spellCheck={false}
         className={`${FIELD_COMPACT_CLASS} mx-1 my-1`}
       />
       {!entries && !tiles.length ? (
-        <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">Loading emoji…</p>
+        <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">{t("loading")}</p>
       ) : !tiles.length ? (
-        <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">No emoji found</p>
+        <p className="px-2.5 py-2 text-ui-footnote text-fg-faint">{t("none")}</p>
       ) : (
-        <div role="group" aria-label="Emoji" className="grid max-h-56 grid-cols-8 gap-0.5 overflow-y-auto px-1">
+        <div role="group" aria-label={t("group")} className="grid max-h-56 grid-cols-8 gap-0.5 overflow-y-auto px-1">
           {tiles.map((tile) => (
             <Button
               key={`${tile.name}:${tile.emoji}`}
@@ -163,7 +166,7 @@ export default function PinIconPopover({ anchor, current, onPick, onClose, ancho
       <div role="separator" className={MENU_SEPARATOR_CLASS} />
       <div className="px-1 pb-0.5">
         <Button variant="secondary" isDisabled={!current || busy} onClick={() => void pick(null)} className="w-full">
-          Remove Icon
+          {t("remove")}
         </Button>
       </div>
     </div>,

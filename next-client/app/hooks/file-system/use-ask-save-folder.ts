@@ -5,6 +5,7 @@ import { useStore } from "jotai";
 import { atom_vaultFolderPaths, atom_vaultHandle, atom_vaultName } from "@/app/atoms/vault-atoms";
 import { atom_lastSaveFolder } from "@/app/atoms/ui-atoms";
 import { useDialog } from "../use-dialog";
+import { appT } from "@/app/i18n/app-translator";
 
 const ROOT_VALUE = "__root__";
 const PATH_PREFIX = "path:";
@@ -27,14 +28,14 @@ export function useAskSaveFolder() {
       .filter((path) => !isHiddenSegment(path))
       .sort((a, b) => a.localeCompare(b));
     const options = [
-      { label: `/ ${vaultName} (root)`, value: ROOT_VALUE },
+      { label: appT("files")("duplicate.root", { name: vaultName }), value: ROOT_VALUE },
       ...folders.map((path) => ({ label: path, value: `${PATH_PREFIX}${path}` })),
     ];
     const last = store.get(atom_lastSaveFolder);
     const lastIndex = options.findIndex((option) => option.value === `${PATH_PREFIX}${last}`);
     if (lastIndex > 0) options.unshift(...options.splice(lastIndex, 1));
 
-    const chosen = await select("Choose a folder:", options, title);
+    const chosen = await select(appT("files")("items.chooseFolder"), options, title);
     if (!chosen) return null;
     const folder = chosen === ROOT_VALUE ? "" : String(chosen).slice(PATH_PREFIX.length);
     store.set(atom_lastSaveFolder, folder);

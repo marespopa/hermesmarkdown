@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineCalendar, HiOutlinePhotograph } from "react-icons/hi";
 import { languages } from "@codemirror/language-data";
 import Button from "@/app/components/Button";
@@ -25,6 +26,7 @@ interface EditorPillsProps {
 // code-block language picker. Positions come from the CodeMirror feature
 // hooks; this component only renders them.
 export default function EditorPills({ features, languagePicker, image, containerRef }: EditorPillsProps) {
+  const t = useTranslations("editor.pills");
   const {
     pillUrl, pillLabel, pillPos, pillType, dismissPill, openPillLink, handleSaveLink,
     dateMatch, isDateExpanded, setIsDateExpanded, dateMenuPos, handleDateSelect,
@@ -49,8 +51,8 @@ export default function EditorPills({ features, languagePicker, image, container
               e.stopPropagation();
               setIsDateExpanded(!isDateExpanded);
             }}
-            title="Toggle calendar (Ctrl/Cmd+Shift+Enter)"
-            aria-label="Toggle calendar (Ctrl/Cmd+Shift+Enter)"
+            title={t("calendar")}
+            aria-label={t("calendar")}
           >
             <HiOutlineCalendar size={16} />
           </Button>
@@ -98,7 +100,7 @@ export default function EditorPills({ features, languagePicker, image, container
             onDismiss={deactivate}
             options={languages.map((language) => language.name.toLowerCase())}
             autoFocus
-            placeholder="Language..."
+            placeholder={t("language")}
           />
         </div>
       )}
@@ -112,8 +114,8 @@ export default function EditorPills({ features, languagePicker, image, container
           <Button
             variant="pill-icon"
             onClick={() => openImageDialog(image.imageInfo!.src, image.imageInfo!.alt)}
-            title="View actual image (Ctrl/Cmd+Shift+Enter)"
-            aria-label="View actual image (Ctrl/Cmd+Shift+Enter)"
+            title={t("viewImage")}
+            aria-label={t("viewImage")}
           >
             <HiOutlinePhotograph size={14} />
           </Button>

@@ -41,6 +41,7 @@ import { useChooseFolder } from "./hooks/use-choose-folder";
 import { showSuccessToast } from "@/app/components/Toastr";
 import { useOpenCompanion } from "./components/companion/use-open-companion";
 import { downloadMarkdown } from "@/app/utils/download-markdown";
+import { appT } from "@/app/i18n/app-translator";
 
 export default function LiteEditor() {
   const router = useRouter();
@@ -194,7 +195,7 @@ export default function LiteEditor() {
     const content = contentStore.get(atom_content);
     if (!content.trim()) return;
     downloadMarkdown(content, fileName);
-    showSuccessToast("Download started");
+    showSuccessToast(appT("files")("export.downloadStarted"));
   };
 
   return (

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiOutlineRefresh } from "react-icons/hi";
 import {
   atom_aiEnabled,
@@ -22,14 +23,14 @@ import Input from "@/app/components/Input";
 import Toggle from "@/app/components/Toggle";
 import { showErrorToast, showSuccessToast } from "@/app/components/Toastr";
 import { fetchClaudeModels, fetchGeminiModels, fetchOllamaModels, isLocalBaseUrl, testAIConnection } from "@/app/services/ai";
-import { AUTO_MODEL_ID, AUTO_MODEL_LABEL } from "@/app/editor/components/ai-chat/auto-model";
+import { AUTO_MODEL_ID } from "@/app/editor/components/ai-chat/auto-model";
 import { SegmentedControl, SelectControl, SettingGroup, SettingItem, SettingNote } from "../components/SettingControls";
 
-// Per-provider copy, defaults, and the model list shown before the real one loads.
+// Per-provider names, defaults, and the model list shown before the real one
+// loads. Where to get a key is in the messages (settings.ai.keyWhere).
 const PROVIDERS = {
   claude: {
     name: "Claude",
-    keyDescription: "Create one at console.anthropic.com.",
     keyPlaceholder: "sk-ant-...",
     fallbackModels: [
       { id: "sonnet-5", name: "Claude Sonnet 5" },
@@ -40,7 +41,6 @@ const PROVIDERS = {
   },
   gemini: {
     name: "Gemini",
-    keyDescription: "Create one at aistudio.google.com.",
     keyPlaceholder: "AIza...",
     fallbackModels: [
       { id: "gemini-3.5-flash", name: "Gemini 3.5 Flash" },
@@ -51,8 +51,7 @@ const PROVIDERS = {
   },
   ollama: {
     name: "Ollama",
-    keyDescription: "Needed for Ollama Cloud (ollama.com/settings/keys); leave empty for a local instance.",
-    keyPlaceholder: "Optional",
+    keyPlaceholder: "",
     fallbackModels: [],
     fetchModels: fetchOllamaModels,
   },
@@ -65,6 +64,7 @@ type Provider = keyof typeof PROVIDERS;
 // model loaded from the key's account and a connection check, and for Claude, whether the companion may search the
 // web (off by default). Turning it off keeps the key; Remove key deletes it.
 export default function AiSettings() {
+  const t = useTranslations("settings.ai");
   const [aiEnabled, setAiEnabled] = useAtom(atom_aiEnabled);
   const [aiProvider, setAiProvider] = useAtom(atom_aiProvider);
   const [selectedAiModel, setSelectedAiModel] = useAtom(atom_selectedAiModel);
@@ -104,7 +104,7 @@ export default function AiSettings() {
           setSelectedAiModel(loaded[0].id);
         }
       } catch (error: any) {
-        setFetchError(error.message || "Couldn't load models");
+        setFetchError(error.message || t("modelLoadError"));
       } finally {
         setIsFetchingModels(false);
       }
@@ -118,12 +118,12 @@ export default function AiSettings() {
     try {
       const result = await testAIConnection(aiProvider, key, isOllama ? baseUrl : undefined);
       if (result.success) {
-        showSuccessToast(`Connected to ${provider.name}.`);
+        showSuccessToast(t("connected", { provider: provider.name }));
       } else {
-        showErrorToast(`Couldn't connect: ${result.error}`);
+        showErrorToast(t("connectFailed", { error: String(result.error) }));
       }
     } catch (error: any) {
-      showErrorToast(`Couldn't connect: ${error.message || "unknown error"}`);
+      showErrorToast(t("connectFailed", { error: error.message || t("unknownError") }));
     } finally {
       setIsTestingConnection(false);
     }
@@ -148,17 +148,17 @@ export default function AiSettings() {
     <>
       <SettingGroup>
         <SettingItem
-          label="AI features"
-          description="Optional, and off unless you turn it on. Adds the AI companion, using your own Claude, Gemini or Ollama account."
-          control={<Toggle variant="soft" active={aiEnabled} onChange={setAiEnabled} label="AI features" />}
+          label={t("enable")}
+          description={t("enableDescription")}
+          control={<Toggle variant="soft" active={aiEnabled} onChange={setAiEnabled} label={t("enable")} />}
         />
       </SettingGroup>
 
       {aiEnabled && (
         <>
-        <SettingGroup title="Setup">
+        <SettingGroup title={t("setupGroup")}>
           <SettingItem
-            label="Provider"
+            label={t("provider")}
             control={
               <SegmentedControl<Provider>
                 options={[{ label: "Claude", value: "claude" }, { label: "Gemini", value: "gemini" }, { label: "Ollama", value: "ollama" }]}
@@ -172,11 +172,9 @@ export default function AiSettings() {
           />
           {isOllama && (
             <SettingItem
-              label="Base URL"
+              label={t("baseUrl")}
               description={
-                localOllama
-                  ? "A local instance is called straight from this browser. Start Ollama with OLLAMA_ORIGINS set to this site's address so the browser may reach it."
-                  : "Ollama Cloud by default, or the address of your own instance."
+                localOllama ? t("baseUrlLocal") : t("baseUrlCloud")
               }
               layout="stack"
               control={
@@ -194,7 +192,7 @@ export default function AiSettings() {
                   {ollamaBaseUrl !== DEFAULT_OLLAMA_BASE_URL && (
                     <div className="flex items-center gap-2">
                       <Button variant="secondary" onClick={resetUrl} className="h-8 px-4 text-ui-footnote font-medium">
-                        Reset URL
+                        {t("resetUrl")}
                       </Button>
                     </div>
                   )}
@@ -203,8 +201,8 @@ export default function AiSettings() {
             />
           )}
           <SettingItem
-            label={isOllama ? "API key (optional)" : "API key"}
-            description={`${provider.keyDescription} It's kept in this browser only.`}
+            label={isOllama ? t("apiKeyOptional") : t("apiKey")}
+            description={t("apiKeyDescription", { where: t(`keyWhere.${aiProvider}`) })}
             layout="stack"
             control={
               <div className="flex flex-col gap-1">
@@ -212,7 +210,7 @@ export default function AiSettings() {
                   name={aiProvider === "claude" ? "claudeKey" : aiProvider === "gemini" ? "geminiKey" : "ollamaKey"}
                   value={key}
                   type="password"
-                  placeholder={provider.keyPlaceholder}
+                  placeholder={provider.keyPlaceholder || t("keyOptionalPlaceholder")}
                   handleChange={(e) => setKey(e.target.value.trim())}
                 />
                 {ready && (
@@ -224,11 +222,11 @@ export default function AiSettings() {
                       className="h-8 px-4 text-ui-footnote font-medium"
                     >
                       {isTestingConnection && <HiOutlineRefresh className="animate-spin" />}
-                      {isTestingConnection ? "Checking…" : "Test connection"}
+                      {isTestingConnection ? t("checking") : t("testConnection")}
                     </Button>
                     {key && (
                       <Button variant="secondary" onClick={removeKey} className="h-8 px-4 text-ui-footnote font-medium">
-                        Remove key
+                        {t("removeKey")}
                       </Button>
                     )}
                   </div>
@@ -238,22 +236,22 @@ export default function AiSettings() {
           />
           {ready && (
             <SettingItem
-              label="Model"
+              label={t("model")}
               description={
                 isFetchingModels
-                  ? "Loading your models…"
+                  ? t("modelLoading")
                   : fetchError
-                    ? `Couldn't load your models (${fetchError});${isOllama ? "" : " showing the usual ones."}`
+                    ? t(isOllama ? "modelLoadFailed" : "modelLoadFailedFallback", { error: fetchError })
                     : isOllama && models.length === 0
-                      ? "No models found. Pull a model first (ollama pull <model>), then refresh."
+                      ? t("modelNoneOllama")
                       : isOllama
-                        ? "The models this instance has."
-                        : "The models your key can use."
+                        ? t("modelOllama")
+                        : t("modelKey")
               }
               control={
                 <div className="flex items-center gap-2">
-                  <SelectControl value={selectedAiModel} onChange={(v) => setSelectedAiModel(v as any)} ariaLabel="Model">
-                    <option value={AUTO_MODEL_ID}>{AUTO_MODEL_LABEL}</option>
+                  <SelectControl value={selectedAiModel} onChange={(v) => setSelectedAiModel(v as any)} ariaLabel={t("model")}>
+                    <option value={AUTO_MODEL_ID}>{t("modelAuto")}</option>
                     {models.map((m) => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
@@ -264,8 +262,8 @@ export default function AiSettings() {
                       setAvailableModels([]);
                       setFetchError(null);
                     }}
-                    title="Refresh models"
-                    aria-label="Refresh models"
+                    title={t("refreshModels")}
+                    aria-label={t("refreshModels")}
                   >
                     <HiOutlineRefresh size={18} className={isFetchingModels ? "animate-spin" : ""} />
                   </Button>
@@ -275,18 +273,12 @@ export default function AiSettings() {
           )}
           {aiProvider === "claude" && (
             <SettingItem
-              label="Let the companion search the web"
-              description="Claude can look things up online while it answers, and lists the pages it used. Searches are billed on your key, and what it searches for can quote your files. It must also be allowed in your Anthropic Console."
-              control={<Toggle variant="soft" active={webSearchEnabled} onChange={setWebSearchEnabled} label="Let the companion search the web" />}
+              label={t("webSearch")}
+              description={t("webSearchDescription")}
+              control={<Toggle variant="soft" active={webSearchEnabled} onChange={setWebSearchEnabled} label={t("webSearch")} />}
             />
           )}
-          <SettingNote>
-            Nothing is sent until you use an AI feature. Then only what that request needs (your message, the note or
-            selection) goes to {provider.name},{" "}
-            {localOllama
-              ? "straight from this browser."
-              : "by way of HermesMarkdown's server, which doesn't log or keep it."}
-          </SettingNote>
+          <SettingNote>{t(localOllama ? "sentLocal" : "sentServer", { provider: provider.name })}</SettingNote>
         </SettingGroup>
         </>
       )}

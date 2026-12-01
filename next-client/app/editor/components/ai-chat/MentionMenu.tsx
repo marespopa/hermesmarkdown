@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineCollection, HiOutlineDocument, HiOutlineFolder } from "react-icons/hi";
 import Button from "@/app/components/Button";
 import type { MentionOption } from "./chat-helpers";
@@ -15,6 +16,7 @@ interface MentionMenuProps {
 // The @mention dropdown floating above the AI companion's input: whole-vault index,
 // folder indexes, then single notes.
 export default function MentionMenu({ options, activeIndex, query, onSelect }: MentionMenuProps) {
+  const t = useTranslations("ai.mention");
   return (
     <div className="absolute bottom-full left-0 right-0 mb-1 glass-panel rounded-xl overflow-hidden z-50">
       {options.map((option, i) => {
@@ -30,8 +32,8 @@ export default function MentionMenu({ options, activeIndex, query, onSelect }: M
           return (
             <Button variant="unstyled" key={key} onMouseDown={select} className={rowClass}>
               <HiOutlineCollection size={14} className="shrink-0 text-neutral-400" />
-              <span className="text-ui-footnote font-medium truncate">vault</span>
-              <span className="text-ui-caption text-neutral-400 dark:text-neutral-500 truncate ml-auto">whole-vault index</span>
+              <span className="text-ui-footnote font-medium truncate">{"vault"}</span>
+              <span className="text-ui-caption text-neutral-400 dark:text-neutral-500 truncate ml-auto">{t("wholeVault")}</span>
             </Button>
           );
         }
@@ -39,8 +41,8 @@ export default function MentionMenu({ options, activeIndex, query, onSelect }: M
           return (
             <Button variant="unstyled" key={key} onMouseDown={select} className={rowClass}>
               <HiOutlineFolder size={14} className="shrink-0 text-neutral-400" />
-              <span className="text-ui-footnote font-medium truncate">folder:{option.path}</span>
-              <span className="text-ui-caption text-neutral-400 dark:text-neutral-500 truncate ml-auto">folder index</span>
+              <span className="text-ui-footnote font-medium truncate">{`folder:${option.path}`}</span>
+              <span className="text-ui-caption text-neutral-400 dark:text-neutral-500 truncate ml-auto">{t("folderIndex")}</span>
             </Button>
           );
         }
@@ -58,7 +60,7 @@ export default function MentionMenu({ options, activeIndex, query, onSelect }: M
         );
       })}
       {query && options.length === 0 && (
-        <p className="px-3 py-2 text-ui-caption text-neutral-400">No files found</p>
+        <p className="px-3 py-2 text-ui-caption text-neutral-400">{t("noFiles")}</p>
       )}
     </div>
   );

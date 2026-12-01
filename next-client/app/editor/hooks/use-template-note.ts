@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useAtomValue, useStore } from "jotai";
 import type { EditorView } from "@codemirror/view";
 import { atom_templatesFolder } from "@/app/atoms/template-atoms";
@@ -56,8 +57,8 @@ export function useTemplateNote({
 
   const askTemplateQuestion = useCallback(async (kind: "question" | "blank") => {
     const answer = kind === "question"
-      ? await dialog.prompt("What should it ask? For example: Owner", "", "Ask a question")
-      : await dialog.prompt("Name the blank. For example: Task 1", "", "Blank to fill in");
+      ? await dialog.prompt(appT("editor")("hooks.fieldQuestion"), "", appT("editor")("hooks.fieldTitle"))
+      : await dialog.prompt(appT("editor")("hooks.blankQuestion"), "", appT("editor")("hooks.blankTitle"));
     return typeof answer === "string" ? answer : null;
   }, [dialog]);
 

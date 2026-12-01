@@ -2,6 +2,7 @@
 
 import React, { useCallback } from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { HiOutlineCog } from "react-icons/hi";
 import { IoClose } from "react-icons/io5";
@@ -16,6 +17,7 @@ import { useSwipeToClose } from "./use-edge-swipe";
 // the edge and × close it (OverlayPanel). Picking a note puts the drawer away
 // first, then does the slow work behind it.
 export default function MobileDrawer() {
+  const t = useTranslations("shell.drawer");
   const router = useRouter();
   const [open, setOpen] = useAtom(atom_mobileDrawerOpen);
   const close = useCallback(() => setOpen(false), [setOpen]);
@@ -40,8 +42,8 @@ export default function MobileDrawer() {
     >
       <div className="flex h-full min-h-0 flex-col" {...swipe}>
         <div className="flex shrink-0 items-center gap-2 border-b border-edge-subtle px-3 py-2">
-          <h2 id="mobile-drawer-title" className="flex-1 px-1 text-sm font-semibold text-fg">Files</h2>
-          <Button variant="close" onClick={close} aria-label="Close navigation" title="Close">
+          <h2 id="mobile-drawer-title" className="flex-1 px-1 text-sm font-semibold text-fg">{t("files")}</h2>
+          <Button variant="close" onClick={close} aria-label={t("closeNavigation")} title={t("close")}>
             <IoClose size={20} aria-hidden="true" />
           </Button>
         </div>

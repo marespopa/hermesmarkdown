@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
+import { appT } from "@/app/i18n/app-translator";
 import { useStore } from "jotai";
 import toast from "react-hot-toast";
 import {
@@ -42,11 +43,11 @@ export function useRecoveryActions() {
   const exportNote = useCallback(() => {
     const content = store.get(atom_content);
     if (!content.trim()) {
-      toast("This file is empty.", { id: "recovery-export" });
+      toast(appT("editor")("hooks.fileEmpty"), { id: "recovery-export" });
       return;
     }
     const name = downloadMarkdown(content, store.get(atom_fileName));
-    toast.success(`Exported ${name}`, { id: "recovery-export" });
+    toast.success(appT("editor")("hooks.exported", { name }), { id: "recovery-export" });
   }, [store]);
 
   // Writes every open note that has unsaved changes (after access returns).
@@ -77,10 +78,10 @@ export function useRecoveryActions() {
     const low = await readStorageLow();
     if (low) {
       reportRecoveryIssue({ kind: "storage-low", ...low });
-      toast("Cache cleared, but storage is still nearly full. Export files you need.", { id: "recovery-space" });
+      toast(appT("editor")("hooks.cacheStillFull"), { id: "recovery-space" });
     } else {
       clearRecoveryIssue("storage-full", "storage-low");
-      toast.success("Cache cleared", { id: "recovery-space" });
+      toast.success(appT("editor")("hooks.cacheCleared"), { id: "recovery-space" });
     }
   }, []);
 

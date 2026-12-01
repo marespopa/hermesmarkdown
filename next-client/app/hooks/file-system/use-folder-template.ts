@@ -24,6 +24,7 @@ import { readScaffoldSource, rollbackScaffold, ScaffoldClashError, writeScaffold
 import { readClipboard } from "./use-template-notes";
 import { useAskSaveFolder } from "./use-ask-save-folder";
 import { holdVaultSync } from "./vault-sync-hold";
+import { appT } from "@/app/i18n/app-translator";
 
 interface UseFolderTemplateProps {
   scanVault: (handle: FileSystemDirectoryHandle) => Promise<void>;
@@ -76,8 +77,8 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
       clear();
       await scanVault(vault).catch(() => {});
       toast.error(kept
-        ? `Couldn't create ${topPath}, and some of it is still there. Check ${topPath}.`
-        : `Couldn't create ${topPath}: ${err?.message || "write failed"}. Nothing was kept.`);
+        ? appT("files")("templates.scaffoldPartial", { path: topPath })
+        : appT("files")("templates.scaffoldFailed", { path: topPath, reason: err?.message || appT("files")("templates.writeFailed") }));
       return;
     }
 
@@ -90,7 +91,7 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
       // Rows turn real and the busy mark goes together.
       clear();
     }
-    toast.success(`Created ${topPath}: ${plan.noteCount} ${plan.noteCount === 1 ? "file" : "files"}`);
+    toast.success(appT("files")("templates.scaffoldCreated", { path: topPath, count: plan.noteCount }));
     const readme = plan.entries.find((e) => e.isRootReadme);
     if (readme && result.rootReadme) {
       const path = prefix(readme.path);
@@ -109,10 +110,10 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
       .map((t) => ({ label: folderTemplateDisplayName(t.name, now), value: t.folder }))
       .sort((a, b) => a.label.localeCompare(b.label));
     const builtins = BUILTIN_FOLDER_TEMPLATES.map((pack) => ({
-      label: `${pack.displayName ?? folderTemplateDisplayName(pack.name, now)} (built-in)`,
+      label: appT("files")("templates.builtIn", { name: pack.displayName ?? folderTemplateDisplayName(pack.name, now) }),
       value: `${BUILTIN_VALUE}${pack.id}`,
     }));
-    const picked = await dialog.select("Choose a folder template:", [...named, ...builtins], "New from Folder Template");
+    const picked = await dialog.select(appT("files")("templates.chooseFolderTemplate"), [...named, ...builtins], appT("files")("templates.newFromFolderTemplate"));
     if (!picked) return null;
     const builtin = BUILTIN_FOLDER_TEMPLATES.find((pack) => `${BUILTIN_VALUE}${pack.id}` === picked);
     const template = builtin ? undefined : store.get(atom_folderTemplates).find((t) => t.folder === picked);
@@ -130,7 +131,7 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
       source = builtin ? builtinFolderSource(builtin) : await readScaffoldSource(vault, template!);
     } catch (err) {
       console.error("Failed to read the folder template:", err);
-      toast.error(`Couldn't read the folder template ${template!.name}`);
+      toast.error(appT("files")("templates.folderReadFailed", { name: template!.name }));
       return null;
     }
 
@@ -145,8 +146,8 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
     const plan = planScaffold(source, { now: new Date(), clipboard, prompts });
     if (!plan.ok) {
       toast.error(plan.reason === "empty-name"
-        ? `A name in the folder template is empty after filling in: ${plan.sourcePath}. Nothing was created.`
-        : `Two items in the folder template would both be named ${plan.targetPath}. Nothing was created.`);
+        ? appT("files")("templates.emptyName", { path: plan.sourcePath })
+        : appT("files")("templates.duplicateName", { path: plan.targetPath }));
       return null;
     }
 
@@ -155,11 +156,11 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
     try {
       destination = await directoryAtPath(vault, destinationPath);
     } catch {
-      toast.error(`${destinationPath || "The vault"} no longer exists. Nothing was created.`);
+      toast.error(destinationPath ? appT("files")("templates.destinationGone", { path: destinationPath }) : appT("files")("templates.vaultGone"));
       return null;
     }
     if (await entryExists(destination, plan.topName)) {
-      toast.error(`${topPath} already exists. Nothing was created.`);
+      toast.error(appT("files")("templates.alreadyExists", { path: topPath }));
       return null;
     }
 

@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import { render, type RenderOptions } from "@testing-library/react";
+import { render, renderHook, type RenderHookOptions, type RenderOptions } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { allMessages } from "@/messages";
 import type { Locale } from "./config";
@@ -18,6 +18,21 @@ export function renderWithIntl(ui: ReactElement, { locale = "en", ...options }: 
   return render(ui, {
     ...options,
     wrapper: ({ children }) => {
+      const Outer = options.wrapper;
+      const inner = <IntlWrapper locale={locale}>{children}</IntlWrapper>;
+      return Outer ? <Outer>{inner}</Outer> : inner;
+    },
+  });
+}
+
+/** renderHook() with the messages for `locale` (English by default). */
+export function renderHookWithIntl<Result, Props>(
+  hook: (props: Props) => Result,
+  { locale = "en", ...options }: RenderHookOptions<Props> & { locale?: Locale } = {},
+) {
+  return renderHook(hook, {
+    ...options,
+    wrapper: ({ children }: { children: ReactNode }) => {
       const Outer = options.wrapper;
       const inner = <IntlWrapper locale={locale}>{children}</IntlWrapper>;
       return Outer ? <Outer>{inner}</Outer> : inner;

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import { HiOutlineDuplicate, HiOutlinePencil, HiOutlinePlus, HiOutlineTrash } from "react-icons/hi";
 import ActionButton from "./ActionButton";
 import TemplateIcon from "@/app/components/TemplateDialog/TemplateIcon";
@@ -19,9 +20,6 @@ interface PackSectionProps {
   templatePending?: (template: TemplateEntry) => string | undefined;
 }
 
-// The group of templates directly in templates/, outside any pack folder.
-export const NO_PACK_TITLE = "Not in a pack";
-
 // One of your packs (or the templates in no pack, `pack.name` ""): its name
 // and count, New template / Duplicate / Delete (no Delete for the templates
 // in no pack, which aren't a folder of their own), then a row per template
@@ -38,46 +36,48 @@ export default function PackSection({
   pending,
   templatePending = () => undefined,
 }: PackSectionProps) {
-  const title = pack.name || NO_PACK_TITLE;
+  const t = useTranslations("pages.templates");
+  // The group of templates directly in templates/, outside any pack folder.
+  const title = pack.name || t("noPack");
   const count = pack.templates.length;
   return (
     <section aria-label={title} className="rounded-xl border border-edge-subtle bg-surface">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-edge-subtle px-4 py-2.5">
         <h3 className="min-w-0 flex-1 truncate text-ui-subhead font-semibold text-fg">
           {title}
-          <span className="ml-2 font-normal text-fg-faint">{count === 1 ? "1 template" : `${count} templates`}</span>
+          <span className="ml-2 font-normal text-fg-faint">{t("count", { count })}</span>
         </h3>
         <div className="-mr-1.5 flex items-center">
           <ActionButton
             onClick={() => onNewTemplate(pack)}
             pending={pending === "new"}
             isDisabled={!!pending}
-            aria-label={`New template in ${title}`}
+            aria-label={t("newInPack", { name: title })}
             icon={<HiOutlinePlus size={14} aria-hidden />}
-            label="New"
+            label={t("new")}
           />
           <ActionButton
             onClick={() => onDuplicate(pack)}
             pending={pending === "duplicate"}
             isDisabled={count === 0 || !!pending}
-            aria-label={`Duplicate ${title}`}
+            aria-label={t("duplicateItem", { name: title })}
             icon={<HiOutlineDuplicate size={14} aria-hidden />}
-            label="Duplicate"
+            label={t("duplicate")}
           />
           {pack.name && (
             <ActionButton
               onClick={() => onDelete(pack)}
               pending={pending === "delete"}
               isDisabled={!!pending}
-              aria-label={`Delete ${title}`}
+              aria-label={t("deleteItem", { name: title })}
               icon={<HiOutlineTrash size={14} aria-hidden />}
-              label="Delete"
+              label={t("delete")}
             />
           )}
         </div>
       </header>
       {count === 0 ? (
-        <p className="px-4 py-3 text-ui-footnote text-fg-faint">No templates in this pack yet.</p>
+        <p className="px-4 py-3 text-ui-footnote text-fg-faint">{t("packEmpty")}</p>
       ) : (
         <ul className="divide-y divide-edge-subtle">
           {pack.templates.map((template) => {
@@ -93,17 +93,17 @@ export default function PackSection({
                 onClick={() => onEdit(template)}
                 pending={busy === "edit"}
                 isDisabled={!!busy}
-                aria-label={`Edit ${template.name}`}
+                aria-label={t("editItem", { name: template.name })}
                 icon={<HiOutlinePencil size={14} aria-hidden />}
-                label="Edit"
+                label={t("edit")}
               />
               <ActionButton
                 onClick={() => onDeleteTemplate(template)}
                 pending={busy === "delete"}
                 isDisabled={!!busy}
-                aria-label={`Delete template ${template.name}`}
+                aria-label={t("deleteTemplate", { name: template.name })}
                 icon={<HiOutlineTrash size={14} aria-hidden />}
-                label="Delete"
+                label={t("delete")}
               />
             </li>
             );

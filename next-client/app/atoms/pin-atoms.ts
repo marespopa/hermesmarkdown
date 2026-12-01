@@ -3,6 +3,7 @@ import { atomWithStorage, createJSONStorage, selectAtom } from "jotai/utils";
 import toast from "react-hot-toast";
 import { forgetPinPaths, listedPins, pinsDocument, remapPinPaths, type Pin, type PinsDocument } from "@/app/services/pins-model";
 import { remapPath } from "./utils";
+import { appT } from "@/app/i18n/app-translator";
 
 // Pins are kept on this device only, never in the vault: every vault's pins,
 // keyed by vault (atom_vaultKey), in localStorage. A browser that won't
@@ -20,7 +21,7 @@ const storage = createJSONStorage<StoredPins>(() => ({
     try {
       localStorage.setItem(key, value);
     } catch {
-      toast.error("Couldn't save pins: this browser's storage is blocked or full.", { id: "pins-save" });
+      toast.error(appT("files")("pins.saveFailed"), { id: "pins-save" });
     }
   },
   removeItem: (key) => {

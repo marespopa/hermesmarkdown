@@ -1,4 +1,5 @@
 import { Range } from "@codemirror/state";
+import { appT } from "@/app/i18n/app-translator";
 import { Decoration, DecorationSet, EditorView, ViewPlugin, ViewUpdate } from "@codemirror/view";
 import {
   REGEX_DATE_DOTTED,
@@ -15,7 +16,8 @@ import { collectInVisibleLines } from "./visible-lines";
 
 type DateKind = "iso" | "slashed" | "dotted" | "wiki" | "due" | "started" | "done";
 
-const STAMP_LABEL: Partial<Record<DateKind, string>> = { due: "Due", started: "Started", done: "Done" };
+// Date stamps named by `editor.cm.stamp.<kind>`.
+const STAMP_KINDS = new Set<DateKind>(["due", "started", "done"]);
 
 export interface AnnotationDisplayMatch {
   from: number;
@@ -63,7 +65,7 @@ export function collectAnnotationDisplayMatches(doc: string): AnnotationDisplayM
         from,
         to,
         raw: match[0],
-        label: STAMP_LABEL[kind] ? `${STAMP_LABEL[kind]} ${value}` : value,
+        label: STAMP_KINDS.has(kind) ? appT("editor")(`cm.stamp.${kind as "due" | "started" | "done"}`, { date: value }) : value,
         type: "date",
         kind,
       });
@@ -86,7 +88,7 @@ export function collectAnnotationDisplayMatches(doc: string): AnnotationDisplayM
       from,
       to: from + match[0].length,
       raw: match[0],
-      label: priority === "med" ? "Medium" : priority[0].toUpperCase() + priority.slice(1),
+      label: appT("editor")(`cm.priority.${priority}`),
       type: "priority",
       kind: priority,
     });

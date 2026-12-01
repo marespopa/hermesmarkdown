@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useAtom } from "jotai";
+import { useTranslations } from "next-intl";
 import { HiChevronRight, HiOutlineDotsHorizontal } from "react-icons/hi";
 import { atom_sidebarCollapsed } from "@/app/atoms/ui-atoms";
 import Button from "@/app/components/Button";
@@ -58,20 +59,25 @@ function SectionMenu({ label, items }: { label: string; items: SectionMenuItem[]
 // folded, down when open), and the whole header folds or unfolds it. The ⋯ menu shows on hover or focus.
 // Collapsed sections are remembered (atom_sidebarCollapsed, by title);
 // `defaultCollapsed` starts one folded until it's opened once.
+// `storageKey` names it in the saved collapsed state, the same in every
+// language (the English title, as it was saved before titles were translated).
 export default function SidebarSection({
   title,
+  storageKey,
   menu,
   defaultCollapsed = false,
   children,
 }: {
   title: string;
+  storageKey: string;
   menu?: SectionMenuItem[];
   defaultCollapsed?: boolean;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("shell.tree");
   const [collapsed, setCollapsed] = useAtom(atom_sidebarCollapsed);
-  const expanded = !(collapsed[title] ?? defaultCollapsed);
-  const setExpanded = (next: boolean) => setCollapsed((prev) => ({ ...prev, [title]: !next }));
+  const expanded = !(collapsed[storageKey] ?? defaultCollapsed);
+  const setExpanded = (next: boolean) => setCollapsed((prev) => ({ ...prev, [storageKey]: !next }));
   return (
     <section aria-label={title} className="-mx-2 flex flex-col px-2 pt-1 pb-2">
       <div className="group/section flex items-center gap-0.5 h-7 pr-1">
@@ -88,7 +94,7 @@ export default function SidebarSection({
           />
           <span className="flex-1 min-w-0 truncate text-left">{title}</span>
         </Button>
-        {menu && <SectionMenu label={`${title} options`} items={menu} />}
+        {menu && <SectionMenu label={t("sectionOptions", { name: title })} items={menu} />}
       </div>
       {expanded && <div className="flex flex-col gap-px pt-1">{children}</div>}
     </section>

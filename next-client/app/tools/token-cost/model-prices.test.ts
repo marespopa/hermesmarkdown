@@ -17,6 +17,11 @@ describe("formatUsd", () => {
     expect(formatUsd(0.01)).toBe("$0.01");
     expect(formatUsd(0.000123)).toBe("$0.00012");
   });
+
+  it("writes German prices German-style", () => {
+    expect(formatUsd(1234.5, "de")).toBe("1.234,50\u00a0$");
+    expect(formatUsd(0.000123, "de")).toBe("0,00012\u00a0$");
+  });
 });
 
 describe("parseTokenCount", () => {

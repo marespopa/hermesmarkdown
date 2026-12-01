@@ -1,4 +1,5 @@
 import { useAtom, useAtomValue, useStore } from "jotai";
+import { appT } from "@/app/i18n/app-translator";
 import { useCallback } from "react";
 import { PanelLeaf } from "@/app/types/workspace";
 import {
@@ -21,10 +22,10 @@ import { flushBoardWrite } from "@/app/utils/board/board-flush";
 export async function copyContentToClipboard(content: string) {
   try {
     await navigator.clipboard.writeText(content);
-    showCopyToast("Copied to clipboard!");
+    showCopyToast(appT("editor")("hooks.copied"));
   } catch (err) {
     console.error("Failed to copy:", err);
-    showErrorToast("Failed to copy");
+    showErrorToast(appT("editor")("hooks.copyFailed"));
   }
 }
 
@@ -47,7 +48,7 @@ export function usePaneFileActions(leaf: PanelLeaf | null) {
     const content = textOf();
     if (!content.trim()) return;
     const fileState = store.get(atom_openFiles)[filePath];
-    const fileName = fileState?.fileName || "Untitled";
+    const fileName = fileState?.fileName || appT("editor")("hooks.untitled");
     if (liveHandle) {
       const success = await saveFile(content, liveHandle, 0, false, filePath);
       if (success) return;
@@ -118,9 +119,9 @@ export function usePaneFileActions(leaf: PanelLeaf | null) {
   const buildTabMenuItems = useCallback((targetPath: string): TabContextMenuItem[] => {
     const others = (leaf?.openFilePaths || []).filter((p) => p !== targetPath);
     return [
-      { label: "Close", onClick: () => { void closeTabWithAutosave(targetPath); } },
-      { label: "Close Others", disabled: others.length === 0, onClick: () => { for (const p of others) void closeTabWithAutosave(p); } },
-      { label: "Close All", onClick: () => { for (const p of [...(leaf?.openFilePaths || [])]) void closeTabWithAutosave(p); } },
+      { label: appT("editor")("hooks.close"), onClick: () => { void closeTabWithAutosave(targetPath); } },
+      { label: appT("editor")("hooks.closeOthers"), disabled: others.length === 0, onClick: () => { for (const p of others) void closeTabWithAutosave(p); } },
+      { label: appT("editor")("hooks.closeAll"), onClick: () => { for (const p of [...(leaf?.openFilePaths || [])]) void closeTabWithAutosave(p); } },
     ];
   }, [leaf, closeTabWithAutosave]);
 
