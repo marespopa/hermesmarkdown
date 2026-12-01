@@ -69,10 +69,10 @@ export default function LinkInsertDialog({ isOpen, onClose, onInsert }: LinkInse
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {t("cancel")}
           </Button>
           <Button variant="primary" onClick={insert}>
-            Insert
+            {t("insert")}
           </Button>
         </div>
       </div>

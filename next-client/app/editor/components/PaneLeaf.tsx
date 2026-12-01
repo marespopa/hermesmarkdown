@@ -234,7 +234,7 @@ export default function PaneLeaf({ leaf }: PaneLeafProps) {
         {pendingPath || textPending ? (
           // Fades in after a moment, so a quick open shows only the title.
           <div role="status" className="flex h-full">
-            <span className="sr-only">Opening {activeTitle}…</span>
+            <span className="sr-only">{t("opening", { title: activeTitle })}</span>
             <NoteSheetSkeleton fullWidth={fullWidth} className="loading-bar-appear" />
           </div>
         ) : leaf.openFilePaths.length === 0 ? (

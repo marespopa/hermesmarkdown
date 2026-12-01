@@ -126,7 +126,8 @@
     "lines": "Zeilen",
     "readingTime": "Lesezeit",
     "minutes": "{count} Min.",
-    "noHeadings": "Diese Datei hat keine Überschriften."
+    "noHeadings": "Diese Datei hat keine Überschriften.",
+    "settings": "Einstellungen"
   },
   "folder": {
     "closeVault": "Vault schließen",
@@ -201,7 +202,9 @@
     "inside": "In: {folder}",
     "chooseParent": "Übergeordneten Ordner wählen…",
     "create": "Vault erstellen",
-    "manageBrowser": "Browser-Vaults verwalten…"
+    "manageBrowser": "Browser-Vaults verwalten…",
+    "cloudNote": "iCloud und Dropbox synchronisieren über ihren eigenen Client auf deinem Computer. Liegt dein Vault in einem synchronisierten Ordner, nutzt HermesMarkdown eine erweiterte Fehlerbehandlung für Dateien, die während der Synchronisierung gesperrt sind.",
+    "back": "Zurück"
   },
   "vaultMenu": {
     "open": "Vault öffnen…",

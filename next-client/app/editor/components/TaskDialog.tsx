@@ -166,7 +166,7 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
             </div>
             {dueDate && (
               <Button variant="small" onClick={() => setDueDate("")}>
-                Clear
+                {t("task.clear")}
               </Button>
             )}
           </div>
@@ -190,10 +190,10 @@ export default function TaskDialog({ isOpen, onClose, onConfirm }: TaskDialogPro
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {t("task.cancel")}
           </Button>
           <Button variant="primary" onClick={handleConfirm} isDisabled={!title.trim()}>
-            Insert
+            {t("task.insert")}
           </Button>
         </div>
       </div>

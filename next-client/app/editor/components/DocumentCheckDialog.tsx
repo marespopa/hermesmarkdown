@@ -102,7 +102,7 @@ function DocumentCheck({ onClose }: { onClose: () => void }) {
                 <div className="min-w-0">
                   <p className="text-ui-footnote text-fg">{issue.message}</p>
                   <Button variant="bare" className="text-fg-muted" onClick={() => goTo(issue.line)}>
-                    Go to line {issue.line}
+                    {t("goToLine", { line: issue.line })}
                   </Button>
                 </div>
                 <Button variant="secondary" className="shrink-0" onClick={() => apply([issue.fix], (other) => other.id === issue.id)}>
@@ -115,7 +115,7 @@ function DocumentCheck({ onClose }: { onClose: () => void }) {
         {issues.length > 1 && (
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => apply(fixesAsChanges(issues), () => true)}>
-              Fix all {issues.length}
+              {t("fixAll", { count: issues.length })}
             </Button>
           </div>
         )}

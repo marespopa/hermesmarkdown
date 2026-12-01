@@ -232,7 +232,7 @@ export default function UnifiedSearchInput({
             onMouseDown={(e) => { e.preventDefault(); tokens.forEach(t => onTokenRemove(t)); }}
             className="ml-auto text-ui-caption text-stone hover:text-ink-muted dark:hover:text-ink-dark transition-colors"
           >
-            clear filters
+            {t("clearFilters")}
           </Button>
         </div>
       )}

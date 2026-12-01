@@ -148,7 +148,7 @@ export default function PdfViewer({ path }: PdfViewerProps) {
       </div>
       <div className="glass-panel pointer-events-auto absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-xl border border-edge-subtle px-1.5 py-1 font-sans text-ui-footnote text-fg-muted shadow-lg">
         <span aria-live="polite" className="px-2 tabular-nums">
-          {pageInView} / {current.sizes.length}
+          {t("pageOf", { page: pageInView, total: current.sizes.length })}
         </span>
         <Button variant="icon-small" aria-label={tViewer("zoomOut")} title={tViewer("zoomOut")} onClick={() => setZoom((z) => nextZoom(z, -1))} disabled={zoom <= ZOOMS[0]}>
           <HiMinus size={14} aria-hidden="true" />

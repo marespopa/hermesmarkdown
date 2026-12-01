@@ -166,7 +166,7 @@ export default function SelectionToolbar({ placement, onAsk, onTransform, isAiLo
                   onClick={onTransform}
                   className="flex h-7 items-center rounded-lg px-2 text-ui-caption font-medium text-fg hover:bg-fill transition-colors"
                 >
-                  Rewrite
+                  {t("rewrite")}
                 </Button>
               )}
             </>

@@ -53,7 +53,7 @@ export default function MobileDrawer() {
         <div className="shrink-0 border-t border-edge-subtle p-3">
           <Button variant="secondary" onClick={() => goTo("/editor/settings")} className="w-full">
             <HiOutlineCog size={16} aria-hidden="true" />
-            Settings
+            {t("settings")}
           </Button>
         </div>
       </div>

@@ -42,7 +42,9 @@
     "newFilename": "Dateiname der neuen Datei",
     "filename": "Dateiname",
     "createAndLink": "Erstellen und verlinken",
-    "link": "Datei verlinken"
+    "link": "Datei verlinken",
+    "folderHint": "Die Notiz kommt in den Ordner aus ihrem Namen, sonst in den gewählten Ordner. Existiert sie dort schon, wird sie so verlinkt, wie sie ist.",
+    "cancel": "Abbrechen"
   },
   "taskStatus": {
     "todo": "Zu erledigen",
@@ -69,7 +71,10 @@
     "tomorrow": "Morgen",
     "tags": "Tags",
     "tagsPlaceholder": "z. B. arbeit dringend",
-    "preview": "Vorschau"
+    "preview": "Vorschau",
+    "clear": "Leeren",
+    "cancel": "Abbrechen",
+    "insert": "Einfügen"
   },
   "conflict": {
     "reloadFailed": "Datei konnte nicht neu geladen werden",
@@ -140,7 +145,8 @@
     "label": "Dateien durchsuchen",
     "clear": "Suche löschen",
     "removeTag": "{tag} entfernen",
-    "workflow": "Workflow"
+    "workflow": "Workflow",
+    "clearFilters": "Filter zurücksetzen"
   },
   "pane": {
     "vault": "Vault",
@@ -152,7 +158,8 @@
     "cancel": "Abbrechen",
     "openVault": "Vault öffnen",
     "save": "Speichern",
-    "fileActions": "Dateiaktionen"
+    "fileActions": "Dateiaktionen",
+    "opening": "{title} wird geöffnet …"
   },
   "date": {
     "previousMonth": "Vorheriger Monat",
@@ -161,7 +168,8 @@
     "today": "Heute",
     "tomorrow": "Morgen",
     "nextWeek": "+1 Woche",
-    "nextMonthShort": "+1 Monat"
+    "nextMonthShort": "+1 Monat",
+    "keepsTime": "Behält die Uhrzeit {time}"
   },
   "external": {
     "label": "Außerhalb des Editors gemachte Änderungen",
@@ -181,7 +189,9 @@
     "title": "Link hinzufügen",
     "text": "Text",
     "textPlaceholder": "Linktext",
-    "url": "URL"
+    "url": "URL",
+    "cancel": "Abbrechen",
+    "insert": "Einfügen"
   },
   "vim": {
     "normal": "Normal",
@@ -237,13 +247,16 @@
     "edit": "Link bearbeiten",
     "openLink": "Link öffnen (Strg/Cmd+Umschalt+Enter)",
     "openFile": "Datei öffnen (Strg/Cmd+Umschalt+Enter)",
-    "title": "Link bearbeiten"
+    "title": "Link bearbeiten",
+    "cancel": "Abbrechen",
+    "save": "Speichern"
   },
   "pdfViewer": {
     "password": "Dieses PDF ist passwortgeschützt und kann nicht angezeigt werden.",
     "failed": "Dieses PDF kann nicht angezeigt werden.",
     "opening": "{path} wird geöffnet…",
-    "fit": "An Breite anpassen"
+    "fit": "An Breite anpassen",
+    "pageOf": "{page} / {total}"
   },
   "selection": {
     "label": "Auswahl formatieren",
@@ -251,7 +264,8 @@
     "italic": "Kursiv",
     "link": "Link",
     "withShortcut": "{name} ({shortcut})",
-    "askAi": "KI fragen"
+    "askAi": "KI fragen",
+    "rewrite": "Umschreiben"
   },
   "private": {
     "label": "Private Datei",
@@ -264,7 +278,9 @@
     "none": "Keine Probleme gefunden.",
     "found": "{count, plural, one {# Problem gefunden.} other {# Probleme gefunden.}}",
     "title": "Dokument prüfen",
-    "problems": "Probleme"
+    "problems": "Probleme",
+    "goToLine": "Zu Zeile {line}",
+    "fixAll": "Alle {count} beheben"
   },
   "templateStrip": {
     "label": "Vorlage",

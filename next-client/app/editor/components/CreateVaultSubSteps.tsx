@@ -147,8 +147,7 @@ export default function CreateVaultSubSteps(props: CreateVaultProps) {
             </Button>
 
             <p className="text-ui-caption opacity-40 px-1 leading-relaxed">
-              iCloud and Dropbox sync via their own sync client on your computer. If your vault lives in a
-              synced folder, HermesMarkdown uses enhanced error recovery to handle files being locked mid-sync.
+              {t("createVault.cloudNote")}
             </p>
           </>
         )}

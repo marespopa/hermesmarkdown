@@ -144,7 +144,7 @@ export default function DatePickerCallout({
               {monthNames[viewDate.getMonth()]} {viewDate.getFullYear()}
             </span>
             {keptTime && (
-              <span className="text-ui-caption text-stone">Keeps time {keptTime}</span>
+              <span className="text-ui-caption text-stone">{t("keepsTime", { time: keptTime })}</span>
             )}
           </div>
           <div className="flex items-center gap-1">

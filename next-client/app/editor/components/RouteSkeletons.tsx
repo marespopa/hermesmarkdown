@@ -35,11 +35,12 @@ export function SearchPillSkeleton({ className = "" }: { className?: string }) {
 // ShellPage's title bar: ← Editor, the page's name, then the SearchPill.
 // Static, so it's the real title.
 function TitleHeader({ title }: { title: string }) {
+  const t = useTranslations("shell");
   return (
     <header className="flex h-11 shrink-0 items-center gap-3 border-b border-edge-subtle pl-5 pr-5 sm:pr-8">
       <span className="inline-flex shrink-0 items-center gap-1.5 text-ui-footnote font-medium text-fg-faint">
         <HiOutlineArrowLeft size={13} />
-        Editor
+        {t("page.editor")}
       </span>
       <span className="h-4 w-px shrink-0 bg-edge-subtle" />
       <span className="min-w-0 flex-1 truncate text-ui-subhead font-semibold">{title}</span>

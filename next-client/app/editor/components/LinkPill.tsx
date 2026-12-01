@@ -114,10 +114,10 @@ export function LinkPill({
 
             <div className="flex justify-end gap-2 pt-1">
               <Button variant="outlined" onClick={handleClose}>
-                Cancel
+                {t("linkPill.cancel")}
               </Button>
               <Button variant="primary" onClick={handleSave}>
-                Save
+                {t("linkPill.save")}
               </Button>
             </div>
           </div>

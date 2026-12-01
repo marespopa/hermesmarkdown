@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useAtom, useSetAtom } from "jotai";
 import { atom_browserVaultDialogOpen, atom_newVaultFlowOpen, atom_pendingVaultIcon } from "@/app/atoms/ui-atoms";
 import { useCreateVault } from "@/app/hooks/file-system/use-create-vault";
@@ -14,6 +15,7 @@ import Button from "@/app/components/Button";
 // vault in browser storage where it can't, and a choice of the two where
 // both work.
 export default function NewVaultDialog() {
+  const t = useTranslations("shell.createVault");
   const [isOpen, setIsOpen] = useAtom(atom_newVaultFlowOpen);
   const setBrowserVaultDialogOpen = useSetAtom(atom_browserVaultDialogOpen);
   const vault = useCreateVault();
@@ -76,7 +78,7 @@ export default function NewVaultDialog() {
             className="absolute -top-1 left-0 flex items-center gap-1 text-ui-caption opacity-50 hover:opacity-100 transition-opacity"
           >
             <HiOutlineChevronLeft size={14} />
-            Back
+            {t("back")}
           </Button>
         )}
         <CreateVaultSubSteps

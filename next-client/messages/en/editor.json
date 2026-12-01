@@ -42,7 +42,9 @@
     "newFilename": "New file filename",
     "filename": "Filename",
     "createAndLink": "Create and link",
-    "link": "Link file"
+    "link": "Link file",
+    "folderHint": "The note goes in the folder from its name, else in the folder you choose. If it already exists there, it's linked as it is.",
+    "cancel": "Cancel"
   },
   "taskStatus": {
     "todo": "To Do",
@@ -69,7 +71,10 @@
     "tomorrow": "Tomorrow",
     "tags": "Tags",
     "tagsPlaceholder": "e.g. work urgent",
-    "preview": "Preview"
+    "preview": "Preview",
+    "clear": "Clear",
+    "cancel": "Cancel",
+    "insert": "Insert"
   },
   "conflict": {
     "reloadFailed": "Failed to reload file",
@@ -140,7 +145,8 @@
     "label": "Search files",
     "clear": "Clear search",
     "removeTag": "Remove {tag}",
-    "workflow": "workflow"
+    "workflow": "workflow",
+    "clearFilters": "clear filters"
   },
   "pane": {
     "vault": "Vault",
@@ -152,7 +158,8 @@
     "cancel": "Cancel",
     "openVault": "Open a vault",
     "save": "Save",
-    "fileActions": "File actions"
+    "fileActions": "File actions",
+    "opening": "Opening {title}…"
   },
   "date": {
     "previousMonth": "Previous month",
@@ -161,7 +168,8 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "nextWeek": "+1 Week",
-    "nextMonthShort": "+1 Month"
+    "nextMonthShort": "+1 Month",
+    "keepsTime": "Keeps time {time}"
   },
   "external": {
     "label": "Changes made outside the editor",
@@ -181,7 +189,9 @@
     "title": "Add Link",
     "text": "Text",
     "textPlaceholder": "Link text",
-    "url": "URL"
+    "url": "URL",
+    "cancel": "Cancel",
+    "insert": "Insert"
   },
   "vim": {
     "normal": "Normal",
@@ -237,13 +247,16 @@
     "edit": "Edit link",
     "openLink": "Open link (Ctrl/Cmd+Shift+Enter)",
     "openFile": "Open file (Ctrl/Cmd+Shift+Enter)",
-    "title": "Edit Link"
+    "title": "Edit Link",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "pdfViewer": {
     "password": "This PDF is protected by a password and can't be shown.",
     "failed": "This PDF can't be shown.",
     "opening": "Opening {path}…",
-    "fit": "Fit to width"
+    "fit": "Fit to width",
+    "pageOf": "{page} / {total}"
   },
   "selection": {
     "label": "Format selection",
@@ -251,7 +264,8 @@
     "italic": "Italic",
     "link": "Link",
     "withShortcut": "{name} ({shortcut})",
-    "askAi": "Ask AI"
+    "askAi": "Ask AI",
+    "rewrite": "Rewrite"
   },
   "private": {
     "label": "Private file",
@@ -264,7 +278,9 @@
     "none": "No problems found.",
     "found": "{count, plural, one {# problem found.} other {# problems found.}}",
     "title": "Check document",
-    "problems": "Problems"
+    "problems": "Problems",
+    "goToLine": "Go to line {line}",
+    "fixAll": "Fix all {count}"
   },
   "templateStrip": {
     "label": "Template",

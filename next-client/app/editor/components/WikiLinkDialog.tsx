@@ -323,7 +323,7 @@ export default function WikiLinkDialog({
               })}
             </div>
             <p className="text-ui-caption text-ink-muted dark:text-stone">
-              The note goes in the folder from its name, else in the folder you choose. If it already exists there, it&apos;s linked as it is.
+              {t("folderHint")}
             </p>
             <Button
               variant="primary"
@@ -346,7 +346,7 @@ export default function WikiLinkDialog({
               autoFocus
             />
             <p className="text-ui-caption text-ink-muted dark:text-stone">
-              The note goes in the folder from its name, else in the folder you choose. If it already exists there, it&apos;s linked as it is.
+              {t("folderHint")}
             </p>
             <Button
               variant="primary"
@@ -361,7 +361,7 @@ export default function WikiLinkDialog({
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="outlined" onClick={onClose}>
-            Cancel
+            {t("cancel")}
           </Button>
           {mode === "existing" && (
             <Button

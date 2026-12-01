@@ -126,7 +126,8 @@
     "lines": "Lines",
     "readingTime": "Reading time",
     "minutes": "{count} min",
-    "noHeadings": "No headings in this file."
+    "noHeadings": "No headings in this file.",
+    "settings": "Settings"
   },
   "folder": {
     "closeVault": "Close Vault",
@@ -201,7 +202,9 @@
     "inside": "Inside: {folder}",
     "chooseParent": "Choose parent folder…",
     "create": "Create Vault",
-    "manageBrowser": "Manage browser vaults…"
+    "manageBrowser": "Manage browser vaults…",
+    "cloudNote": "iCloud and Dropbox sync via their own sync client on your computer. If your vault lives in a synced folder, HermesMarkdown uses enhanced error recovery to handle files being locked mid-sync.",
+    "back": "Back"
   },
   "vaultMenu": {
     "open": "Open Vault…",
