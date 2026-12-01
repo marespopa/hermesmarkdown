@@ -17,7 +17,7 @@ import {
 const PROMPT_PREFIX = "prompt:";
 
 // Date-math units, named by `editor.fields.units` / `unitsPlural`.
-const UNIT_NAMES = { d: "d", w: "w", m: "m", y: "y" } as const;
+type DateUnit = "d" | "w" | "m" | "y";
 
 // A token's plain name in the app's language (`editor.fields.tokens`).
 function tokenLabel(token: TemplateToken | LegacyTemplateToken): string {
@@ -48,7 +48,7 @@ export function fieldLabel(token: string): string | null {
   const { name, offset, format } = parseTemplateToken(trimmed)!;
   const t = appT("editor");
   let label = tokenLabel(name as TemplateToken | LegacyTemplateToken);
-  const shift = (base: string, amount: number, unit: keyof typeof UNIT_NAMES) =>
+  const shift = (base: string, amount: number, unit: DateUnit) =>
     t("fields.offset", { label: base, sign: amount > 0 ? "+" : "−", count: Math.abs(amount), unit: t(`fields.units.${unit}`), units: t(`fields.unitsPlural.${unit}`) });
   if (offset && name !== "date") {
     label = shift(label, offset.amount, offset.unit);

@@ -220,7 +220,7 @@ export function useVaultRestore({ vaultHandle, scanVault, indexVaultTags, detect
       toast.error(appT("files")("restore.browserFailed"));
     }
     return false;
-  }, [store, setVaultHandle, setVaultDescriptor, setIsRequestingAccess, setIsVaultRestoring, setIsVaultPending, setCurrentDirectoryHandle, detectCloudVault, rebindHandles, scanVault, indexVaultTags, unlockVault, initVaultFromHandle, offerLockedFolders]);
+  }, [setVaultHandle, setVaultDescriptor, setIsRequestingAccess, setIsVaultRestoring, setIsVaultPending, setCurrentDirectoryHandle, detectCloudVault, rebindHandles, scanVault, indexVaultTags, unlockVault, initVaultFromHandle, offerLockedFolders]);
 
   return { restoreVault, restoreSavedVault, unlockVault };
 }

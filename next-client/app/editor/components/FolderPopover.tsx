@@ -154,7 +154,7 @@ export default function FolderPopover({ folder, anchor, currentPath, rootName, o
     };
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [onClose]);
+  }, [onClose, t]);
 
   // Focus goes to the filter, and back where it was on close.
   useEffect(() => {

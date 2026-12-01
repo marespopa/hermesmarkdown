@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useAtomValue, useStore } from "jotai";
 import { useTranslations } from "next-intl";
 import { EditorView } from "@codemirror/view";
@@ -19,7 +19,7 @@ const NOT_APPLIED = new Set(["failed", "not changed", "exists", "refused", "no v
 
 function ProposalCard({ proposal, onSelect }: { proposal: CompanionProposal; onSelect: (index: number) => void }) {
   const t = useTranslations("ai.proposal");
-  const { setHunkStatus, setActiveHunk, toggleWalkthroughDetails, discard, apply } = useCompanionProposals();
+  const { setHunkStatus, toggleWalkthroughDetails, discard, apply } = useCompanionProposals();
   const [applying, setApplying] = useState(false);
   const [feedback, setFeedback] = useState("");
   const active = proposal.hunks[proposal.activeHunkIndex];
@@ -93,7 +93,7 @@ export default function ProposalReview() {
   const store = useStore();
   const { setActiveHunk, setHunkStatus, toggleWalkthroughDetails } = useCompanionProposals();
   const activeProposal = proposals[0];
-  const select = (proposal: CompanionProposal, index: number) => {
+  const select = useCallback((proposal: CompanionProposal, index: number) => {
     setActiveHunk(proposal.id, index);
     if (store.get(atom_activeFilePath) !== proposal.path) return;
     const view = store.get(atom_activeEditorView);
@@ -101,7 +101,7 @@ export default function ProposalReview() {
     if (!view || !hunk) return;
     view.dispatch({ effects: EditorView.scrollIntoView(hunk.from, { y: "center" }) });
     view.focus();
-  };
+  }, [setActiveHunk, store]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

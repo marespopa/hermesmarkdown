@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import DialogModal from "@/app/components/DialogModal/DialogModal";
 import { normalizeMermaidTheme as normalizeTheme, renderMermaid, type MermaidTheme } from "../utils/render-mermaid";
@@ -15,6 +15,21 @@ export default function MermaidDialog() {
   const [svg, setSvg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Opens the dialog and renders `source`; its error text is in the app's language.
+  const openAndRender = useCallback(async (source: string, theme: MermaidTheme) => {
+    setOpen(true);
+    setLoading(true);
+    setError(null);
+    setSvg(null);
+    try {
+      setSvg(await renderMermaid(source, theme));
+    } catch (err: any) {
+      setError(err?.message || t("renderFailed"));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -31,21 +46,8 @@ export default function MermaidDialog() {
         document.removeEventListener("hermes:open-mermaid-dialog", handler as EventListener);
       }
     };
-  }, []);
+  }, [openAndRender]);
 
-  const openAndRender = async (source: string, theme: MermaidTheme) => {
-    setOpen(true);
-    setLoading(true);
-    setError(null);
-    setSvg(null);
-    try {
-      setSvg(await renderMermaid(source, theme));
-    } catch (err: any) {
-      setError(err?.message || t("renderFailed"));
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <DialogModal

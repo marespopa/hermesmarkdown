@@ -102,7 +102,7 @@ export function useCompanionChat() {
     setActivities({});
     clearError();
     saveThread([]);
-  }, [stopTurn, setMessages, setActivities, clearError, store]);
+  }, [stopTurn, setMessages, setActivities, clearError]);
 
   // Another vault starts a fresh chat: the thread's paths, tool results and
   // open proposals belong to the vault it was held in. Closing a vault, or a
