@@ -128,6 +128,7 @@ function TaskRowSkeleton({ width }: { width: string }) {
 // filter field), then two groups of task rows.
 export function TasksSkeleton() {
   const t = useTranslations("shell");
+  const tTasks = useTranslations("pages.tasks");
   return (
     <div className="flex h-full w-full flex-col">
       <TitleHeader title={t("pages.tasks")} />
@@ -138,9 +139,9 @@ export function TasksSkeleton() {
               <h2 className="text-ui-subhead font-semibold">{t("pages.tasks")}</h2>
             </div>
             <div className="grid grid-cols-5 rounded-lg bg-paper-softgray/70 p-0.5 dark:bg-paper-dark-surface/60">
-              {TASK_VIEWS.map(({ id, label }) => (
+              {TASK_VIEWS.map(({ id }) => (
                 <span key={id} className="flex h-7 min-w-0 items-center justify-center truncate px-1 text-ui-footnote font-medium text-ink-muted dark:text-stone [@media(pointer:coarse)]:h-8">
-                  {label}
+                  {tTasks(`views.${id}`)}
                 </span>
               ))}
             </div>

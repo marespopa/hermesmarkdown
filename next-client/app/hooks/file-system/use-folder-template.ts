@@ -147,7 +147,7 @@ export function useFolderTemplate({ scanVault, indexVaultTags, openFile }: UseFo
     if (!plan.ok) {
       toast.error(plan.reason === "empty-name"
         ? appT("files")("templates.emptyName", { path: plan.sourcePath })
-        : appT("files")("templates.duplicateName", { path: plan.targetPath }));
+        : appT("files")("templates.duplicateName", { path: plan.targetPath ?? plan.sourcePath }));
       return null;
     }
 
