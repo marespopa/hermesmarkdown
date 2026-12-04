@@ -101,7 +101,8 @@
     "nanoid@4.0.2": "^5.1.16",
     "lodash-es": "^4.18.1",
     "katex@^0.16.47": "^0.19.0",
-    "source-map-js": "^1.2.2"
+    "source-map-js": "^1.2.2",
+    "tar": "^7.5.24"
   },
   "overrides": {
     "postcss": "^8.5.33"
